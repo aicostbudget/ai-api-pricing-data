@@ -1048,6 +1048,15 @@ def resolve_generated_at(
     return max(parse_effective_at(value) for value in timestamps).isoformat().replace("+00:00", "Z")
 
 
+def selection_ended(effective_until: str | None, effective_at: datetime) -> bool:
+    """True when a price record's last day (or end timestamp) lies before the given moment."""
+    if not effective_until:
+        return False
+    if "T" in effective_until:
+        return effective_at >= parse_effective_at(effective_until)
+    return effective_at.date() > datetime.fromisoformat(effective_until).date()
+
+
 def row_effective_at(
     identity: dict[str, Any],
     existing_projection_by_id: dict[str, dict[str, Any]],
@@ -1062,6 +1071,11 @@ def row_effective_at(
 
     existing_row = existing_projection_by_id.get(website_id_for(identity))
     if existing_row is None:
+        return requested_effective_at
+    # A preserved selection holds only while its record does. Once the record has ended (a scheduled price
+    # change took effect), select again at the release date. Cloud platform listings have no selected price
+    # record but do select a billing record, so this comes before the selected-price check.
+    if selection_ended(existing_row.get("selectedPriceEffectiveUntil"), requested_effective_at):
         return requested_effective_at
     if existing_row.get("selectedPriceRecordId") is not None:
         return existing_effective_at

@@ -960,6 +960,12 @@ def merge_event(existing: dict[str, Any], generated: dict[str, Any]) -> dict[str
     return merged
 
 
+def lifecycle_notice_key(event: dict[str, Any]) -> tuple[str, str, str] | None:
+    if event.get("change_type") != "lifecycle_update" or not event.get("effective_from"):
+        return None
+    return event["provider_id"], event["model_id"], event["effective_from"][:10]
+
+
 def merge_events(existing: list[dict[str, Any]], generated: list[dict[str, Any]]) -> list[dict[str, Any]]:
     existing_by_key = {event["dedupe_key"]: event for event in existing}
     regenerated_scopes = {
@@ -983,8 +989,13 @@ def merge_events(existing: list[dict[str, Any]], generated: list[dict[str, Any]]
             event["source_snapshot_after"],
         ) not in regenerated_scopes
     }
+    # One lifecycle notice per model and date: the Website anchors its notices that way. A later status step on a
+    # date an earlier event already announced (deprecated to retired on the announced shutdown date) adds none.
+    announced = {lifecycle_notice_key(event) for event in by_key.values()} - {None}
     for event in generated:
         current = existing_by_key.get(event["dedupe_key"])
+        if current is None and lifecycle_notice_key(event) in announced:
+            continue
         by_key[event["dedupe_key"]] = merge_event(current, event) if current else event
     merged = sorted(by_key.values(), key=lambda item: (item["provider_id"], item["model_id"], item["dedupe_key"]))
     validate_unique_events(merged)
