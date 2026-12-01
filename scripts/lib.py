@@ -7,7 +7,9 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+BUILD_FILE_PATH = re.compile(r"/_next/static/|\.(?:js|mjs|cjs|css|map|woff2?)/?$", re.I)
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT / "data" / "canonical"
 DATA = ROOT / "data"
@@ -29,6 +31,15 @@ HISTORY_COMPARE_FIELDS = (
     "last_verified_at",
     "notes",
 )
+
+
+def is_build_file_url(url: str) -> bool:
+    """Whether an address points at a site's script, style or font file.
+
+    Those are build output: their names change with each deployment, so the link dies, and a
+    reader cannot check a price in them. Data files such as a provider's price list JSON are fine.
+    """
+    return bool(BUILD_FILE_PATH.search(urlsplit(url).path))
 
 
 def read_json(path: Path) -> Any:

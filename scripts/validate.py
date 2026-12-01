@@ -12,7 +12,6 @@ import math
 import re
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 try:
@@ -24,9 +23,9 @@ try:
 except ModuleNotFoundError:
     from scripts.export_huggingface import validate_huggingface_artifacts
 try:
-    from lib import API, DATA, PRICE_FIELDS, ROOT, build_dataset, csv_rows, load_models, load_providers
+    from lib import API, DATA, PRICE_FIELDS, ROOT, build_dataset, csv_rows, is_build_file_url, load_models, load_providers
 except ModuleNotFoundError:
-    from scripts.lib import API, DATA, PRICE_FIELDS, ROOT, build_dataset, csv_rows, load_models, load_providers
+    from scripts.lib import API, DATA, PRICE_FIELDS, ROOT, build_dataset, csv_rows, is_build_file_url, load_models, load_providers
 try:
     from pricing_contract import PricingContractError, validate_model_price_records
 except ModuleNotFoundError:
@@ -38,7 +37,6 @@ PRICING_COMPONENT_SCHEMA = MODEL_SCHEMA["$defs"]["pricingComponent"]
 LEGACY_TOKEN_PRICE_FIELDS = tuple(
     field for field in PRICING_PROPERTIES if field not in {"currency", "unit"}
 )
-BUILD_FILE_PATH = re.compile(r"/_next/static/|\.(?:js|mjs|cjs|css|map|woff2?)/?$", re.I)
 
 
 def fail(message: str) -> None:
@@ -55,20 +53,14 @@ def parse_ts(value: str) -> datetime:
 
 
 def validate_source_addresses(record: object, label: str) -> None:
-    """No address anywhere in a record may point at a site's script, style or font file.
-
-    Those are build output: their names change with each deployment, so the link dies, and a
-    reader cannot check a price in them. Data files such as a provider's price list JSON are fine.
-    """
+    """No address anywhere in a record may point at a site's script, style or font file."""
     if isinstance(record, dict):
         record = list(record.values())
     if isinstance(record, list):
         for child in record:
             validate_source_addresses(child, label)
-    elif isinstance(record, str) and record.startswith(("https://", "http://")):
-        path = urlsplit(record).path
-        if BUILD_FILE_PATH.search(path):
-            fail(f"script or asset file cannot be a source for {label}: {record}")
+    elif isinstance(record, str) and record.startswith(("https://", "http://")) and is_build_file_url(record):
+        fail(f"script or asset file cannot be a source for {label}: {record}")
 
 
 def validate_pricing_contract(model: dict, item: tuple[str, str]) -> None:

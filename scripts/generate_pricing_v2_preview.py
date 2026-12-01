@@ -30,9 +30,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from lib import CANONICAL, ROOT
+    from lib import CANONICAL, ROOT, is_build_file_url
 except ModuleNotFoundError:
-    from scripts.lib import CANONICAL, ROOT
+    from scripts.lib import CANONICAL, ROOT, is_build_file_url
 try:
     from pricing_contract import (
         PricingContractError,
@@ -1951,7 +1951,10 @@ def reconcile_existing_sources(
     derived_sources_by_url: dict[str, dict[str, Any]],
     existing_sources: list[dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
-    """Preserve stable metadata for source identities already in the registry."""
+    """Preserve stable metadata for source identities already in the registry.
+
+    A build-file address is not carried over, so a record that stops citing one also removes it.
+    """
     reconciled = {url: dict(source) for url, source in derived_sources_by_url.items()}
     seen_urls: set[str] = set()
     for existing_source in existing_sources:
@@ -1962,6 +1965,8 @@ def reconcile_existing_sources(
         expected_source_id = source_id(existing_source["providerId"], url)
         if existing_source.get("sourceId") != expected_source_id:
             raise ValueError(f"Existing source identity mismatch for {url}")
+        if is_build_file_url(url):
+            continue
         reconciled[url] = {
             key: value
             for key, value in existing_source.items()

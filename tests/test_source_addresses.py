@@ -1,5 +1,6 @@
 import unittest
 
+from scripts.generate_pricing_v2_preview import reconcile_existing_sources, source_id
 from scripts.lib import load_models
 from scripts.validate import validate_source_addresses
 
@@ -34,6 +35,13 @@ class SourceAddressTests(unittest.TestCase):
             ],
             "notes": "A retired source was a file ending in .js, which prose may say.",
         }, "example/model")
+
+    def test_a_build_file_is_not_carried_over_in_the_source_registry(self):
+        existing = [
+            {"sourceId": source_id("mistral-ai", url), "providerId": "mistral-ai", "url": url}
+            for url in (DEAD_CHUNK, "https://docs.mistral.ai/models/ocr-4-0")
+        ]
+        self.assertEqual(list(reconcile_existing_sources({}, existing)), ["https://docs.mistral.ai/models/ocr-4-0"])
 
     def test_no_canonical_record_cites_a_build_file(self):
         for model in load_models():
