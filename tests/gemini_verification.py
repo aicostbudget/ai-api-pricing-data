@@ -3,7 +3,8 @@
 from datetime import datetime, timezone
 
 
-# Google deprecated both 2.5 models; on 2026-12-01 their API requests route to these models (release 2026-11-03).
+# Google deprecated both 2.5 models; since 2026-12-01 their API requests route to these models, and the
+# 2026-12-01 release records them as retired.
 GEMINI_25_SHUTDOWN = {"gemini-2.5-pro": "gemini-3.8-flash", "gemini-2.5-flash": "gemini-3.5-flash-lite"}
 # Deprecated 2026-10-08 with requests already routed to these models (structured redirect since 2026-11-09).
 GEMINI_FLASH_ROUTED = {"gemini-3.7-flash": "gemini-3.8-flash", "gemini-3.5-flash": "gemini-3.6-flash"}
@@ -14,7 +15,7 @@ def assert_approved_status(test_case, old, current):
     if target is None:
         test_case.assertEqual(current["status"], old["status"], "status")
         return
-    test_case.assertEqual(current["status"], "deprecated", "status")
+    test_case.assertEqual(current["status"], "retired", "status")
     lifecycle = current["lifecycle"]
     test_case.assertEqual(lifecycle["retirement_date"], "2026-12-01")
     test_case.assertEqual(lifecycle["replacement_model_id"], target)

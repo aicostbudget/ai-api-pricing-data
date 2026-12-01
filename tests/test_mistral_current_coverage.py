@@ -20,13 +20,16 @@ EXPECTED = {
         "name": "Mistral Large 3",
         "prices": (0.5, 0.05, 1.5, 0.25, 0.75),
         "context": None,
-        "aliases": None,
+        # Added 2026-11-23: the API name on the Large 3 model card.
+        "aliases": ["mistral-large-2512"],
     },
     "mistral-medium-3-5": {
         "name": "Mistral Medium 3.5",
         "prices": (1.5, 0.15, 7.5, 0.75, 3.75),
         "context": 262144,
-        "aliases": ["mistral-medium-latest"],
+        # mistral-medium-3 added 2026-11-23, when the model card listed it (archived copy of 2026-11-22);
+        # the card no longer listed it on 2026-12-02.
+        "aliases": ["mistral-medium-latest", "mistral-medium-3"],
     },
     "mistral-small-2603": {
         "name": "Mistral Small 4",
@@ -128,7 +131,8 @@ class MistralCurrentCoverageTests(unittest.TestCase):
         from tests.freshness_assertions import assert_verified_timestamp
         assert_verified_timestamp(self, row["accessed_at"], "2026-09-02T11:29:12Z")
         assert_verified_timestamp(self, row["last_verified_at"], "2026-09-02T11:29:12Z")
-        self.assertNotIn("aliases", row)
+        # Only the dated API name; mistral-large-latest moved to Large 4 (checked 2026-11-23).
+        self.assertEqual(row["aliases"], ["mistral-large-2512"])
         self.assertEqual(row["lifecycle"], {"deprecation_date": "2026-10-31", "retirement_date": "2027-04-30"})
 
     def test_v2_and_hugging_face_include_all_current_models(self):
