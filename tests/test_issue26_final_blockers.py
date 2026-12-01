@@ -52,6 +52,8 @@ class FinalBlockerTests(unittest.TestCase):
         ):
             self.assertIn(url, ocr["official_source_urls"])
         self.assertFalse([url for url in ocr["official_source_urls"] if "/_next/static/" in url])
+        # The projection dates its verification against the primary source, so that page must show the price.
+        self.assertEqual(ocr["official_source_url"], "https://mistral.ai/news/ocr-4/")
 
     def test_history_display_cannot_select_current_billing_or_default_calculation(self):
         key = "mistral-ai/mistral-ocr-4-0"
