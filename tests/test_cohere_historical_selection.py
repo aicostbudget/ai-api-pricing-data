@@ -64,12 +64,11 @@ class CohereHistoricalSelectionTests(unittest.TestCase):
 
 
 class UndatedCurrentPriceSelectionTests(unittest.TestCase):
-    # These 29 models have a single applicable Standard/short record at 1K
+    # These 28 models have a single applicable Standard/short record at 1K
     # prompt tokens, an unknown effectiveFrom, and no dated historical record.
     # The six remaining undated models need usage, region, or variant selection.
     ORDINARY_MODEL_IDS = (
         "anthropic/claude-haiku-4.5",
-        "anthropic/claude-opus-4.8",
         "anthropic/claude-sonnet-4.6",
         "google-gemini/gemini-2.5-flash",
         "google-gemini/gemini-2.5-pro",
@@ -105,7 +104,7 @@ class UndatedCurrentPriceSelectionTests(unittest.TestCase):
         cls.snapshot = json.loads((ROOT / "data/snapshots/2026-09-14/prices.json").read_text(encoding="utf-8"))
 
     def test_ordinary_undated_prices_are_current_only_at_date_precision(self):
-        self.assertEqual(len(self.ORDINARY_MODEL_IDS), 29)
+        self.assertEqual(len(self.ORDINARY_MODEL_IDS), 28)
         observed_at = self.snapshot["generated_at"]
         self.assertTrue(observed_at.startswith("2026-09-14T"))
         snapshot_ids = {row["provider_id"] + "/" + row["model_id"] for row in self.snapshot["models"]}

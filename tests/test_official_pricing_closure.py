@@ -33,6 +33,8 @@ MUSE_EMBER_EXTENSION=SCOPE['muse_ember_models_added_extension']
 GPT_62_QWEN4_EXTENSION=SCOPE['gpt_6_2_qwen4_max_models_added_extension']
 NEON_EXTENSION=SCOPE['gemini_4_neon_model_added_extension']
 GENIE_EXTENSION=SCOPE['genie_4_model_added_extension']
+GEMINI_25_RETIREMENT_EXTENSION=SCOPE['gemini_25_retirement_2026_12_01_extension']
+GEMINI_1201_PRICE_EXTENSION=SCOPE['gemini_4_argon_carbon_2026_12_01_price_extension']
 EVENTS_PATH='data/price-change-events/events.jsonl'
 DEEPSEEK_METADATA_APPROVAL={
  'identity':'deepseek/deepseek-flash',
@@ -580,6 +582,26 @@ def verify_genie_4_release_event_bytes(raw):
  assert [row['dedupe_key'] for _,row in appended]==ext['appended_dedupe_keys']
  assert hashlib.sha256(b''.join(line for line,_ in appended)).hexdigest()==ext['appended_events_sha256']
  return normalized,lines,rows
+def verify_gemini_1201_release_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=GEMINI_1201_PRICE_EXTENSION
+ assert ext['base_release']=='genie_4_model_added_extension'
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256'],'unapproved 2026-12-01 release event content'
+ assert len(rows)==ext['full_event_count']==ext['base_event_count']+ext['appended_event_count']
+ ids=set(ext['appended_event_ids'])
+ appended=[(line,row) for line,row in zip(lines,rows) if row['event_id'] in ids]
+ _,_,base=verify_genie_4_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in ids))
+ assert len(base)==ext['base_event_count']
+ assert [row['event_id'] for _,row in appended]==ext['appended_event_ids']
+ assert [row['dedupe_key'] for _,row in appended]==ext['appended_dedupe_keys']
+ assert hashlib.sha256(b''.join(line for line,_ in appended)).hexdigest()==ext['appended_events_sha256']
+ for _,row in appended:
+  assert row['provider_id']=='google-gemini' and row['model_id'] in {'gemini-4-argon','gemini-4-carbon'}
+  assert row['change_type']=='price_update' and row['date_basis']=='provider_announced'
+  assert row['effective_from']==row['detected_at']=='2026-12-01'
+  assert row['old_prices']=={'input':2,'cached_input':0.1,'output':10}
+  assert row['new_prices']=={'input':4,'cached_input':0.2,'output':20}
+ return normalized,lines,rows
 def verify_checkpoint(checkpoint=CHECKPOINT,current_raw=None):
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['source_commit']),'invalid checkpoint source commit'
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['parent_commit']),'invalid checkpoint parent commit'
@@ -703,6 +725,10 @@ class ClosureScopeTests(unittest.TestCase):
   for identity_g25 in GEMINI_25_EXTENSION['identities']:
    self.assertEqual(approved[identity_g25],GEMINI_25_EXTENSION['canonical_before_sha256'][identity_g25])
    approved[identity_g25]=GEMINI_25_EXTENSION['canonical_after_sha256'][identity_g25]
+  retirement=GEMINI_25_RETIREMENT_EXTENSION;self.assertEqual(retirement['base_release'],'gemini_25_shutdown_redirect_extension')
+  for identity_retired in retirement['identities']:
+   self.assertEqual(approved[identity_retired],retirement['canonical_before_sha256'][identity_retired])
+   approved[identity_retired]=retirement['canonical_after_sha256'][identity_retired]
   apply_reverify_1105(self,approved,current,'data/canonical/models.json',lambda d:d)
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['model_id']=='gpt-6-sol')['pricing']['input']=999
@@ -727,6 +753,10 @@ class ClosureScopeTests(unittest.TestCase):
   for identity_g25 in GEMINI_25_EXTENSION['identities']:
    self.assertEqual(approved[identity_g25],GEMINI_25_EXTENSION['projection_before_sha256'][identity_g25])
    approved[identity_g25]=GEMINI_25_EXTENSION['projection_after_sha256'][identity_g25]
+  retirement=GEMINI_25_RETIREMENT_EXTENSION;self.assertEqual(retirement['base_release'],'gemini_25_shutdown_redirect_extension')
+  for identity_retired in retirement['identities']:
+   self.assertEqual(approved[identity_retired],retirement['projection_before_sha256'][identity_retired])
+   approved[identity_retired]=retirement['projection_after_sha256'][identity_retired]
   apply_reverify_1105(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gpt-6-luna')['pricingComponents'][0]['amount']='999'
@@ -737,7 +767,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_genie_4_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_gemini_1201_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -747,8 +777,10 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();normalized,lines,rows=verify_genie_4_release_event_bytes(current)
-  self.assertEqual(normalized,normalize_event_newlines(current));self.assertEqual(len(rows),98)
+  current=(ROOT/EVENTS_PATH).read_bytes();normalized,lines,rows=verify_gemini_1201_release_event_bytes(current)
+  self.assertEqual(normalized,normalize_event_newlines(current));self.assertEqual(len(rows),100)
+  price_ids=set(GEMINI_1201_PRICE_EXTENSION['appended_event_ids']);genie_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in price_ids)
+  normalized,lines,rows=verify_genie_4_release_event_bytes(genie_release);self.assertEqual(len(rows),98)
   genie_ids=set(GENIE_EXTENSION['appended_event_ids']);neon_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in genie_ids)
   normalized,lines,rows=verify_gemini_4_neon_release_event_bytes(neon_release);self.assertEqual(len(rows),97)
   neon_ids=set(NEON_EXTENSION['appended_event_ids']);gpt62_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in neon_ids)
@@ -798,7 +830,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_genie_4_release_event_bytes(release)[0],release);self.assertEqual(verify_genie_4_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_gemini_1201_release_event_bytes(release)[0],release);self.assertEqual(verify_gemini_1201_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

@@ -82,7 +82,7 @@ class Gemini4ArgonOnboardingTests(unittest.TestCase):
         self.assertEqual(sum(record["calculation_default"] for record in records), 1)
         self.assertEqual(
             {(record["processing_mode"], record["pricing_status"]) for record in records},
-            {(mode, status) for mode in EXPECTED["2026-11-30"] for status in ("current", "future")},
+            {(mode, status) for mode in EXPECTED["2026-11-30"] for status in ("historical", "current")},
         )
         self.assertEqual(len({record["id"] for record in records}), 8)
         self.assertEqual(len({charge["id"] for record in records for charge in record["charges"]}), 24)
@@ -138,43 +138,40 @@ class Gemini4ArgonOnboardingTests(unittest.TestCase):
         self.assertTrue(projection["defaultSafe"])
         self.assertEqual(
             projection["selectedPriceRecordId"],
-            f"price:{INTERNAL_ID}:standard:short:current:introductory_2026",
+            f"price:{INTERNAL_ID}:standard:short:current:standard_2026_12",
         )
-        self.assertEqual(len(projection["priceRecords"]), 8)
-        self.assertEqual(len(projection["pricingComponents"]), 24)
+        # The ended introductory records stay in the Dataset; the projection publishes the current four.
+        self.assertEqual(len(projection["priceRecords"]), 4)
+        self.assertEqual(len(projection["pricingComponents"]), 12)
 
         hf = exactly_one(
             read_json("huggingface/prices.json")["records"],
             lambda row: row["provider_id"] == "google-gemini" and row["model_id"] == MODEL_ID,
             "Hugging Face Gemini 4 Argon",
         )
-        self.assertEqual(hf["input_price_per_1m_tokens"], 2)
-        self.assertEqual(hf["cached_input_price_per_1m_tokens"], 0.1)
-        self.assertEqual(hf["output_price_per_1m_tokens"], 10)
-        self.assertEqual(len(hf["pricing_components"]), 24)
+        self.assertEqual(hf["input_price_per_1m_tokens"], 4)
+        self.assertEqual(hf["cached_input_price_per_1m_tokens"], 0.2)
+        self.assertEqual(hf["output_price_per_1m_tokens"], 20)
+        self.assertEqual(len(hf["pricing_components"]), 12)
 
-    def test_website_projection_switches_on_exact_effective_date(self) -> None:
+    def test_website_projection_publishes_the_2026_12_01_rates(self) -> None:
         website_root = resolve_release_website_source(ROOT)
-        expected = {
-            "2026-11-30T23:59:59Z": ("current:introductory_2026", 2, 0.1, 10),
-            "2026-12-01T00:00:00Z": ("future:standard_2026_12", 4, 0.2, 20),
-        }
-        for effective_at, (id_suffix, input_price, cached_price, output_price) in expected.items():
-            artifact, _ = build_projection(
-                effective_at,
-                website_dataset=website_root / "data/model-pricing.json",
-                generated_at_value=effective_at,
-                existing_artifact=None,
-            )
-            row = exactly_one(
-                artifact["models"],
-                lambda candidate: candidate["canonicalInternalId"] == INTERNAL_ID,
-                f"Gemini 4 Argon projection at {effective_at}",
-            )
-            self.assertTrue(row["selectedPriceRecordId"].endswith(id_suffix))
-            self.assertEqual(row["inputPrice"], input_price)
-            self.assertEqual(row["cachedInputPrice"], cached_price)
-            self.assertEqual(row["outputPrice"], output_price)
+        released = read_json("data/pricing-v2-preview/generated/model-pricing.v2.json")["generatedAt"]
+        self.assertGreaterEqual(released, "2026-12-01")
+        artifact, _ = build_projection(
+            released,
+            website_dataset=website_root / "data/model-pricing.json",
+            generated_at_value=released,
+            existing_artifact=None,
+        )
+        row = exactly_one(
+            artifact["models"],
+            lambda candidate: candidate["canonicalInternalId"] == INTERNAL_ID,
+            f"Gemini 4 Argon projection at {released}",
+        )
+        self.assertTrue(row["selectedPriceRecordId"].endswith("current:standard_2026_12"))
+        self.assertEqual((row["inputPrice"], row["cachedInputPrice"], row["outputPrice"]), (4, 0.2, 20))
+        self.assertEqual({record["pricingStatus"] for record in row["priceRecords"]}, {"current"})
 
 
 if __name__ == "__main__":

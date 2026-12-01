@@ -364,6 +364,8 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
         self.assertEqual(owners, [
             "deepseek/deepseek-v4-flash",
             "deepseek/deepseek-v4-flash-vision-exp",
+            "google-gemini/gemini-2.5-flash",
+            "google-gemini/gemini-2.5-pro",
             "google-gemini/gemini-3.5-flash",
             "google-gemini/gemini-3.7-flash",
             "xai/grok-3",
@@ -491,12 +493,19 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
             for component in row["pricingComponents"]:
                 self.assertIn(component["pricingId"], records)
 
-    def test_deprecated_gemini_2_5_keeps_billing_record_without_default_selection(self):
-        # Release 2026-11-03: deprecated identities lose the default selection but keep their verified billing record.
-        for internal_id in ("google-gemini/gemini-2.5-pro", "google-gemini/gemini-2.5-flash"):
-            row = self.by_internal[internal_id]
+    def test_retired_gemini_2_5_bills_the_redirect_target_without_default_selection(self):
+        # Retired 2026-12-01: Google routes the old names to these models and bills their rates.
+        # The released artifact is read here: the class fixture is priced at a date before 3.8 Flash existed.
+        released = {row["canonicalInternalId"]: row for row in json.loads(ARTIFACT.read_text(encoding="utf-8"))["models"]}
+        for internal_id, target in (
+            ("google-gemini/gemini-2.5-pro", "google-gemini/gemini-3.8-flash"),
+            ("google-gemini/gemini-2.5-flash", "google-gemini/gemini-3.5-flash-lite"),
+        ):
+            row = released[internal_id]
+            self.assertEqual(row["status"], "retired")
             self.assertIsNone(row["selectedPriceRecordId"])
-            self.assertEqual(row["selectedBillingPriceRecordId"], f"price:{internal_id}:standard:short:current")
+            self.assertEqual(row["billingModelInternalId"], target)
+            self.assertTrue(row["selectedBillingPriceRecordId"].startswith(f"price:{target}:standard:short:current"))
             self.assertIn(row["selectedBillingPriceRecordId"], {record["pricingId"] for record in row["priceRecords"]})
             self.assertEqual(row["retirementDate"], "2026-12-01")
 
