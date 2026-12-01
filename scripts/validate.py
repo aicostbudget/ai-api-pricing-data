@@ -12,6 +12,7 @@ import math
 import re
 from datetime import date, datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 try:
@@ -37,6 +38,7 @@ PRICING_COMPONENT_SCHEMA = MODEL_SCHEMA["$defs"]["pricingComponent"]
 LEGACY_TOKEN_PRICE_FIELDS = tuple(
     field for field in PRICING_PROPERTIES if field not in {"currency", "unit"}
 )
+BUILD_FILE_PATH = re.compile(r"/_next/static/|\.(?:js|mjs|cjs|css|map|woff2?)/?$", re.I)
 
 
 def fail(message: str) -> None:
@@ -50,6 +52,23 @@ def parse_ts(value: str) -> datetime:
         return datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         fail(f"invalid timestamp: {value}")
+
+
+def validate_source_addresses(record: object, label: str) -> None:
+    """No address anywhere in a record may point at a site's script, style or font file.
+
+    Those are build output: their names change with each deployment, so the link dies, and a
+    reader cannot check a price in them. Data files such as a provider's price list JSON are fine.
+    """
+    if isinstance(record, dict):
+        record = list(record.values())
+    if isinstance(record, list):
+        for child in record:
+            validate_source_addresses(child, label)
+    elif isinstance(record, str) and record.startswith(("https://", "http://")):
+        path = urlsplit(record).path
+        if BUILD_FILE_PATH.search(path):
+            fail(f"script or asset file cannot be a source for {label}: {record}")
 
 
 def validate_pricing_contract(model: dict, item: tuple[str, str]) -> None:
@@ -298,6 +317,7 @@ def validate_models(now: datetime | None = None) -> None:
             not str(url).startswith("https://") for url in source_urls
         ):
             fail(f"invalid official_source_urls for {item[0]}/{item[1]}")
+        validate_source_addresses(model, f"{item[0]}/{item[1]}")
 
         try:
             validate_model_price_records(model)
@@ -488,6 +508,7 @@ def validate_price_change_events() -> None:
             event["change_type"],
             event["detected_at"],
         )
+        validate_source_addresses(event, f"price change event {identity}")
         if identity in by_identity:
             fail(f"duplicate price change event identity: {identity}")
         by_identity[identity] = event

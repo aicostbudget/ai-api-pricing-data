@@ -46,7 +46,12 @@ class FinalBlockerTests(unittest.TestCase):
         self.assertEqual((component["component"], component["unit"], component["amount"], component["processing_mode"]), ("document_page", "per_1000_pages", 4, "standard"))
         self.assertEqual((component["pricing_status"], component["effective_from"], component["effective_until"]), ("historical", "2026-06-23", "2026-09-29"))
         self.assertFalse(component["calculation_default"])
-        self.assertTrue(any("/_next/static/chunks/" in url for url in ocr["official_source_urls"]))
+        for url in (
+            "https://mistral.ai/news/ocr-4/",
+            "https://docs.mistral.ai/resources/release-notes/2026-09-29-ocr-4-0-deprecation",
+        ):
+            self.assertIn(url, ocr["official_source_urls"])
+        self.assertFalse([url for url in ocr["official_source_urls"] if "/_next/static/" in url])
 
     def test_history_display_cannot_select_current_billing_or_default_calculation(self):
         key = "mistral-ai/mistral-ocr-4-0"
