@@ -35,6 +35,7 @@ NEON_EXTENSION=SCOPE['gemini_4_neon_model_added_extension']
 GENIE_EXTENSION=SCOPE['genie_4_model_added_extension']
 GEMINI_25_RETIREMENT_EXTENSION=SCOPE['gemini_25_retirement_2026_12_01_extension']
 GEMINI_1201_PRICE_EXTENSION=SCOPE['gemini_4_argon_carbon_2026_12_01_price_extension']
+REVERIFY_1202_REDIRECT=SCOPE['reverify_2026_12_02_redirect_extension']
 EVENTS_PATH='data/price-change-events/events.jsonl'
 DEEPSEEK_METADATA_APPROVAL={
  'identity':'deepseek/deepseek-flash',
@@ -757,6 +758,10 @@ class ClosureScopeTests(unittest.TestCase):
   for identity_retired in retirement['identities']:
    self.assertEqual(approved[identity_retired],retirement['projection_before_sha256'][identity_retired])
    approved[identity_retired]=retirement['projection_after_sha256'][identity_retired]
+  redirect_1202=REVERIFY_1202_REDIRECT;self.assertEqual(redirect_1202['base_release'],'gemini_25_retirement_2026_12_01_extension')
+  for identity_redirect in redirect_1202['identities']:
+   self.assertEqual(approved[identity_redirect],redirect_1202['projection_before_sha256'][identity_redirect])
+   approved[identity_redirect]=redirect_1202['projection_after_sha256'][identity_redirect]
   apply_reverify_1105(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gpt-6-luna')['pricingComponents'][0]['amount']='999'
