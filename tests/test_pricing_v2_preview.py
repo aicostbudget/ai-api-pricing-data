@@ -359,14 +359,14 @@ class PricingV2PreviewTests(unittest.TestCase):
     def test_openai_gpt56_family_uses_verified_declarative_price_records(self):
         expected = {
             "openai/gpt-5.6-sol": {
-                ("standard", "short"): ("4", "0.4", "5", "20"),
-                ("standard", "long"): ("8", "0.8", "10", "30"),
-                ("batch", "short"): ("2", "0.2", "2.5", "10"),
-                ("batch", "long"): ("4", "0.4", "5", "15"),
-                ("flex", "short"): ("2", "0.2", "2.5", "10"),
-                ("flex", "long"): ("4", "0.4", "5", "15"),
-                ("fast", "short"): ("8", "0.8", "10", "40"),
-                ("fast", "long"): ("16", "1.6", "20", "60"),
+                ("standard", "short"): ("5", "0.5", "6.25", "30"),
+                ("standard", "long"): ("10", "1", "12.5", "45"),
+                ("batch", "short"): ("2.5", "0.25", "3.125", "15"),
+                ("batch", "long"): ("5", "0.5", "6.25", "22.5"),
+                ("flex", "short"): ("2.5", "0.25", "3.125", "15"),
+                ("flex", "long"): ("5", "0.5", "6.25", "22.5"),
+                ("fast", "short"): ("10", "1", "12.5", "60"),
+                ("fast", "long"): ("20", "2", "25", "90"),
             },
             "openai/gpt-5.6-terra": {
                 ("standard", "short"): ("2", "0.2", "2.5", "12"),

@@ -499,7 +499,7 @@ class HuggingFaceExportTests(unittest.TestCase):
         rosalind_writes = [item for item in rosalind["pricing_components"]
                            if item["component"] == "cache_write"]
         self.assertEqual({item["condition"]["context_class"]: item["amount"] for item in rosalind_writes},
-                         {"short": "18.75", "long": "37.5"})
+                         {"short": "12.5", "long": "25"})
         cyber_writes = [item for row in self.records if row["model_id"] in ("gpt-6-cyber", "gpt-5.6-cyber")
                         for item in row["pricing_components"] if item["component"] == "cache_write"]
         self.assertEqual(sorted(item["amount"] for item in cyber_writes), ["15.625", "25"])

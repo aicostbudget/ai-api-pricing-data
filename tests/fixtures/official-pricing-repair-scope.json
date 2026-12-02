@@ -140,7 +140,7 @@
     "meta/muse-image-1.0": "8b58c7efe92c6c27dd829a9e33c36636947d3a3e6dd8fe178067ab23c25aca89",
     "meta/muse-voice-transcribe-1.0": "6679a0567d416979cade57bb771446b5da4486d77d9ee3db15f2b5eab5c4d321",
     "meta/sam-3.1": "bf286d6454199f883e0ea0858dc8be6a21a8f1546d30bc49ee1a3945a46b9984",
-    "openai/gpt-6-rosalind": "614d91c49f06bb9ef2c5251fb82dd2b3532ea423eb04adc513058a9267469580",
+    "openai/gpt-6-rosalind": "c76ed2b2a581c67772b350f75caa87b60ade1c7d6cc51e91048208ba1580d17e",
     "openai/gpt-4o": "0aca632b919df7f7dc1d9b24a4c5813f8e1a0dc64208e83354c6b097fa8938c5",
     "openai/gpt-4o-mini": "b66f5a0deb1cadd4b49a835e120531431e141f1809854ce2bab2bc50ab5f406d",
     "openai/gpt-5": "04bb898af8b09a2ecdad121e2121b2c1b5b8f76a6046b667a80e33c66d9831f9",
@@ -351,7 +351,7 @@
     "meta/muse-image-1.0": "6a15ffba2aa48189577e4c13597d90bd59b0fff8fcfe714b87534c94ed35d38b",
     "meta/muse-voice-transcribe-1.0": "6700832046c5c22e943ab49e9f575cb3d7016366d01e8547bc509f7a0240c8e5",
     "meta/sam-3.1": "9488447dc0476c3771e51e73d2dcf2e33b534fb8f8d0af13fb4741f2d48b9fa8",
-    "openai/gpt-6-rosalind": "e074377193cf9fb041ba7f88b3a78258384d7180677cb833d1847c9c4596cb66",
+    "openai/gpt-6-rosalind": "6c3dec83f5dc53b9f3fc26264913f38c8c831f57971079a1b5df3004f8c7fbb2",
     "openai/gpt-4o": "0c09566b28d346141a144f8fb233130351553022f987932f387b21a8b7714c26",
     "openai/gpt-4o-mini": "dc788f9f911cdef9937fd69fafb0c2dcc407e71275aa9b2df2389be6526fd4cc",
     "openai/gpt-4.1-nano": "5176a2e0b226905c08c54f96e81a43777e87ffe5b1704c889edc85c08a793335",
@@ -1329,5 +1329,41 @@
       "google-gemini/gemini-2.5-pro": "4884c980d753303736ee0bf80adc541dee46eac92c6693b1798648896ff2352d"
     },
     "rationale": "Timestamp-only. gemini-2.5-pro is a retired redirect billed at gemini-3.8-flash, so its projection row carries that model's verification timestamps, which the 2026-12-02 re-verification advanced. No price, lifecycle or event changed."
+  },
+  "openai_price_update_2026_12_02_extension": {
+    "base_release": "gemini_4_argon_carbon_2026_12_01_price_extension",
+    "base_event_count": 100,
+    "appended_event_count": 2,
+    "full_event_count": 102,
+    "full_events_sha256": "2afd2dc3da0c0424b2b482c1f54b24c882b09df750b2f59ba8ca25c47a58d07c",
+    "appended_events_sha256": "22640cf590b5bd50c7c6928ea0c0306a1808962e297cddd9267a10bf5311a156",
+    "appended_event_ids": [
+      "openai:gpt-5.6-sol:price_update:b0bc8747389a",
+      "openai:gpt-6-rosalind:price_update:5e4427aa5122"
+    ],
+    "appended_dedupe_keys": [
+      "sha256:b0bc8747389aceaafd4b1f414fbd33722215d150b317966b89128157eecb1bf1",
+      "sha256:5e4427aa51229aef803d40f7cfb0fe946654fb36f878df9915068fd892247f06"
+    ],
+    "rationale": "First observed on 2026-12-02 on OpenAI's pricing page, with no published effective date: GPT-5.6 Sol's promotional Standard rates ($4 input, $0.40 cached input, $20 output per 1M tokens) ended and the list rates $5, $0.50 and $30 apply; GPT-6 Rosalind went from $15, $1.50 and $75 to $10, $1.00 and $50. Checked on developers.openai.com/api/docs/pricing.md (reports/price-evidence, 2026-12-02 captures of both models)."
+  },
+  "gpt_5_6_sol_list_price_2026_12_02_extension": {
+    "base_commit": "32b04ade9c337cb4b99472bacf686f6bf75aa3cd",
+    "identities": [
+      "openai/gpt-5.6-sol"
+    ],
+    "canonical_before_sha256": {
+      "openai/gpt-5.6-sol": "ced0356c99c69ee904360b332025ffb7ba620b25a0134f660a8e7d823d9554c9"
+    },
+    "canonical_after_sha256": {
+      "openai/gpt-5.6-sol": "785639ea25e4b283bd4bdc3a910363be609c097d9d1de6b77ec750bacbd5456f"
+    },
+    "projection_before_sha256": {
+      "openai/gpt-5.6-sol": "1e21dd903066c45f7689c0579e5a4aa8399eda4739fc2d734d0da67c1f5eeaf0"
+    },
+    "projection_after_sha256": {
+      "openai/gpt-5.6-sol": "6966cc4d4259f7971f41340e48f168c6a3dc1c82fada2c95c907a711c1a36769"
+    },
+    "rationale": "OpenAI's promotional GPT-5.6 Sol Standard rates ($4 input, $0.40 cached input, $20 output per 1M tokens, announced 2026-08-21, promised at least through 2026-11-21) are no longer listed; the pricing page on 2026-12-02 shows the list rates $5, $0.50 and $30 for Standard and the matching Batch, Flex and Fast rates (price_update event approved in openai_price_update_2026_12_02_extension)."
   }
 }

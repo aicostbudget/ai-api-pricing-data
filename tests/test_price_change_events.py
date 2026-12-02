@@ -543,7 +543,7 @@ class PriceChangeEventTests(unittest.TestCase):
         self.assertEqual(gpt["old_prices"], {"input": 5, "cached_input": 0.5, "output": 30})
         self.assertEqual(gpt["new_prices"], {"input": 4, "cached_input": 0.4, "output": 20})
 
-    def test_current_event_set_has_no_duplicate_gpt_reverse_or_false_sonnet_event(self):
+    def test_current_event_set_has_only_the_two_real_gpt_sol_events_and_no_false_sonnet_event(self):
         events = load_events(EVENTS_PATH)
         gpt = [
             event
@@ -552,13 +552,16 @@ class PriceChangeEventTests(unittest.TestCase):
             and event["model_id"] == "gpt-5.6-sol"
             and event["change_type"] == "price_update"
         ]
-        self.assertEqual(len(gpt), 1)
-        self.assertFalse(
-            any(
-                event["old_prices"] == {"input": 4, "cached_input": 0.4, "output": 20}
-                and event["new_prices"] == {"input": 5, "cached_input": 0.5, "output": 30}
-                for event in gpt
-            )
+        # The 2026-08-22 promotion and its end: the list price was first observed again on 2026-12-02
+        # (OpenAI published no end date), so the second event is a real one, not a duplicate reverse.
+        gpt = sorted(gpt, key=lambda event: event["detected_at"])
+        self.assertEqual([(event["detected_at"], event["date_basis"]) for event in gpt], [("2026-08-22", "first_observed"), ("2026-12-02", "first_observed")])
+        self.assertEqual(
+            [(event["old_prices"], event["new_prices"]) for event in gpt],
+            [
+                ({"input": 5, "cached_input": 0.5, "output": 30}, {"input": 4, "cached_input": 0.4, "output": 20}),
+                ({"input": 4, "cached_input": 0.4, "output": 20}, {"input": 5, "cached_input": 0.5, "output": 30}),
+            ],
         )
         self.assertFalse(
             any(

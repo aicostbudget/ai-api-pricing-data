@@ -36,6 +36,8 @@ GENIE_EXTENSION=SCOPE['genie_4_model_added_extension']
 GEMINI_25_RETIREMENT_EXTENSION=SCOPE['gemini_25_retirement_2026_12_01_extension']
 GEMINI_1201_PRICE_EXTENSION=SCOPE['gemini_4_argon_carbon_2026_12_01_price_extension']
 REVERIFY_1202_REDIRECT=SCOPE['reverify_2026_12_02_redirect_extension']
+OPENAI_PRICE_1202_EXTENSION=SCOPE['openai_price_update_2026_12_02_extension']
+SOL_LIST_PRICE_1202=SCOPE['gpt_5_6_sol_list_price_2026_12_02_extension']
 EVENTS_PATH='data/price-change-events/events.jsonl'
 DEEPSEEK_METADATA_APPROVAL={
  'identity':'deepseek/deepseek-flash',
@@ -603,6 +605,27 @@ def verify_gemini_1201_release_event_bytes(raw):
   assert row['old_prices']=={'input':2,'cached_input':0.1,'output':10}
   assert row['new_prices']=={'input':4,'cached_input':0.2,'output':20}
  return normalized,lines,rows
+def verify_openai_price_1202_release_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=OPENAI_PRICE_1202_EXTENSION
+ assert ext['base_release']=='gemini_4_argon_carbon_2026_12_01_price_extension'
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256'],'unapproved 2026-12-02 price release event content'
+ assert len(rows)==ext['full_event_count']==ext['base_event_count']+ext['appended_event_count']
+ ids=set(ext['appended_event_ids'])
+ appended=[(line,row) for line,row in zip(lines,rows) if row['event_id'] in ids]
+ _,_,base=verify_gemini_1201_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in ids))
+ assert len(base)==ext['base_event_count']
+ assert [row['event_id'] for _,row in appended]==ext['appended_event_ids']
+ assert [row['dedupe_key'] for _,row in appended]==ext['appended_dedupe_keys']
+ assert hashlib.sha256(b''.join(line for line,_ in appended)).hexdigest()==ext['appended_events_sha256']
+ expected={'gpt-5.6-sol':({'input':4,'cached_input':0.4,'output':20},{'input':5,'cached_input':0.5,'output':30}),
+  'gpt-6-rosalind':({'input':15,'cached_input':1.5,'output':75},{'input':10,'cached_input':1,'output':50})}
+ assert {row['model_id'] for _,row in appended}==set(expected)
+ for _,row in appended:
+  assert row['provider_id']=='openai' and row['change_type']=='price_update' and row['date_basis']=='first_observed'
+  assert row['detected_at']=='2026-12-02' and row['effective_from'] is None
+  assert (row['old_prices'],row['new_prices'])==expected[row['model_id']]
+ return normalized,lines,rows
 def verify_checkpoint(checkpoint=CHECKPOINT,current_raw=None):
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['source_commit']),'invalid checkpoint source commit'
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['parent_commit']),'invalid checkpoint parent commit'
@@ -664,6 +687,16 @@ def apply_reverify_1105(tc,approved,current,path,rows_of):
   tc.assertEqual(digest(restamp(now[identity],base[identity])),approved[identity],identity)
   tc.assertEqual(digest(base[identity]),approved[identity],identity)
   approved[identity]=digest(now[identity])
+def before_sol_list_price(current,path,rows_of):
+ """Rows as they stood before the 2026-12-02 GPT-5.6 Sol list-price change, so the 2026-11-05 step still sees a timestamp-only row."""
+ ext=SOL_LIST_PRICE_1202;base={key(r):r for r in rows_of(json.loads(git_output('show',ext['base_commit']+':'+path)))}
+ return [base[key(r)] if key(r) in ext['identities'] else r for r in current]
+def apply_sol_list_price_1202(tc,approved,current,path,rows_of,side):
+ ext=SOL_LIST_PRICE_1202;now={key(r):r for r in current}
+ for identity in ext['identities']:
+  tc.assertEqual(approved[identity],ext[side+'_before_sha256'][identity],identity)
+  tc.assertEqual(digest(now[identity]),ext[side+'_after_sha256'][identity],identity)
+  approved[identity]=ext[side+'_after_sha256'][identity]
 class ClosureScopeTests(unittest.TestCase):
  def test_grok_voice_identity_additions_are_exactly_authorized_without_rewriting_baseline(self):
   approved={'xai/grok-voice-2.0','xai/grok-voice-3.0'}
@@ -730,7 +763,8 @@ class ClosureScopeTests(unittest.TestCase):
   for identity_retired in retirement['identities']:
    self.assertEqual(approved[identity_retired],retirement['canonical_before_sha256'][identity_retired])
    approved[identity_retired]=retirement['canonical_after_sha256'][identity_retired]
-  apply_reverify_1105(self,approved,current,'data/canonical/models.json',lambda d:d)
+  apply_reverify_1105(self,approved,before_sol_list_price(current,'data/canonical/models.json',lambda d:d),'data/canonical/models.json',lambda d:d)
+  apply_sol_list_price_1202(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['model_id']=='gpt-6-sol')['pricing']['input']=999
   with self.assertRaisesRegex(AssertionError,'unapproved change'):verify_rows(old,mutated,approved)
@@ -762,7 +796,8 @@ class ClosureScopeTests(unittest.TestCase):
   for identity_redirect in redirect_1202['identities']:
    self.assertEqual(approved[identity_redirect],redirect_1202['projection_before_sha256'][identity_redirect])
    approved[identity_redirect]=redirect_1202['projection_after_sha256'][identity_redirect]
-  apply_reverify_1105(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
+  apply_reverify_1105(self,approved,before_sol_list_price(current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models']),'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
+  apply_sol_list_price_1202(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gpt-6-luna')['pricingComponents'][0]['amount']='999'
   with self.assertRaisesRegex(AssertionError,'unapproved change: openai/gpt-6-luna'):verify_rows(old,mutated,approved)
@@ -772,7 +807,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_gemini_1201_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_openai_price_1202_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -782,8 +817,10 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();normalized,lines,rows=verify_gemini_1201_release_event_bytes(current)
-  self.assertEqual(normalized,normalize_event_newlines(current));self.assertEqual(len(rows),100)
+  current=(ROOT/EVENTS_PATH).read_bytes();normalized,lines,rows=verify_openai_price_1202_release_event_bytes(current)
+  self.assertEqual(normalized,normalize_event_newlines(current));self.assertEqual(len(rows),102)
+  openai_ids=set(OPENAI_PRICE_1202_EXTENSION['appended_event_ids']);gemini_1201_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in openai_ids)
+  normalized,lines,rows=verify_gemini_1201_release_event_bytes(gemini_1201_release);self.assertEqual(len(rows),100)
   price_ids=set(GEMINI_1201_PRICE_EXTENSION['appended_event_ids']);genie_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in price_ids)
   normalized,lines,rows=verify_genie_4_release_event_bytes(genie_release);self.assertEqual(len(rows),98)
   genie_ids=set(GENIE_EXTENSION['appended_event_ids']);neon_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in genie_ids)
@@ -835,7 +872,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_gemini_1201_release_event_bytes(release)[0],release);self.assertEqual(verify_gemini_1201_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_openai_price_1202_release_event_bytes(release)[0],release);self.assertEqual(verify_openai_price_1202_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

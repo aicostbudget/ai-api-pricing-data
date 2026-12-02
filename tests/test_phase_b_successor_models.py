@@ -32,7 +32,7 @@ class PhaseBSuccessorModelTests(unittest.TestCase):
 
     def test_predecessor_pricing_and_lifecycle_invariants(self):
         expected = {
-            "gpt-5.6-sol": ({"input": 4.0, "cached_input": 0.4, "cache_write": 5.0, "output": 20.0}, None),
+            "gpt-5.6-sol": ({"input": 5.0, "cached_input": 0.5, "cache_write": 6.25, "output": 30.0}, None),
             "gpt-5.6-luna": ({"input": 0.2, "cached_input": 0.02, "cache_write": 0.25, "output": 1.2}, None),
             "claude-opus-5": ({"input": 5.0, "cached_input": 0.5, "cache_write": 6.25, "cache_write_1h": 10.0, "output": 25.0}, "2026-07-24"),
         }

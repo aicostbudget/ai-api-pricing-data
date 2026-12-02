@@ -439,7 +439,7 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
 
     def test_gpt_5_6_rows_use_standard_short_defaults(self):
         expected = {
-            "openai/gpt-5.6-sol": (4, 0.4, 20),
+            "openai/gpt-5.6-sol": (5, 0.5, 30),
             "openai/gpt-5.6-terra": (2, 0.2, 12),
             "openai/gpt-5.6-luna": (0.2, 0.02, 1.2),
         }

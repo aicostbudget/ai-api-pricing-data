@@ -132,7 +132,7 @@ class DatasetTests(unittest.TestCase):
         sol = by_key[("openai", "gpt-5.6-sol")]
         self.assertEqual(
             tuple(sol["pricing"][field] for field in ("input", "cached_input", "cache_write", "output")),
-            (4.0, 0.4, 5.0, 20.0),
+            (5.0, 0.5, 6.25, 30.0),
         )
         self.assertEqual(sol["official_source_url"], "https://developers.openai.com/api/docs/models/gpt-5.6-sol")
 
