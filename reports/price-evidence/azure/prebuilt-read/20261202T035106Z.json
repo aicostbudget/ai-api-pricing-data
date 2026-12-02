@@ -1,0 +1,77 @@
+{
+  "model": "azure/prebuilt-read",
+  "captured_at": "20261202T035106Z",
+  "expect": [],
+  "pages": [
+    {
+      "url": "https://azure.microsoft.com/en-us/pricing/details/document-intelligence/",
+      "http_status": 200,
+      "text_sha256": "c7b30eba2b1dfbd0b86f688a120b10352cdcff443e4c3996458f2ed98c9276e2",
+      "passages": [
+        "South Africa West Currency: United States – Dollar ($) USD Australia – Dollar ($) AUD Brazil – Real (R$) BRL",
+        "Canada – Dollar ($) CAD Denmark – Krone (kr) DKK Euro Zone – Euro (€) EUR India – Rupee (₹) INR Japan – Yen (¥) JPY",
+        "Training $- per hour of training Batch custom extraction pages $-",
+        "Am I charged when training a custom model? For training a custom template model, training is free. For training a custom neural model, it is free for the first 10 hours only. To allow customers to train a model with more data for longer period of time to achieve greater quality, if training hours exceed 10 hours, we will charge $3 /hour extra for training custom neural models. Can I separate the bills for different models being used?",
+        "Request a pricing quote Get free cloud services and a $200 credit to explore Azure for 30 days. Try Azure for free"
+      ],
+      "missing_expected": []
+    },
+    {
+      "url": "https://prices.azure.com/api/retail/prices",
+      "http_status": 200,
+      "text_sha256": "660c969d79c43263e4c6f58624af848f965dd8b3e6dbdf5adfca2e1ea2ed7433",
+      "passages": [
+        "{\"BillingCurrency\":\"USD\",\"CustomerEntityId\":\"Default\",\"CustomerEntityType\":\"Retail\",\"Items\":[{\"currencyCode\":\"USD\",\"tierMinimumUnits\":0.0,\"retailPrice\":0.626196,\"unitPrice\":0.626196,\"armRegionName\":\"southindia\",\"location\":\"IN South\",\"effectiveStartDate\":\"2026-11-01T00:00:00Z\",\"meterId\":\"000009d0-057f-5f2b-b7e9-9e26add324a8\",\"meterName\":\"D14/DS14 Spot\",\"productId\":\"DZH318Z0BPVW\",\"skuId\":\"DZH318Z0BPVW/00QZ\",\"productName\":\"Virtual Machines D Series Windows\",\"skuName\":\"D14 Spot\",\"serviceName\":\"Virtu"
+      ],
+      "missing_expected": []
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices",
+      "http_status": 200,
+      "text_sha256": "950e1e72da82796210450a3c756069e4e9a51966a8eb74f3cb1b6a7281b9c032",
+      "passages": [
+        "Azure customers have been looking for a programmatic way to retrieve retail prices for all Azure services. Now you can use the Retail Rates Prices API to get retail prices for all Azure services. Previously, the only way that you could retrieve prices for Azure services was to either use the Azure Pricing Calculator or use the Azure portal. This API gives you an unauthenticated experience to get retail rates for all Azure services. Use the API to explore prices for Azure services against differe",
+        "Here's an example API response with savings plan information: { \"currencyCode\": \"USD\", \"tierMinimumUnits\": 0.0, \"retailPrice\": 2.305,",
+        ". Example calls filtered for compute with currency in euro: https://prices.azure.com/api/retail/prices?currencyCode='EUR'&$filter=serviceFamily eq 'Compute' API response examples Here's a sample API response, without reservation prices.",
+        "Here's a sample API response, without reservation prices. { \"currencyCode\": \"USD\", \"tierMinimumUnits\": 0.0, \"retailPrice\": 0.176346,",
+        "Here's a sample API response with reservation prices and term in the response. { \"currencyCode\": \"USD\", \"tierMinimumUnits\": 0.0, \"reservationTerm\": \"1 Year\",",
+        "\"armSkuName\": \"Standard_E64_v4\" } Here's a sample response with a non-USD currency. { \"currencyCode\": \"EUR\",",
+        "Here's a sample response with a non-USD currency. { \"currencyCode\": \"EUR\", \"tierMinimumUnits\": 0, \"retailPrice\": 0.6176,",
+        "Definition currencyCode USD The currency in which rates are defined and returns prices in USD unless specified. tierMinimumUnits",
+        "currencyCode USD The currency in which rates are defined and returns prices in USD unless specified. tierMinimumUnits 0"
+      ],
+      "missing_expected": []
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/read?view=doc-intel-4.0.0",
+      "http_status": 200,
+      "text_sha256": "b0c6b10c3c13bac83a37b9a7d6ac301758e3e60454b91c3160e938cfac57b068",
+      "passages": [],
+      "missing_expected": []
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/service-limits?view=doc-intel-4.0.0",
+      "http_status": 200,
+      "text_sha256": "9e8f1c1810d4e370c902f94cc2223988be59ba69230b7d6624878950e762279c",
+      "passages": [
+        "1 Standard (S0) Analyze transactions Per Second limit 1 15 (default value)",
+        "Yes 2 Get operations Per Second limit 1 50 (default value)",
+        "Yes 2 Model management operations Per Second limit 1 5 (default value)",
+        "Yes 2 List operations Per Second limit 1 10 (default value)",
+        "If your application returns Response Code 429 ( Too many requests ) you are over the threshold for one or more of the transactions per second limits (TPS): Analyze transactions Per Second limit The TPS for submitting analyze requests (POST)",
+        "Too many requests ) you are over the threshold for one or more of the transactions per second limits (TPS): Analyze transactions Per Second limit The TPS for submitting analyze requests (POST) Get operations Per Second limit",
+        "Analyze transactions Per Second limit The TPS for submitting analyze requests (POST) Get operations Per Second limit The TPS for polling for results on analyze operations (GET) Model management operations Per Second limit",
+        "Get operations Per Second limit The TPS for polling for results on analyze operations (GET) Model management operations Per Second limit Operations related to model management like build/train and copy. List operations Per Second limit",
+        "Model management operations Per Second limit Operations related to model management like build/train and copy. List operations Per Second limit Operations related to listing models, operations. General best practices to mitigate throttling",
+        "Avoid sharp changes in the workload. Increase the workload gradually Example. Your application is using Document Intelligence and your current workload is 10 TPS (transactions per second). The next second you increase the load to 40 TPS. The result is a 429 response code for some requests as you are over the 15 TPS limit for submitting analyze operations. You could either back off the processing to stay under the 15 TPS or request an increase on the TPS to support your higher volumes. The next s",
+        "Jump to Document Intelligence: increasing concurrent request limit Increasing transactions per second request limit By default the number of transactions per second is limited to 15 transactions per second for a Document Intelligence resource. For the Standard pricing tier, TPS increase requests can be submitted, but whether they can be approved and at what TPS level adjustment will depend on the daily usage patterns and the best practices that are being followed. Before submitting the request, ",
+        "Document Intelligence: increasing concurrent request limit Increasing transactions per second request limit By default the number of transactions per second is limited to 15 transactions per second for a Document Intelligence resource. For the Standard pricing tier, TPS increase requests can be submitted, but whether they can be approved and at what TPS level adjustment will depend on the daily usage patterns and the best practices that are being followed. Before submitting the request, ensure y",
+        "The existing value of different request limit categories is available via Azure portal, under the monitoring tab on the resource overview blade. Create and submit support request for TPS increase Initiate the increase of transactions per second(TPS) limit for your resource by submitting the Support Request: Sign in to the Azure portal",
+        "retry-after header that indicates how long you should wait in seconds before checking for completion of that request. If you find that you're being throttled on the number of POST requests for documents being submitted, consider adding a delay between the requests. If your workload requires a higher degree of concurrent processing, you then need to create a support request to increase your service limits on transactions per second. Generally, we recommend testing the workload and the workload pa"
+      ],
+      "missing_expected": []
+    }
+  ],
+  "changes_since_previous": [],
+  "previous_capture": "20261105T150740Z"
+}
