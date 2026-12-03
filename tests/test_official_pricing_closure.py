@@ -626,6 +626,29 @@ def verify_openai_price_1202_release_event_bytes(raw):
   assert row['detected_at']=='2026-12-02' and row['effective_from'] is None
   assert (row['old_prices'],row['new_prices'])==expected[row['model_id']]
  return normalized,lines,rows
+
+def verify_glm54_release_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=SCOPE['glm_54_model_added_extension']
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256']
+ event_ids=set(ext['appended_event_ids'])
+ added=[(line,row) for line,row in zip(lines,rows) if row['event_id'] in event_ids]
+ assert len(added)==2
+ assert [row['event_id'] for _,row in added]==ext['appended_event_ids']
+ assert [row['dedupe_key'] for _,row in added]==ext['appended_dedupe_keys']
+ assert hashlib.sha256(b''.join(line for line,_ in added)).hexdigest()==ext['appended_events_sha256']
+ by_identity={(row['provider_id'],row['model_id'],row['change_type']):row for _,row in added}
+ glm=by_identity['zhipu-ai','glm-5.4','model_added']
+ assert glm['effective_from'] is None and glm['date_basis']=='first_observed'
+ assert glm['new_prices']=={'input':1.4,'cached_input':0.26,'output':4.4}
+ omni=by_identity['google-gemini','gemini-omni-1.1-flash','lifecycle_update']
+ assert (omni['old_status'],omni['new_status'],omni['effective_from'])==('deprecated','retired','2026-12-03')
+ assert omni['old_prices']==omni['new_prices']
+ assert omni['new_lifecycle']['scheduled_transition']['billing_model_id']=='gemini-omni-1.2-flash'
+ base=verify_openai_price_1202_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in event_ids))
+ assert len(base[2])==ext['base_event_count']
+ return normalized,lines,rows
+
 def verify_checkpoint(checkpoint=CHECKPOINT,current_raw=None):
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['source_commit']),'invalid checkpoint source commit'
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['parent_commit']),'invalid checkpoint parent commit'
@@ -807,7 +830,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_openai_price_1202_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_glm54_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -817,7 +840,10 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();normalized,lines,rows=verify_openai_price_1202_release_event_bytes(current)
+  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_glm54_release_event_bytes(current)
+  glm_ids=set(SCOPE['glm_54_model_added_extension']['appended_event_ids'])
+  normalized,lines,rows=verify_openai_price_1202_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in glm_ids))
+  current=b''.join(lines)
   self.assertEqual(normalized,normalize_event_newlines(current));self.assertEqual(len(rows),102)
   openai_ids=set(OPENAI_PRICE_1202_EXTENSION['appended_event_ids']);gemini_1201_release=b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in openai_ids)
   normalized,lines,rows=verify_gemini_1201_release_event_bytes(gemini_1201_release);self.assertEqual(len(rows),100)
@@ -872,7 +898,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_openai_price_1202_release_event_bytes(release)[0],release);self.assertEqual(verify_openai_price_1202_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_glm54_release_event_bytes(release)[0],release);self.assertEqual(verify_glm54_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

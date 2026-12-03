@@ -2,14 +2,14 @@
   "dataset_name": "AICostBudget AI API Pricing Dataset",
   "dataset_version": "1.0.0",
   "description": "Open, machine-readable pricing data for LLM and AI APIs.",
-  "generated_at": "2026-12-02T04:57:09Z",
+  "generated_at": "2026-12-03T23:40:48Z",
   "homepage": "https://aicostbudget.com",
-  "last_verified_at": "2026-12-02T04:52:37Z",
+  "last_verified_at": "2026-12-03T23:40:33Z",
   "licenses": {
     "code": "MIT",
     "data": "CC BY 4.0"
   },
-  "model_count": 206,
+  "model_count": 207,
   "models": [
     {
       "access_checked_at": "2026-10-28T16:44:42Z",
@@ -20882,7 +20882,7 @@
         }
       ],
       "access_status": "public",
-      "accessed_at": "2026-12-02T03:51:06Z",
+      "accessed_at": "2026-12-03T23:40:33Z",
       "binding_evidence": [
         {
           "claim_type": "official_identity_binding",
@@ -20897,7 +20897,7 @@
       "display_name": "Gemini Omni 1.1 Flash",
       "effective_from": "2026-08-27",
       "input_modality": "text",
-      "last_verified_at": "2026-12-02T03:51:06Z",
+      "last_verified_at": "2026-12-03T23:40:33Z",
       "lifecycle": {
         "replacement_model_id": "gemini-omni-1.2-flash",
         "retirement_date": "2026-12-03",
@@ -20971,7 +20971,7 @@
               "unit": "per_1m_tokens"
             }
           ],
-          "checked_at": "2026-12-02T03:51:06Z",
+          "checked_at": "2026-12-03T23:40:33Z",
           "context_class": "short",
           "currency": "USD",
           "effective_from": "2026-08-27",
@@ -21001,7 +21001,7 @@
             "https://ai.google.dev/gemini-api/docs/deprecations"
           ],
           "verification_status": "verified",
-          "verified_at": "2026-12-02T03:51:06Z"
+          "verified_at": "2026-12-03T23:40:33Z"
         }
       ],
       "pricing": {
@@ -21024,7 +21024,7 @@
       },
       "release_stage": "stable",
       "released_at": "2026-08-27",
-      "status": "deprecated"
+      "status": "retired"
     },
     {
       "access_checked_at": "2026-11-08T04:25:19Z",
@@ -44482,6 +44482,123 @@
       "release_evidence": null,
       "release_stage": "stable",
       "released_at": null,
+      "status": "active"
+    },
+    {
+      "access_checked_at": "2026-12-03T13:59:47Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "glm-5.4",
+          "scope": "Model API usage documented for the international API; Coding Plan separately documented. Runtime entitlement not tested.",
+          "title": "GLM-5.4 Model API documentation",
+          "url": "https://docs.z.ai/guides/llm/glm-5.4.md"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-03T23:40:33Z",
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "glm-5.4",
+          "reason": "Exact glm-5.4 API identifier documented in the Chat Completion reference and Model API guide.",
+          "title": "Chat Completion API reference",
+          "url": "https://docs.z.ai/api-reference/llm/chat-completion.md"
+        }
+      ],
+      "binding_status": "approved",
+      "context_window_tokens": 1000000,
+      "display_name": "GLM-5.4",
+      "effective_from": null,
+      "last_verified_at": "2026-12-03T23:40:33Z",
+      "max_output_tokens": 131072,
+      "model_family": "GLM",
+      "model_id": "glm-5.4",
+      "notes": "Official API ID glm-5.4. Video, image, text and file input; text output. Official model guide states 1M context and 128K maximum output. Standard API documented independently from Coding Plan. API runtime not tested. No proven API price effective date, Batch price or retirement date; unknown values are not zero.",
+      "official_source_url": "https://docs.z.ai/guides/overview/pricing.md",
+      "official_source_urls": [
+        "https://docs.z.ai/guides/overview/pricing.md",
+        "https://docs.z.ai/guides/llm/glm-5.4.md",
+        "https://docs.z.ai/api-reference/llm/chat-completion.md",
+        "https://z.ai/blog/glm-5.4"
+      ],
+      "price_records": [
+        {
+          "billing_note": "Z.ai international Standard API, USD per 1M tokens; Coding Plan is a separate subscription. Cache storage is limited-time free with no published end date. No Batch price or dated price effective notice was found. Web Search is separately billed at USD 0.01/use.",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "1.4",
+              "component": "input",
+              "id": "price:zhipu-ai/glm-5.4:standard:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.26",
+              "component": "cached_input",
+              "id": "price:zhipu-ai/glm-5.4:standard:short:current:cached_input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "4.4",
+              "component": "output",
+              "id": "price:zhipu-ai/glm-5.4:standard:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-03T23:40:33Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": null,
+          "effective_until": null,
+          "id": "price:zhipu-ai/glm-5.4:standard:short:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://docs.z.ai/guides/overview/pricing.md"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-03T23:40:33Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": null,
+        "batch_output": null,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": 0.26,
+        "currency": "USD",
+        "input": 1.4,
+        "output": 4.4,
+        "unit": "1M tokens"
+      },
+      "project_context_window": true,
+      "provider_id": "zhipu-ai",
+      "release_evidence": {
+        "source_type": "official_release_announcement",
+        "title": "GLM-5.4: Toward Generalized Coding with Our First Loop Transformer",
+        "url": "https://z.ai/blog/glm-5.4"
+      },
+      "release_stage": "stable",
+      "released_at": "2026-11-23",
       "status": "active"
     }
   ],

@@ -368,6 +368,7 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
             "google-gemini/gemini-2.5-pro",
             "google-gemini/gemini-3.5-flash",
             "google-gemini/gemini-3.7-flash",
+            "google-gemini/gemini-omni-1.1-flash",
             "xai/grok-3",
             "xai/grok-imagine-image-quality",
             "xai/grok-voice-transcribe-1.0",

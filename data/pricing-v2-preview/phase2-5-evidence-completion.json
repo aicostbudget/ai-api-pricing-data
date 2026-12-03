@@ -8013,22 +8013,26 @@
     "afterVerificationStatus": "verified",
     "beforeEvidenceCompleteness": "complete",
     "beforeVerificationStatus": "verified",
-    "blocker": [],
-    "businessCriticality": "production_default_candidate",
+    "blocker": [
+      "criticality_historical",
+      "lifecycle_retired",
+      "not_production_default_candidate"
+    ],
+    "businessCriticality": "historical",
     "currentEffective": true,
     "currentPrices": {
       "cached_input": null,
       "input": "1.5",
       "output": "17.5"
     },
-    "defaultSafe": true,
+    "defaultSafe": false,
     "modelInternalId": "google-gemini/gemini-omni-1.1-flash",
     "officialEvidence": [],
     "phase25VerifiedAt": null,
     "pricingId": "price:google-gemini/gemini-omni-1.1-flash:standard:short:current",
     "priorityClass": "not_partial",
     "provider": "google-gemini",
-    "reason": "Default-safe gate passed.",
+    "reason": "Default-safe gate blocked by: criticality_historical, lifecycle_retired, not_production_default_candidate",
     "sourceRefs": [
       "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
       "source:google-gemini:ai-google-dev-gemini-api-docs-deprecations",
@@ -17921,6 +17925,32 @@
     "officialEvidence": [],
     "phase25VerifiedAt": null,
     "pricingId": "price:zhipu-ai/glm-5.3-flashx:standard:short:current",
+    "priorityClass": "not_partial",
+    "provider": "zhipu-ai",
+    "reason": "Default-safe gate passed.",
+    "sourceRefs": [
+      "source:zhipu-ai:docs-z-ai-guides-overview-pricing-md"
+    ],
+    "verificationDecision": "unchanged"
+  },
+  {
+    "afterEvidenceCompleteness": "complete",
+    "afterVerificationStatus": "verified",
+    "beforeEvidenceCompleteness": "complete",
+    "beforeVerificationStatus": "verified",
+    "blocker": [],
+    "businessCriticality": "production_default_candidate",
+    "currentEffective": true,
+    "currentPrices": {
+      "cached_input": "0.26",
+      "input": "1.4",
+      "output": "4.4"
+    },
+    "defaultSafe": true,
+    "modelInternalId": "zhipu-ai/glm-5.4",
+    "officialEvidence": [],
+    "phase25VerifiedAt": null,
+    "pricingId": "price:zhipu-ai/glm-5.4:standard:short:current",
     "priorityClass": "not_partial",
     "provider": "zhipu-ai",
     "reason": "Default-safe gate passed.",
