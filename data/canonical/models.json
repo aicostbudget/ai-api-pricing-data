@@ -36195,7 +36195,7 @@
     "display_name": "Gemini Omni 1.1 Flash",
     "model_family": "Gemini Omni Flash",
     "model_category": "video_generation",
-    "status": "deprecated",
+    "status": "retired",
     "release_stage": "stable",
     "released_at": "2026-08-27",
     "release_evidence": {
@@ -36215,8 +36215,8 @@
       "https://ai.google.dev/gemini-api/docs/changelog",
       "https://ai.google.dev/gemini-api/docs/deprecations"
     ],
-    "accessed_at": "2026-12-02T03:51:06Z",
-    "last_verified_at": "2026-12-02T03:51:06Z",
+    "accessed_at": "2026-12-03T23:40:33Z",
+    "last_verified_at": "2026-12-03T23:40:33Z",
     "effective_from": "2026-08-27",
     "notes": "Generally available 2026-08-27. Previous-generation video generation and editing model: text, image and video input, video output, clips 3 to 10 seconds at 360p, 720p, 1080p or 4K. Paid tier only. Video output is $17.50 per 1M tokens, about $0.10 per second of 720p video (5,792 tokens per second). Google announced on 2026-11-05 that from 2026-12-03 API requests to gemini-omni-1.1-flash automatically route to gemini-omni-1.2-flash and are billed at Gemini Omni 1.2 Flash rates.",
     "access_status": "public",
@@ -36309,8 +36309,8 @@
           "https://ai.google.dev/gemini-api/docs/deprecations"
         ],
         "verification_status": "verified",
-        "checked_at": "2026-12-02T03:51:06Z",
-        "verified_at": "2026-12-02T03:51:06Z",
+        "checked_at": "2026-12-03T23:40:33Z",
+        "verified_at": "2026-12-03T23:40:33Z",
         "billing_note": "Paid-tier Standard token rates; no Free tier, Batch, Flex, Priority or caching. Video output is billed per output token: Google counts 5,792 tokens per second of 720p video, about $0.10 per second. Text output includes thinking tokens. From 2026-12-03 requests route to gemini-omni-1.2-flash and are billed at its rates."
       }
     ],
@@ -44471,5 +44471,122 @@
         "billing_note": "Paid-tier Standard token rates; no Free tier, Batch, Flex, Priority or caching. Input is $1.50 per 1M tokens for text and the reference image. Video output, with the synchronized 48 kHz stereo audio included, is billed per emitted video output token at 240 tokens per frame (5,760 tokens per second at 24 fps): about $0.10 per second (about $6.05 per minute). Sessions last up to 120 seconds and billing continues until the session is ended."
       }
     ]
+  },
+  {
+    "provider_id": "zhipu-ai",
+    "model_id": "glm-5.4",
+    "display_name": "GLM-5.4",
+    "model_family": "GLM",
+    "status": "active",
+    "release_stage": "stable",
+    "context_window_tokens": 1000000,
+    "project_context_window": true,
+    "pricing": {
+      "currency": "USD",
+      "unit": "1M tokens",
+      "input": 1.4,
+      "output": 4.4,
+      "cached_input": 0.26,
+      "cache_write": null,
+      "cache_write_1h": null,
+      "batch_input": null,
+      "batch_output": null
+    },
+    "price_records": [
+      {
+        "id": "price:zhipu-ai/glm-5.4:standard:short:current",
+        "processing_mode": "standard",
+        "context_class": "short",
+        "pricing_status": "current",
+        "calculation_default": true,
+        "prompt_token_threshold": null,
+        "effective_from": null,
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:zhipu-ai/glm-5.4:standard:short:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "1.4"
+          },
+          {
+            "id": "price:zhipu-ai/glm-5.4:standard:short:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "0.26"
+          },
+          {
+            "id": "price:zhipu-ai/glm-5.4:standard:short:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "4.4"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global"
+          ],
+          "data_residencies": [
+            "global"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": []
+        },
+        "source_refs": [
+          "https://docs.z.ai/guides/overview/pricing.md"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-03T23:40:33Z",
+        "verified_at": "2026-12-03T23:40:33Z",
+        "billing_note": "Z.ai international Standard API, USD per 1M tokens; Coding Plan is a separate subscription. Cache storage is limited-time free with no published end date. No Batch price or dated price effective notice was found. Web Search is separately billed at USD 0.01/use."
+      }
+    ],
+    "official_source_url": "https://docs.z.ai/guides/overview/pricing.md",
+    "official_source_urls": [
+      "https://docs.z.ai/guides/overview/pricing.md",
+      "https://docs.z.ai/guides/llm/glm-5.4.md",
+      "https://docs.z.ai/api-reference/llm/chat-completion.md",
+      "https://z.ai/blog/glm-5.4"
+    ],
+    "accessed_at": "2026-12-03T23:40:33Z",
+    "last_verified_at": "2026-12-03T23:40:33Z",
+    "effective_from": null,
+    "notes": "Official API ID glm-5.4. Video, image, text and file input; text output. Official model guide states 1M context and 128K maximum output. Standard API documented independently from Coding Plan. API runtime not tested. No proven API price effective date, Batch price or retirement date; unknown values are not zero.",
+    "released_at": "2026-11-23",
+    "release_evidence": {
+      "url": "https://z.ai/blog/glm-5.4",
+      "title": "GLM-5.4: Toward Generalized Coding with Our First Loop Transformer",
+      "source_type": "official_release_announcement"
+    },
+    "access_status": "public",
+    "access_evidence": [
+      {
+        "url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+        "title": "GLM-5.4 Model API documentation",
+        "claim_type": "official_access_public",
+        "official_model_id": "glm-5.4",
+        "scope": "Model API usage documented for the international API; Coding Plan separately documented. Runtime entitlement not tested."
+      }
+    ],
+    "access_checked_at": "2026-12-03T13:59:47Z",
+    "binding_status": "approved",
+    "binding_evidence": [
+      {
+        "url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+        "title": "Chat Completion API reference",
+        "claim_type": "official_identity_binding",
+        "official_model_id": "glm-5.4",
+        "reason": "Exact glm-5.4 API identifier documented in the Chat Completion reference and Model API guide."
+      }
+    ],
+    "max_output_tokens": 131072
   }
 ]
