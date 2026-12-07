@@ -257,6 +257,70 @@
   },
   {
     "accessAuthority": {
+      "baseRevision": "425cecb54dfaa4410f7462810bd12188e6d6c307",
+      "factSha256": "99179a107d63bb70ae06aa5029c7bf8f7cde2e37e0a12d0ec7303e12ef5b8554",
+      "kind": "canonical",
+      "revisionScope": "base_revision_plus_fact_digest"
+    },
+    "accessCheckedAt": "2026-12-07T16:53:35Z",
+    "accessEvidence": [
+      {
+        "claimType": "official_access_public",
+        "officialModelId": "qwen4-35b-a3b",
+        "scope": "Exact hosted API model on Alibaba Cloud Model Studio under ordinary pay-as-you-go account requirements (International scope).",
+        "sourceRef": "source:alibaba-qwen:www-alibabacloud-com-help-en-model-studio-qwen4-35b-a3b",
+        "title": "qwen4-35b-a3b official model documentation"
+      }
+    ],
+    "accessStatus": "public",
+    "aliasTargetInternalId": null,
+    "availability": "active",
+    "billingModelInternalId": null,
+    "bindingEvidence": [
+      {
+        "claimType": "official_identity_binding",
+        "officialModelId": "qwen4-35b-a3b",
+        "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+        "sourceRef": "source:alibaba-qwen:www-alibabacloud-com-help-en-model-studio-qwen4-35b-a3b",
+        "title": "qwen4-35b-a3b official identity documentation"
+      }
+    ],
+    "bindingStatus": "approved",
+    "canonicalOfficialId": "qwen4-35b-a3b",
+    "contextWindowTokens": 1000000,
+    "deprecationDate": null,
+    "displayName": "Qwen4-35B-A3B",
+    "identityType": "canonical_model",
+    "internalId": "alibaba-qwen/qwen4-35b-a3b",
+    "lifecycleStatus": "active",
+    "officialIds": [
+      {
+        "id": "qwen4-35b-a3b",
+        "source": "public_dataset",
+        "type": "canonical"
+      }
+    ],
+    "providerId": "alibaba-qwen",
+    "publicDatasetIds": [
+      "qwen4-35b-a3b"
+    ],
+    "redirectTargetInternalId": null,
+    "releaseSourceRef": null,
+    "releaseStage": "stable",
+    "releasedAt": null,
+    "replacementInternalId": null,
+    "retirementDate": null,
+    "routingBehavior": "direct",
+    "routingDetails": {},
+    "sourceRefs": [
+      "source:alibaba-qwen:www-alibabacloud-com-help-en-model-studio-model-pricing",
+      "source:alibaba-qwen:www-alibabacloud-com-help-en-model-studio-qwen4-35b-a3b"
+    ],
+    "verificationStatus": "verified",
+    "websiteIds": []
+  },
+  {
+    "accessAuthority": {
       "baseRevision": "c7b6fbbfdd8439b1f97f7f6c09966a75f3beead8",
       "factSha256": "c613f6bd977dd1123132362e0ba25e2ecc7c55d60c2a4927252b0ee3c3773aa5",
       "kind": "canonical",
@@ -5876,7 +5940,7 @@
     ],
     "accessStatus": "public",
     "aliasTargetInternalId": null,
-    "availability": "active",
+    "availability": "deprecated",
     "billingModelInternalId": null,
     "bindingEvidence": [
       {
@@ -5889,11 +5953,11 @@
     ],
     "bindingStatus": "approved",
     "canonicalOfficialId": "gemini-4-argon",
-    "deprecationDate": null,
+    "deprecationDate": "2026-12-01",
     "displayName": "Gemini 4 Argon",
     "identityType": "canonical_model",
     "internalId": "google-gemini/gemini-4-argon",
-    "lifecycleStatus": "active",
+    "lifecycleStatus": "deprecated",
     "officialIds": [
       {
         "id": "gemini-4-argon",
@@ -5909,12 +5973,28 @@
     "releaseSourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
     "releaseStage": "stable",
     "releasedAt": "2026-10-13",
-    "replacementInternalId": null,
-    "retirementDate": null,
+    "replacementInternalId": "google-gemini/gemini-4-carbon",
+    "retirementDate": "2026-12-15",
     "routingBehavior": "direct",
     "routingDetails": {},
+    "scheduledTransition": {
+      "billingConfiguration": {
+        "model": "gemini-4-carbon"
+      },
+      "billingModelInternalId": "google-gemini/gemini-4-carbon",
+      "billingSource": "redirect_target",
+      "effectiveFrom": "2026-12-15",
+      "kind": "retirement_redirect",
+      "redirectTargetInternalId": "google-gemini/gemini-4-carbon",
+      "sourceSlugRemainsResolvable": true,
+      "targetConfiguration": {
+        "model": "gemini-4-carbon"
+      }
+    },
     "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
       "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-deprecations",
       "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
       "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
     ],
@@ -5979,6 +6059,7 @@
     "routingBehavior": "direct",
     "routingDetails": {},
     "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
       "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
       "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
       "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
@@ -6044,8 +6125,76 @@
     "routingBehavior": "direct",
     "routingDetails": {},
     "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
       "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
       "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-hydrogen",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+    ],
+    "verificationStatus": "verified",
+    "websiteIds": []
+  },
+  {
+    "accessAuthority": {
+      "baseRevision": "425cecb54dfaa4410f7462810bd12188e6d6c307",
+      "factSha256": "e33a88237f2480267daad0b486a97c1cf3f69f85e55e09b2c026abf42f83536d",
+      "kind": "canonical",
+      "revisionScope": "base_revision_plus_fact_digest"
+    },
+    "accessCheckedAt": "2026-12-07T16:53:40Z",
+    "accessEvidence": [
+      {
+        "claimType": "official_access_public",
+        "officialModelId": "gemini-4-live",
+        "scope": "Available on the Gemini Live API (Free Tier and Paid Tier).",
+        "sourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-live",
+        "title": "Gemini 4 Live official model documentation"
+      }
+    ],
+    "accessStatus": "public",
+    "aliasTargetInternalId": null,
+    "availability": "active",
+    "billingModelInternalId": null,
+    "bindingEvidence": [
+      {
+        "claimType": "official_identity_binding",
+        "officialModelId": "gemini-4-live",
+        "reason": "The official model page documents the exact stable Live API model code.",
+        "sourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-live",
+        "title": "Gemini 4 Live official identity documentation"
+      }
+    ],
+    "bindingStatus": "approved",
+    "canonicalOfficialId": "gemini-4-live",
+    "contextWindowTokens": 131072,
+    "deprecationDate": null,
+    "displayName": "Gemini 4 Live",
+    "identityType": "canonical_model",
+    "internalId": "google-gemini/gemini-4-live",
+    "lifecycleStatus": "active",
+    "officialIds": [
+      {
+        "id": "gemini-4-live",
+        "source": "public_dataset",
+        "type": "canonical"
+      }
+    ],
+    "providerId": "google-gemini",
+    "publicDatasetIds": [
+      "gemini-4-live"
+    ],
+    "redirectTargetInternalId": null,
+    "releaseSourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+    "releaseStage": "stable",
+    "releasedAt": "2026-12-02",
+    "replacementInternalId": null,
+    "retirementDate": null,
+    "routingBehavior": "direct",
+    "routingDetails": {},
+    "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-live-api-best-practices",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-live-api-thinking",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-live",
       "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
     ],
     "verificationStatus": "verified",
@@ -6109,6 +6258,7 @@
     "routingBehavior": "direct",
     "routingDetails": {},
     "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
       "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
       "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-neon",
       "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
@@ -7144,6 +7294,71 @@
     "releaseSourceRef": "source:minimax:platform-minimax-io-docs-release-notes-models-md",
     "releaseStage": "stable",
     "releasedAt": "2026-10-19",
+    "replacementInternalId": null,
+    "retirementDate": null,
+    "routingBehavior": "direct",
+    "routingDetails": {},
+    "sourceRefs": [
+      "source:minimax:platform-minimax-io-docs-guides-text-generation-md",
+      "source:minimax:platform-minimax-io-docs-pricing-overview-md",
+      "source:minimax:platform-minimax-io-docs-release-notes-models-md"
+    ],
+    "verificationStatus": "verified",
+    "websiteIds": []
+  },
+  {
+    "accessAuthority": {
+      "baseRevision": "425cecb54dfaa4410f7462810bd12188e6d6c307",
+      "factSha256": "194558cf31667cf2f5bb7c04afa7176fde4ae25c2b9cc645cb367678d2e3a13a",
+      "kind": "canonical",
+      "revisionScope": "base_revision_plus_fact_digest"
+    },
+    "accessCheckedAt": "2026-12-07T16:53:09Z",
+    "accessEvidence": [
+      {
+        "claimType": "official_access_public",
+        "officialModelId": "MiniMax-M4",
+        "scope": "Exact model on the MiniMax Open Platform international pay-as-you-go API.",
+        "sourceRef": "source:minimax:platform-minimax-io-docs-guides-text-generation-md",
+        "title": "MiniMax-M4 official model availability documentation"
+      }
+    ],
+    "accessStatus": "public",
+    "aliasTargetInternalId": null,
+    "availability": "active",
+    "billingModelInternalId": null,
+    "bindingEvidence": [
+      {
+        "claimType": "official_identity_binding",
+        "officialModelId": "MiniMax-M4",
+        "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+        "sourceRef": "source:minimax:platform-minimax-io-docs-guides-text-generation-md",
+        "title": "MiniMax-M4 official identity documentation"
+      }
+    ],
+    "bindingStatus": "approved",
+    "canonicalOfficialId": "minimax-m4",
+    "contextWindowTokens": 1000000,
+    "deprecationDate": null,
+    "displayName": "MiniMax M4",
+    "identityType": "canonical_model",
+    "internalId": "minimax/minimax-m4",
+    "lifecycleStatus": "active",
+    "officialIds": [
+      {
+        "id": "minimax-m4",
+        "source": "public_dataset",
+        "type": "canonical"
+      }
+    ],
+    "providerId": "minimax",
+    "publicDatasetIds": [
+      "minimax-m4"
+    ],
+    "redirectTargetInternalId": null,
+    "releaseSourceRef": "source:minimax:platform-minimax-io-docs-release-notes-models-md",
+    "releaseStage": "stable",
+    "releasedAt": "2026-12-03",
     "replacementInternalId": null,
     "retirementDate": null,
     "routingBehavior": "direct",

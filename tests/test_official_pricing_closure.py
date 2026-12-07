@@ -38,6 +38,7 @@ GEMINI_1201_PRICE_EXTENSION=SCOPE['gemini_4_argon_carbon_2026_12_01_price_extens
 REVERIFY_1202_REDIRECT=SCOPE['reverify_2026_12_02_redirect_extension']
 OPENAI_PRICE_1202_EXTENSION=SCOPE['openai_price_update_2026_12_02_extension']
 SOL_LIST_PRICE_1202=SCOPE['gpt_5_6_sol_list_price_2026_12_02_extension']
+COVERAGE_AUDIT_EXTENSION=SCOPE['coverage_audit_20261207_extension']
 EVENTS_PATH='data/price-change-events/events.jsonl'
 DEEPSEEK_METADATA_APPROVAL={
  'identity':'deepseek/deepseek-flash',
@@ -648,6 +649,33 @@ def verify_glm54_release_event_bytes(raw):
  base=verify_openai_price_1202_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in event_ids))
  assert len(base[2])==ext['base_event_count']
  return normalized,lines,rows
+def verify_coverage_audit_20261207_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=COVERAGE_AUDIT_EXTENSION
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256']
+ event_ids=set(ext['appended_event_ids'])
+ added=[(line,row) for line,row in zip(lines,rows) if row['event_id'] in event_ids]
+ assert len(added)==4
+ assert [row['event_id'] for _,row in added]==ext['appended_event_ids']
+ assert [row['dedupe_key'] for _,row in added]==ext['appended_dedupe_keys']
+ assert hashlib.sha256(b''.join(line for line,_ in added)).hexdigest()==ext['appended_events_sha256']
+ by_identity={(row['provider_id'],row['model_id'],row['change_type']):row for _,row in added}
+ qwen=by_identity['alibaba-qwen','qwen4-35b-a3b','model_added']
+ assert qwen['effective_from'] is None and qwen['date_basis']=='first_observed'
+ assert qwen['new_prices']=={'input':0.06,'cached_input':0.003,'output':0.36}
+ argon=by_identity['google-gemini','gemini-4-argon','lifecycle_update']
+ assert (argon['old_status'],argon['new_status'],argon['effective_from'])==('active','deprecated','2026-12-15')
+ assert argon['old_prices']==argon['new_prices']=={'input':4,'cached_input':0.2,'output':20}
+ assert argon['new_lifecycle']['scheduled_transition']['billing_model_id']=='gemini-4-carbon'
+ live=by_identity['google-gemini','gemini-4-live','model_added']
+ assert (live['effective_from'],live['date_basis'])==('2026-12-02','provider_announced')
+ assert live['new_prices']=={'input':0.75,'cached_input':None,'output':4.5}
+ minimax=by_identity['minimax','minimax-m4','model_added']
+ assert (minimax['effective_from'],minimax['date_basis'])==('2026-12-03','provider_announced')
+ assert minimax['new_prices']=={'input':0.8,'cached_input':0.05,'output':3.1}
+ base=verify_glm54_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in event_ids))
+ assert len(base[2])==ext['base_event_count']
+ return normalized,lines,rows
 
 def verify_checkpoint(checkpoint=CHECKPOINT,current_raw=None):
  assert re.fullmatch(r'[0-9a-f]{40}',checkpoint['source_commit']),'invalid checkpoint source commit'
@@ -830,7 +858,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_glm54_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_coverage_audit_20261207_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -840,7 +868,10 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_glm54_release_event_bytes(current)
+  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_coverage_audit_20261207_event_bytes(current)
+  audit_ids=set(COVERAGE_AUDIT_EXTENSION['appended_event_ids'])
+  normalized,lines,rows=verify_glm54_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in audit_ids))
+  self.assertEqual(normalized,normalize_event_newlines(b''.join(lines)));self.assertEqual(len(rows),104)
   glm_ids=set(SCOPE['glm_54_model_added_extension']['appended_event_ids'])
   normalized,lines,rows=verify_openai_price_1202_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in glm_ids))
   current=b''.join(lines)
@@ -898,7 +929,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_glm54_release_event_bytes(release)[0],release);self.assertEqual(verify_glm54_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_coverage_audit_20261207_event_bytes(release)[0],release);self.assertEqual(verify_coverage_audit_20261207_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

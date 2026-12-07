@@ -251,7 +251,7 @@ class LivePricingContractTests(unittest.TestCase):
             self.assertEqual(projected["modelSelection"]["defaultWhenModelOmitted"], is_default)
             self.assertEqual(self.hf[("xai", model_id)]["model_selection"]["default_when_model_omitted"], is_default)
 
-        for model_id in ("gemini-3.8-live", "gemini-3.8-live-extended-thinking"):
+        for model_id in ("gemini-3.8-live", "gemini-3.8-live-extended-thinking", "gemini-4-live"):
             canonical = self.models[("google-gemini", model_id)]
             charges = canonical["price_records"][0]["charges"]
             self.assertEqual(len(charges), 12)

@@ -1,0 +1,32 @@
+{
+  "model": "google-gemini/gemini-4-carbon",
+  "captured_at": "20261207T165355Z",
+  "expect": [
+    "gemini-4-carbon",
+    "durable storage (SSD)",
+    "12 hours"
+  ],
+  "pages": [
+    {
+      "url": "https://aistudio.google.com/docs/caching.md",
+      "http_status": 200,
+      "text_sha256": "9c184b4abf0c14687e1b631e6e3334e2be032ccfb9af9e19ef2965564715ef49",
+      "passages": [
+        "shared_manual = \"\\n\".join( f\"Policy {i}: Standard SLA response time is 4 hours for tier {i % 3 + 1} \" \"accounts. Escalate billing disputes above $5,000 to regional finance.\" for i in range(1, 351) )",
+        "model=\"gemini-4-neon\", system_instruction=system_instruction, input=f\"{shared_manual}\\n\\nQuestion: Where do billing disputes above $5,000 go?\", ) cached = second.usage.total_cached_tokens or 0",
+        "{ length: 350 }, (_, idx) => `Policy ${idx + 1}: Standard SLA response time is 4 hours for tier ${(idx % 3) + 1} accounts. Escalate billing disputes above $5,000 to regional finance.` ).join(\"\\n\"); const systemInstruction = \"Answer policy questions concisely using only the manual.\";",
+        "model: \"gemini-4-neon\", system_instruction: systemInstruction, input: `${sharedManual}\\n\\nQuestion: Where do billing disputes above $5,000 go?`, }); const cached = second.usage?.total_cached_tokens ?? 0;",
+        "SHARED_MANUAL=$(awk 'BEGIN { for (i = 1; i <= 350; i++) { printf \"Policy %d: Standard SLA response time is 4 hours for tier %d accounts. Escalate billing disputes above $5,000 to regional finance.\\n\", i, (i % 3) + 1 } }')",
+        "SYSTEM_INSTRUCTION=\"Answer policy questions concisely using only the manual.\" INPUT_1=\"${SHARED_MANUAL}\"$'\\n\\n''Question: What is the SLA response time?' INPUT_2=\"${SHARED_MANUAL}\"$'\\n\\n''Question: Where do billing disputes above $5,000 go?' # First call populates the implicit cache. jq -n \\",
+        "}') send_request() { local user_id=\"$1\" local question=\"$2\" local ts",
+        "send_request() { local user_id=\"$1\" local question=\"$2\" local ts ts=$(date -u +\"%Y-%m-%dT%H:%M:%SZ\")",
+        "}') call_and_measure() { local label=\"$1\" local question=\"$2\" local input=\"${SHARED_CONTEXT}\"$'\\n\\n'\"${question}\"",
+        "call_and_measure() { local label=\"$1\" local question=\"$2\" local input=\"${SHARED_CONTEXT}\"$'\\n\\n'\"${question}\" local resp",
+        "* Trailing 2,050-token window on Gemini 4: Every request recomputes at least a trailing 2,050-token window at standard input rates. When a multi-turn follow-up adds fewer than 2,050 tokens, Gemini reprocesses the last 2,050 tokens of the prior turn at standard input rates. * No explicit caches on Gemini 4 or the Interactions API: To create explicit cache objects with custom TTLs, use Gemini 3 or Gemini 2.5 models on `generateContent`. * Standard quotas apply: Cached tokens count 1:1 toward stand"
+      ],
+      "missing_expected": []
+    }
+  ],
+  "changes_since_previous": [],
+  "previous_capture": "20261201T000408Z"
+}

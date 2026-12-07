@@ -2,14 +2,14 @@
   "dataset_name": "AICostBudget AI API Pricing Dataset",
   "dataset_version": "1.0.0",
   "description": "Open, machine-readable pricing data for LLM and AI APIs.",
-  "generated_at": "2026-12-03T23:40:48Z",
+  "generated_at": "2026-12-07T17:09:46Z",
   "homepage": "https://aicostbudget.com",
-  "last_verified_at": "2026-12-03T23:40:33Z",
+  "last_verified_at": "2026-12-07T16:53:53Z",
   "licenses": {
     "code": "MIT",
     "data": "CC BY 4.0"
   },
-  "model_count": 207,
+  "model_count": 210,
   "models": [
     {
       "access_checked_at": "2026-10-28T16:44:42Z",
@@ -585,6 +585,132 @@
         "currency": "USD",
         "input": 2.0,
         "output": 6.0,
+        "unit": "1M tokens"
+      },
+      "project_context_window": true,
+      "provider_id": "alibaba-qwen",
+      "release_evidence": null,
+      "release_stage": "stable",
+      "released_at": null,
+      "status": "active"
+    },
+    {
+      "access_checked_at": "2026-12-07T16:53:35Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "qwen4-35b-a3b",
+          "scope": "Exact hosted API model on Alibaba Cloud Model Studio under ordinary pay-as-you-go account requirements (International scope).",
+          "title": "qwen4-35b-a3b official model documentation",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-07T16:53:35Z",
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "qwen4-35b-a3b",
+          "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+          "title": "qwen4-35b-a3b official identity documentation",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b"
+        }
+      ],
+      "binding_status": "approved",
+      "context_window_tokens": 1000000,
+      "display_name": "Qwen4-35B-A3B",
+      "effective_from": null,
+      "last_verified_at": "2026-12-07T16:53:35Z",
+      "model_category": "multimodal reasoning",
+      "model_family": "Qwen",
+      "model_id": "qwen4-35b-a3b",
+      "notes": "Official API model ID qwen4-35b-a3b (open-source 35B sparse MoE model, ~3B activated per step). 1,000,000-token context window; maximum input 991K tokens (983K in thinking mode); maximum output 128K tokens (256K in thinking mode). Text, image and video input, text output. One untiered rate covers thinking and non-thinking modes up to 1M input tokens. Explicit and implicit cache hits cost $0.003 per 1M tokens; explicit cache creation costs $0.075 (5-minute TTL) or $0.12 (1-hour TTL). Batch inference is not supported in the International (Singapore) scope; it is supported only for the China (Beijing) deployment, whose prices are not used here. Prices are USD list prices for the International (Singapore) scope; the Global scopes (Hong Kong, Frankfurt, Virginia, Tokyo) and China (Beijing) publish lower rates ($0.057 input, $0.339 output). The official page states release in December 2026 without an exact calendar date, so released_at stays null.",
+      "official_source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+      "official_source_urls": [
+        "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+        "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      ],
+      "price_records": [
+        {
+          "billing_note": "Standard list pricing, untiered up to 1M input tokens, International (Singapore) deployment scope; the Global and Chinese mainland scopes publish lower rates. Cached input ($0.003) is the explicit and implicit cache-hit rate. Explicit cache creation costs $0.075 (5-minute TTL) or $0.12 (1-hour TTL) per 1M tokens.",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "0.06",
+              "component": "input",
+              "id": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.003",
+              "component": "cached_input",
+              "id": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:cached_input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.075",
+              "component": "cache_write_5m",
+              "id": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:cache_write_5m:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.12",
+              "component": "cache_write_1h",
+              "id": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:cache_write_1h:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.36",
+              "component": "output",
+              "id": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-07T16:53:35Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": null,
+          "effective_until": null,
+          "id": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "regional"
+            ],
+            "endpoint_geographies": [
+              "ap-southeast-1"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "region_specific"
+          },
+          "source_refs": [
+            "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+            "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-07T16:53:35Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": null,
+        "batch_output": null,
+        "cache_write": 0.075,
+        "cache_write_1h": 0.12,
+        "cached_input": 0.003,
+        "currency": "USD",
+        "input": 0.06,
+        "output": 0.36,
         "unit": "1M tokens"
       },
       "project_context_window": true,
@@ -18786,7 +18912,7 @@
         }
       ],
       "access_status": "public",
-      "accessed_at": "2026-12-01T00:07:09Z",
+      "accessed_at": "2026-12-07T16:53:53Z",
       "binding_evidence": [
         {
           "claim_type": "official_identity_binding",
@@ -18800,16 +18926,37 @@
       "context_window_tokens": 1048576,
       "display_name": "Gemini 4 Argon",
       "effective_from": "2026-10-13",
-      "last_verified_at": "2026-12-01T00:07:09Z",
+      "last_verified_at": "2026-12-07T16:53:53Z",
+      "lifecycle": {
+        "deprecation_date": "2026-12-01",
+        "replacement_model_id": "gemini-4-carbon",
+        "retirement_date": "2026-12-15",
+        "scheduled_transition": {
+          "billing_configuration": {
+            "model": "gemini-4-carbon"
+          },
+          "billing_model_id": "gemini-4-carbon",
+          "billing_source": "redirect_target",
+          "effective_from": "2026-12-15",
+          "kind": "retirement_redirect",
+          "redirect_target_model_id": "gemini-4-carbon",
+          "source_slug_remains_resolvable": true,
+          "target_configuration": {
+            "model": "gemini-4-carbon"
+          }
+        }
+      },
       "max_output_tokens": 65536,
       "model_family": "Gemini 4",
       "model_id": "gemini-4-argon",
-      "notes": "Generally available and stable since 2026-10-13. The 1,048,576-token unified context window supports a default synchronous maximum output of 65,536 tokens and Long Decode up to the full context limit. Only implicit caching is supported; explicit caching is not supported, and cache hits are priced 95% below input. Thinking tokens are billed as output. No Free Tier is available. Grounding is priced separately and is excluded from token prices. Introductory prices applied through 2026-11-30; since 2026-12-01 the Standard rates are $4 input, $0.20 cached input and $20 output per 1M tokens.",
+      "notes": "Generally available and stable since 2026-10-13. The 1,048,576-token unified context window supports a default synchronous maximum output of 65,536 tokens and Long Decode up to the full context limit. Only implicit caching is supported; explicit caching is not supported, and cache hits are priced 95% below input. Thinking tokens are billed as output. No Free Tier is available. Grounding is priced separately and is excluded from token prices. Introductory prices applied through 2026-11-30; since 2026-12-01 the Standard rates are $4 input, $0.20 cached input and $20 output per 1M tokens. Deprecated on 2026-12-01 (Gemini API only; Vertex AI gemini-4-argon remains active GA with retirement October 13, 2027 or later): effective 2026-12-15, gemini-4-argon is removed from Google AI Studio selection and API requests automatically route to gemini-4-carbon at Carbon rates ($4 input, $0.20 cached input, $20 output per 1M tokens). Durable implicit caching (since 2026-12-04): prefixes of at least 4,096 tokens evicted from RAM (up to 24h TTL) may be stored in encrypted SSD durable storage for up to 12 hours from creation at no extra storage fee and earn the same 95% cache-read discount (disabled for approved ZDR projects; active on Interactions API store=False); multi-turn requests recompute a trailing 2,050-token window at standard input rates.",
       "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "official_source_urls": [
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
-        "https://ai.google.dev/gemini-api/docs/changelog"
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/deprecations",
+        "https://ai.google.dev/gemini-api/docs/caching"
       ],
       "price_records": [
         {
@@ -19289,7 +19436,7 @@
       },
       "release_stage": "stable",
       "released_at": "2026-10-13",
-      "status": "active"
+      "status": "deprecated"
     },
     {
       "access_checked_at": "2026-11-13T12:10:45Z",
@@ -19321,12 +19468,13 @@
       "max_output_tokens": 65536,
       "model_family": "Gemini 4",
       "model_id": "gemini-4-carbon",
-      "notes": "Paid-tier Gemini API model. Introductory pricing applied through 2026-11-30; since 2026-12-01 the Standard rates are $4 input, $0.20 cached input and $20 output per 1M tokens. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output.",
+      "notes": "Paid-tier Gemini API model. Introductory pricing applied through 2026-11-30; since 2026-12-01 the Standard rates are $4 input, $0.20 cached input and $20 output per 1M tokens. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output. Durable implicit caching (since 2026-12-04): prefixes of at least 4,096 tokens evicted from RAM (up to 24h TTL) may be stored in encrypted SSD durable storage for up to 12 hours from creation at no extra storage fee and earn the same 95% cache-read discount (disabled for approved ZDR projects; active on Interactions API store=False); multi-turn requests recompute a trailing 2,050-token window at standard input rates.",
       "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "official_source_urls": [
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
-        "https://ai.google.dev/gemini-api/docs/changelog"
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/caching"
       ],
       "price_records": [
         {
@@ -19839,12 +19987,13 @@
       "max_output_tokens": 65536,
       "model_family": "Gemini 4",
       "model_id": "gemini-4-hydrogen",
-      "notes": "Available on the Gemini API Free and Paid tiers. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output.",
+      "notes": "Available on the Gemini API Free and Paid tiers. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output. Durable implicit caching (since 2026-12-04): prefixes of at least 4,096 tokens evicted from RAM (up to 24h TTL) may be stored in encrypted SSD durable storage for up to 12 hours from creation at no extra storage fee and earn the same 95% cache-read discount (disabled for approved ZDR projects; active on Interactions API store=False); multi-turn requests recompute a trailing 2,050-token window at standard input rates.",
       "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "official_source_urls": [
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
-        "https://ai.google.dev/gemini-api/docs/changelog"
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/caching"
       ],
       "price_records": [
         {
@@ -20100,6 +20249,201 @@
       "status": "active"
     },
     {
+      "access_checked_at": "2026-12-07T16:53:40Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "gemini-4-live",
+          "scope": "Available on the Gemini Live API (Free Tier and Paid Tier).",
+          "title": "Gemini 4 Live official model documentation",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-live"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-07T16:53:40Z",
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "gemini-4-live",
+          "reason": "The official model page documents the exact stable Live API model code.",
+          "title": "Gemini 4 Live official identity documentation",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-live"
+        }
+      ],
+      "binding_status": "approved",
+      "context_window_tokens": 131072,
+      "display_name": "Gemini 4 Live",
+      "effective_from": "2026-12-02",
+      "last_verified_at": "2026-12-07T16:53:40Z",
+      "max_output_tokens": 65536,
+      "model_category": "realtime_multimodal",
+      "model_family": "Gemini 4 Live",
+      "model_id": "gemini-4-live",
+      "notes": "Released 2026-12-02 on the Gemini Live API, unifying gemini-3.8-live (fast mode) and gemini-3.8-live-extended-thinking (configurable background reasoning via thinking_level) on one endpoint with 131,072 input / 65,536 output token limits. Pricing is modality-aware and transcription is optional; context caching, Batch API, Flex, and Priority are not supported.",
+      "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "official_source_urls": [
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "https://ai.google.dev/gemini-api/docs/models/gemini-4-live",
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/live-api/best-practices",
+        "https://ai.google.dev/gemini-api/docs/live-api/thinking"
+      ],
+      "price_records": [
+        {
+          "billing_note": "Paid-tier Standard multimodal Live API rates (Free Tier is free of charge). Alternative measurement groups (per 1M tokens vs per minute) are not additive; audio-to-text transcription is optional and billed at the text output rate ($4.50 per 1M tokens); text output includes thinking tokens. Context caching, Batch, Flex, and Priority are not supported. Grounding with Google Search is separate (5,000 free requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, 1,500/day cap).",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "0.75",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:text:tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "alternative_group": "audio_input",
+              "amount": "3",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:audio:tokens",
+              "modality": "audio",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "alternative_group": "audio_input",
+              "amount": "0.005",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:audio:minutes",
+              "modality": "audio",
+              "unit": "per_minute"
+            },
+            {
+              "alternative_group": "image_input",
+              "amount": "1",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:image:tokens",
+              "modality": "image",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "alternative_group": "image_input",
+              "amount": "0.002",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:image:minutes",
+              "modality": "image",
+              "unit": "per_minute"
+            },
+            {
+              "alternative_group": "video_input",
+              "amount": "1",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:video:tokens",
+              "modality": "video",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "alternative_group": "video_input",
+              "amount": "0.002",
+              "component": "input",
+              "id": "charge:gemini-4-live:input:video:minutes",
+              "modality": "video",
+              "unit": "per_minute"
+            },
+            {
+              "amount": "4.5",
+              "component": "output",
+              "id": "charge:gemini-4-live:output:text:tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "alternative_group": "audio_output",
+              "amount": "12",
+              "component": "output",
+              "id": "charge:gemini-4-live:output:audio:tokens",
+              "modality": "audio",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "alternative_group": "audio_output",
+              "amount": "0.018",
+              "component": "output",
+              "id": "charge:gemini-4-live:output:audio:minutes",
+              "modality": "audio",
+              "unit": "per_minute"
+            },
+            {
+              "amount": "4.5",
+              "component": "output",
+              "id": "charge:gemini-4-live:input-audio-transcription:text:tokens",
+              "modality": "text",
+              "optional_feature": "input_audio_transcription",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "4.5",
+              "component": "output",
+              "id": "charge:gemini-4-live:output-audio-transcription:text:tokens",
+              "modality": "text",
+              "optional_feature": "output_audio_transcription",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-07T16:53:40Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": "2026-12-02",
+          "effective_until": null,
+          "id": "price:google-gemini/gemini-4-live:standard:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://ai.google.dev/gemini-api/docs/pricing",
+            "https://ai.google.dev/gemini-api/docs/models/gemini-4-live",
+            "https://ai.google.dev/gemini-api/docs/live-api/best-practices",
+            "https://ai.google.dev/gemini-api/docs/live-api/thinking"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-07T16:53:40Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": null,
+        "batch_output": null,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": null,
+        "currency": "USD",
+        "input": 0.75,
+        "output": 4.5,
+        "unit": "1M tokens"
+      },
+      "project_context_window": true,
+      "provider_id": "google-gemini",
+      "release_evidence": {
+        "source_type": "official_changelog",
+        "title": "Gemini API Release notes - Gemini 4 Live",
+        "url": "https://ai.google.dev/gemini-api/docs/changelog"
+      },
+      "release_stage": "stable",
+      "released_at": "2026-12-02",
+      "status": "active"
+    },
+    {
       "access_checked_at": "2026-11-20T15:10:19Z",
       "access_evidence": [
         {
@@ -20129,12 +20473,13 @@
       "max_output_tokens": 65536,
       "model_family": "Gemini 4",
       "model_id": "gemini-4-neon",
-      "notes": "Available on the Gemini API paid tier only; not available on the Free tier. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output.",
+      "notes": "Available on the Gemini API paid tier only; not available on the Free tier. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output. Durable implicit caching (since 2026-12-04): prefixes of at least 4,096 tokens evicted from RAM (up to 24h TTL) may be stored in encrypted SSD durable storage for up to 12 hours from creation at no extra storage fee and earn the same 95% cache-read discount (disabled for approved ZDR projects; active on Interactions API store=False); multi-turn requests recompute a trailing 2,050-token window at standard input rates.",
       "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "official_source_urls": [
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
-        "https://ai.google.dev/gemini-api/docs/changelog"
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/caching"
       ],
       "price_records": [
         {
@@ -22648,6 +22993,121 @@
       },
       "release_stage": "stable",
       "released_at": "2026-10-19",
+      "status": "active"
+    },
+    {
+      "access_checked_at": "2026-12-07T16:53:09Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "MiniMax-M4",
+          "scope": "Exact model on the MiniMax Open Platform international pay-as-you-go API.",
+          "title": "MiniMax-M4 official model availability documentation",
+          "url": "https://platform.minimax.io/docs/guides/text-generation.md"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-07T16:53:09Z",
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "MiniMax-M4",
+          "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+          "title": "MiniMax-M4 official identity documentation",
+          "url": "https://platform.minimax.io/docs/guides/text-generation.md"
+        }
+      ],
+      "binding_status": "approved",
+      "context_window_tokens": 1000000,
+      "display_name": "MiniMax M4",
+      "effective_from": "2026-12-03",
+      "last_verified_at": "2026-12-07T16:53:09Z",
+      "model_family": "MiniMax M4",
+      "model_id": "minimax-m4",
+      "notes": "Official API model ID MiniMax-M4. Released 2026-12-03 as a 2.74T-parameter (66B active) natively multimodal open-weight flagship with a 1,000,000-token context window. Thinking is enabled by default with configurable effort (low, medium, high, xhigh, max; defaults to max; disabling returns 400). Prompt caching is automatic with $0.05 per 1M token cache reads and no cache write charge. MiniMax publishes no Batch, Priority or long-context tier rate for it.",
+      "official_source_url": "https://platform.minimax.io/docs/pricing/overview.md",
+      "official_source_urls": [
+        "https://platform.minimax.io/docs/pricing/overview.md",
+        "https://platform.minimax.io/docs/guides/text-generation.md",
+        "https://platform.minimax.io/docs/release-notes/models.md"
+      ],
+      "price_records": [
+        {
+          "billing_note": "MiniMax international pay-as-you-go price per 1M tokens. Prompt caching is automatic: cache reads are billed at $0.05 per 1M tokens, cache writes are not billed. MiniMax lists no long-context premium, Batch, or Priority rate for MiniMax-M4. The web_search server tool bills $0.01 per request. Prices on the Chinese mainland platform (minimaxi.com) are in CNY and differ.",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "0.80",
+              "component": "input",
+              "id": "price:minimax/minimax-m4:standard:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.05",
+              "component": "cached_input",
+              "id": "price:minimax/minimax-m4:standard:short:current:cached_input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "3.10",
+              "component": "output",
+              "id": "price:minimax/minimax-m4:standard:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-07T16:53:09Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": "2026-12-03",
+          "effective_until": null,
+          "id": "price:minimax/minimax-m4:standard:short:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://platform.minimax.io/docs/pricing/overview.md"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-07T16:53:09Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": null,
+        "batch_output": null,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": 0.05,
+        "currency": "USD",
+        "input": 0.8,
+        "output": 3.1,
+        "unit": "1M tokens"
+      },
+      "project_context_window": true,
+      "provider_id": "minimax",
+      "release_evidence": {
+        "source_type": "official_changelog",
+        "title": "MiniMax model release notes: MiniMax M4",
+        "url": "https://platform.minimax.io/docs/release-notes/models.md"
+      },
+      "release_stage": "stable",
+      "released_at": "2026-12-03",
       "status": "active"
     },
     {
@@ -44602,7 +45062,7 @@
       "status": "active"
     }
   ],
-  "official_source_count": 77,
+  "official_source_count": 78,
   "official_sources": [
     "https://ai.google.dev/gemini-api/docs/deprecations",
     "https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1",
@@ -44680,6 +45140,7 @@
     "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
     "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
     "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
+    "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
     "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
   ],
   "provider_count": 17,

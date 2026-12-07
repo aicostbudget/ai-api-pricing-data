@@ -1,0 +1,195 @@
+{
+  "access_checked_at": "2026-12-07T16:53:40Z",
+  "access_evidence": [
+    {
+      "claim_type": "official_access_public",
+      "official_model_id": "gemini-4-live",
+      "scope": "Available on the Gemini Live API (Free Tier and Paid Tier).",
+      "title": "Gemini 4 Live official model documentation",
+      "url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-live"
+    }
+  ],
+  "access_status": "public",
+  "accessed_at": "2026-12-07T16:53:40Z",
+  "binding_evidence": [
+    {
+      "claim_type": "official_identity_binding",
+      "official_model_id": "gemini-4-live",
+      "reason": "The official model page documents the exact stable Live API model code.",
+      "title": "Gemini 4 Live official identity documentation",
+      "url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-live"
+    }
+  ],
+  "binding_status": "approved",
+  "context_window_tokens": 131072,
+  "display_name": "Gemini 4 Live",
+  "effective_from": "2026-12-02",
+  "last_verified_at": "2026-12-07T16:53:40Z",
+  "max_output_tokens": 65536,
+  "model_category": "realtime_multimodal",
+  "model_family": "Gemini 4 Live",
+  "model_id": "gemini-4-live",
+  "notes": "Released 2026-12-02 on the Gemini Live API, unifying gemini-3.8-live (fast mode) and gemini-3.8-live-extended-thinking (configurable background reasoning via thinking_level) on one endpoint with 131,072 input / 65,536 output token limits. Pricing is modality-aware and transcription is optional; context caching, Batch API, Flex, and Priority are not supported.",
+  "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+  "official_source_urls": [
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://ai.google.dev/gemini-api/docs/models/gemini-4-live",
+    "https://ai.google.dev/gemini-api/docs/changelog",
+    "https://ai.google.dev/gemini-api/docs/live-api/best-practices",
+    "https://ai.google.dev/gemini-api/docs/live-api/thinking"
+  ],
+  "price_records": [
+    {
+      "billing_note": "Paid-tier Standard multimodal Live API rates (Free Tier is free of charge). Alternative measurement groups (per 1M tokens vs per minute) are not additive; audio-to-text transcription is optional and billed at the text output rate ($4.50 per 1M tokens); text output includes thinking tokens. Context caching, Batch, Flex, and Priority are not supported. Grounding with Google Search is separate (5,000 free requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, 1,500/day cap).",
+      "calculation_default": true,
+      "charges": [
+        {
+          "amount": "0.75",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:text:tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "alternative_group": "audio_input",
+          "amount": "3",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:audio:tokens",
+          "modality": "audio",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "alternative_group": "audio_input",
+          "amount": "0.005",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:audio:minutes",
+          "modality": "audio",
+          "unit": "per_minute"
+        },
+        {
+          "alternative_group": "image_input",
+          "amount": "1",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:image:tokens",
+          "modality": "image",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "alternative_group": "image_input",
+          "amount": "0.002",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:image:minutes",
+          "modality": "image",
+          "unit": "per_minute"
+        },
+        {
+          "alternative_group": "video_input",
+          "amount": "1",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:video:tokens",
+          "modality": "video",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "alternative_group": "video_input",
+          "amount": "0.002",
+          "component": "input",
+          "id": "charge:gemini-4-live:input:video:minutes",
+          "modality": "video",
+          "unit": "per_minute"
+        },
+        {
+          "amount": "4.5",
+          "component": "output",
+          "id": "charge:gemini-4-live:output:text:tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "alternative_group": "audio_output",
+          "amount": "12",
+          "component": "output",
+          "id": "charge:gemini-4-live:output:audio:tokens",
+          "modality": "audio",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "alternative_group": "audio_output",
+          "amount": "0.018",
+          "component": "output",
+          "id": "charge:gemini-4-live:output:audio:minutes",
+          "modality": "audio",
+          "unit": "per_minute"
+        },
+        {
+          "amount": "4.5",
+          "component": "output",
+          "id": "charge:gemini-4-live:input-audio-transcription:text:tokens",
+          "modality": "text",
+          "optional_feature": "input_audio_transcription",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "4.5",
+          "component": "output",
+          "id": "charge:gemini-4-live:output-audio-transcription:text:tokens",
+          "modality": "text",
+          "optional_feature": "output_audio_transcription",
+          "unit": "per_1m_tokens"
+        }
+      ],
+      "checked_at": "2026-12-07T16:53:40Z",
+      "context_class": "short",
+      "currency": "USD",
+      "effective_from": "2026-12-02",
+      "effective_until": null,
+      "id": "price:google-gemini/gemini-4-live:standard:current",
+      "pricing_status": "current",
+      "processing_mode": "standard",
+      "prompt_token_threshold": null,
+      "region_policy": {
+        "availability": {
+          "default": "available",
+          "rules": []
+        },
+        "data_residencies": [
+          "global"
+        ],
+        "endpoint_geographies": [
+          "global"
+        ],
+        "price_adjustments": [],
+        "pricing_geography": "global_base"
+      },
+      "source_refs": [
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "https://ai.google.dev/gemini-api/docs/models/gemini-4-live",
+        "https://ai.google.dev/gemini-api/docs/live-api/best-practices",
+        "https://ai.google.dev/gemini-api/docs/live-api/thinking"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-07T16:53:40Z"
+    }
+  ],
+  "pricing": {
+    "batch_input": null,
+    "batch_output": null,
+    "cache_write": null,
+    "cache_write_1h": null,
+    "cached_input": null,
+    "currency": "USD",
+    "input": 0.75,
+    "output": 4.5,
+    "unit": "1M tokens"
+  },
+  "project_context_window": true,
+  "provider_id": "google-gemini",
+  "release_evidence": {
+    "source_type": "official_changelog",
+    "title": "Gemini API Release notes - Gemini 4 Live",
+    "url": "https://ai.google.dev/gemini-api/docs/changelog"
+  },
+  "release_stage": "stable",
+  "released_at": "2026-12-02",
+  "status": "active"
+}

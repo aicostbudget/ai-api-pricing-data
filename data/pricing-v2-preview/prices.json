@@ -397,6 +397,82 @@
   },
   {
     "availabilityRules": [],
+    "billingNote": "Standard list pricing, untiered up to 1M input tokens, International (Singapore) deployment scope; the Global and Chinese mainland scopes publish lower rates. Cached input ($0.003) is the explicit and implicit cache-hit rate. Explicit cache creation costs $0.075 (5-minute TTL) or $0.12 (1-hour TTL) per 1M tokens.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "0.06",
+        "chargeId": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.003",
+        "chargeId": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.075",
+        "chargeId": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:cache_write_5m:text:per_1m_tokens",
+        "component": "cache_write_5m",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.12",
+        "chargeId": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:cache_write_1h:text:per_1m_tokens",
+        "component": "cache_write_1h",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.36",
+        "chargeId": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-07T16:53:35Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "alibaba-qwen/qwen4-35b-a3b",
+    "priceAdjustments": [],
+    "pricingId": "price:alibaba-qwen/qwen4-35b-a3b:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "region_specific",
+    "regionSelector": {
+      "dataResidencies": [
+        "regional"
+      ],
+      "endpointGeographies": [
+        "ap-southeast-1"
+      ],
+      "pricingGeography": "region_specific"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "qwen4-35b-a3b"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:alibaba-qwen:www-alibabacloud-com-help-en-model-studio-model-pricing",
+      "source:alibaba-qwen:www-alibabacloud-com-help-en-model-studio-qwen4-35b-a3b"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-07T16:53:35Z"
+  },
+  {
+    "availabilityRules": [],
     "billingNote": "Standard list pricing, untiered up to 1M input tokens, International (Singapore) deployment scope; the Global and Chinese mainland scopes publish lower rates. Cached input is the explicit and implicit cache-hit rate. Explicit cache creation costs $1.875 (5-minute TTL) or $3 (1-hour TTL) per 1M tokens.",
     "calculationDefault": true,
     "charges": [
@@ -18117,6 +18193,143 @@
   },
   {
     "availabilityRules": [],
+    "billingNote": "Paid-tier Standard multimodal Live API rates (Free Tier is free of charge). Alternative measurement groups (per 1M tokens vs per minute) are not additive; audio-to-text transcription is optional and billed at the text output rate ($4.50 per 1M tokens); text output includes thinking tokens. Context caching, Batch, Flex, and Priority are not supported. Grounding with Google Search is separate (5,000 free requests per month shared across Gemini 3 and newer models, then $14 per 1,000 requests, 1,500/day cap).",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "0.75",
+        "chargeId": "charge:gemini-4-live:input:text:tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "alternativeGroup": "audio_input",
+        "amount": "3",
+        "chargeId": "charge:gemini-4-live:input:audio:tokens",
+        "component": "input",
+        "modality": "audio",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "alternativeGroup": "audio_input",
+        "amount": "0.005",
+        "chargeId": "charge:gemini-4-live:input:audio:minutes",
+        "component": "input",
+        "modality": "audio",
+        "unit": "per_minute"
+      },
+      {
+        "alternativeGroup": "image_input",
+        "amount": "1",
+        "chargeId": "charge:gemini-4-live:input:image:tokens",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "alternativeGroup": "image_input",
+        "amount": "0.002",
+        "chargeId": "charge:gemini-4-live:input:image:minutes",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_minute"
+      },
+      {
+        "alternativeGroup": "video_input",
+        "amount": "1",
+        "chargeId": "charge:gemini-4-live:input:video:tokens",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "alternativeGroup": "video_input",
+        "amount": "0.002",
+        "chargeId": "charge:gemini-4-live:input:video:minutes",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_minute"
+      },
+      {
+        "amount": "4.5",
+        "chargeId": "charge:gemini-4-live:output:text:tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "alternativeGroup": "audio_output",
+        "amount": "12",
+        "chargeId": "charge:gemini-4-live:output:audio:tokens",
+        "component": "output",
+        "modality": "audio",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "alternativeGroup": "audio_output",
+        "amount": "0.018",
+        "chargeId": "charge:gemini-4-live:output:audio:minutes",
+        "component": "output",
+        "modality": "audio",
+        "unit": "per_minute"
+      },
+      {
+        "amount": "4.5",
+        "chargeId": "charge:gemini-4-live:input-audio-transcription:text:tokens",
+        "component": "output",
+        "modality": "text",
+        "optionalFeature": "input_audio_transcription",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "4.5",
+        "chargeId": "charge:gemini-4-live:output-audio-transcription:text:tokens",
+        "component": "output",
+        "modality": "text",
+        "optionalFeature": "output_audio_transcription",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-07T16:53:40Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": "2026-12-02",
+    "effectiveUntil": null,
+    "modelInternalId": "google-gemini/gemini-4-live",
+    "priceAdjustments": [],
+    "pricingId": "price:google-gemini/gemini-4-live:standard:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "gemini-4-live"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-live-api-best-practices",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-live-api-thinking",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-live",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-07T16:53:40Z"
+  },
+  {
+    "availabilityRules": [],
     "billingNote": "Paid-tier token prices. Cached input is implicit caching only; explicit caching is not supported. Thinking tokens are billed as output. Free-tier and Grounding charges are outside this token contract.",
     "calculationDefault": true,
     "charges": [
@@ -19867,6 +20080,67 @@
     ],
     "verificationStatus": "verified",
     "verifiedAt": "2026-11-09T04:57:31Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "MiniMax international pay-as-you-go price per 1M tokens. Prompt caching is automatic: cache reads are billed at $0.05 per 1M tokens, cache writes are not billed. MiniMax lists no long-context premium, Batch, or Priority rate for MiniMax-M4. The web_search server tool bills $0.01 per request. Prices on the Chinese mainland platform (minimaxi.com) are in CNY and differ.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "0.8",
+        "chargeId": "price:minimax/minimax-m4:standard:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.05",
+        "chargeId": "price:minimax/minimax-m4:standard:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "3.1",
+        "chargeId": "price:minimax/minimax-m4:standard:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-07T16:53:09Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": "2026-12-03",
+    "effectiveUntil": null,
+    "modelInternalId": "minimax/minimax-m4",
+    "priceAdjustments": [],
+    "pricingId": "price:minimax/minimax-m4:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "minimax-m4"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:minimax:platform-minimax-io-docs-pricing-overview-md"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-07T16:53:09Z"
   },
   {
     "availabilityRules": [],

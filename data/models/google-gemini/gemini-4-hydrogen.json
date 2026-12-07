@@ -28,12 +28,13 @@
   "max_output_tokens": 65536,
   "model_family": "Gemini 4",
   "model_id": "gemini-4-hydrogen",
-  "notes": "Available on the Gemini API Free and Paid tiers. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output.",
+  "notes": "Available on the Gemini API Free and Paid tiers. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output. Durable implicit caching (since 2026-12-04): prefixes of at least 4,096 tokens evicted from RAM (up to 24h TTL) may be stored in encrypted SSD durable storage for up to 12 hours from creation at no extra storage fee and earn the same 95% cache-read discount (disabled for approved ZDR projects; active on Interactions API store=False); multi-turn requests recompute a trailing 2,050-token window at standard input rates.",
   "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
   "official_source_urls": [
     "https://ai.google.dev/gemini-api/docs/pricing",
     "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
-    "https://ai.google.dev/gemini-api/docs/changelog"
+    "https://ai.google.dev/gemini-api/docs/changelog",
+    "https://ai.google.dev/gemini-api/docs/caching"
   ],
   "price_records": [
     {

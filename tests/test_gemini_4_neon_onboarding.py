@@ -14,6 +14,7 @@ MODEL_ID = "gemini-4-neon"
 PRICING_PAGE = "https://ai.google.dev/gemini-api/docs/pricing"
 MODEL_PAGE = "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon"
 CHANGELOG = "https://ai.google.dev/gemini-api/docs/changelog"
+CACHING_PAGE = "https://ai.google.dev/gemini-api/docs/caching"
 # Paid-tier list prices, USD per 1M tokens, read from the official pages on 2026-11-20
 # (reports/price-evidence/google-gemini/gemini-4-neon).
 EXPECTED = {
@@ -44,7 +45,8 @@ class Gemini4NeonOnboardingTests(unittest.TestCase):
         self.assertEqual(model["status"], "active")
         self.assertEqual(model["context_window_tokens"], 1_048_576)
         self.assertEqual(model["official_source_url"], PRICING_PAGE)
-        self.assertEqual(model["official_source_urls"], [PRICING_PAGE, MODEL_PAGE, CHANGELOG])
+        self.assertEqual(model["official_source_urls"], [PRICING_PAGE, MODEL_PAGE, CHANGELOG, CACHING_PAGE])
+        self.assertIn("Durable implicit caching", model["notes"])
         # The Gemini API changelog lists Gemini 4 Neon as generally available on November 18, 2026.
         self.assertEqual(model["released_at"], "2026-11-18")
         self.assertEqual(model["effective_from"], "2026-11-18")

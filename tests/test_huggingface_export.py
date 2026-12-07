@@ -507,18 +507,22 @@ class HuggingFaceExportTests(unittest.TestCase):
         gpt_62_writes = [item for row in self.records if row["model_id"] in ("gpt-6.2-astra", "gpt-6.2-sol")
                          for item in row["pricing_components"] if item["component"] == "cache_write"]
         self.assertEqual(len(gpt_62_writes), 20)
-        # Qwen4 Max bills explicit cache creation at 5-minute and 1-hour TTLs.
+        # Qwen4 Max and Qwen4-35B-A3B bill explicit cache creation at 5-minute and 1-hour TTLs.
         qwen4_writes = [item for row in self.records if row["model_id"] == "qwen4-max"
                         for item in row["pricing_components"] if item["component"].startswith("cache_write")]
         self.assertEqual({item["component"]: item["amount"] for item in qwen4_writes},
                          {"cache_write_5m": "1.875", "cache_write_1h": "3"})
+        qwen4_35b_writes = [item for row in self.records if row["model_id"] == "qwen4-35b-a3b"
+                            for item in row["pricing_components"] if item["component"].startswith("cache_write")]
+        self.assertEqual({item["component"]: item["amount"] for item in qwen4_35b_writes},
+                         {"cache_write_5m": "0.075", "cache_write_1h": "0.12"})
         self.assertEqual(
             cache_write_count - phase_b_cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(qwen4_writes),
+            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
         )
         self.assertEqual(
             cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(qwen4_writes),
+            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
         )
         # OpenAI 12-hour cache writes: every price record of the eight GPT-5.6+ models, at 2.5x input,
         # plus GPT-6 Rosalind's two Standard records and one Standard record each for GPT-6-Cyber and GPT-5.6 Cyber,
