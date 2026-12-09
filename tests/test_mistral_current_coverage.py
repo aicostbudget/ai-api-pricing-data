@@ -13,8 +13,11 @@ def read_json(path: str):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-# Deprecated 2026-10-31, retiring 2027-04-30 (model cards checked 2026-11-09); prices are the last published.
-DEPRECATED = {"mistral-large", "mistral-medium-3-5"}
+DEPRECATED = {
+    "mistral-large": ("2026-10-31", "2027-04-30"),
+    "mistral-medium-3-5": ("2026-10-31", "2027-04-30"),
+    "codestral-2508": ("2026-11-30", "2026-12-31"),
+}
 EXPECTED = {
     "mistral-large": {
         "name": "Mistral Large 3",
@@ -26,7 +29,7 @@ EXPECTED = {
     "mistral-medium-3-5": {
         "name": "Mistral Medium 3.5",
         "prices": (1.5, 0.15, 7.5, 0.75, 3.75),
-        "context": 262144,
+        "context": 256000,
         # mistral-medium-3 added 2026-11-23, when the model card listed it (archived copy of 2026-11-22);
         # the card no longer listed it on 2026-12-02.
         "aliases": ["mistral-medium-latest", "mistral-medium-3"],
@@ -34,31 +37,31 @@ EXPECTED = {
     "mistral-small-2603": {
         "name": "Mistral Small 4",
         "prices": (0.15, 0.015, 0.6, 0.075, 0.3),
-        "context": 262144,
+        "context": 256000,
         "aliases": ["mistral-small-latest"],
     },
     "ministral-14b-2512": {
         "name": "Ministral 3 14B",
         "prices": (0.2, 0.02, 0.2, 0.1, 0.1),
-        "context": 262144,
+        "context": 256000,
         "aliases": ["ministral-14b-latest"],
     },
     "ministral-8b-2512": {
         "name": "Ministral 3 8B",
         "prices": (0.15, 0.015, 0.15, 0.075, 0.075),
-        "context": 262144,
+        "context": 256000,
         "aliases": ["ministral-8b-latest"],
     },
     "ministral-3b-2512": {
         "name": "Ministral 3 3B",
         "prices": (0.1, 0.01, 0.1, 0.05, 0.05),
-        "context": 262144,
+        "context": 256000,
         "aliases": ["ministral-3b-latest"],
     },
     "codestral-2508": {
         "name": "Codestral",
         "prices": (0.3, 0.03, 0.9, 0.15, 0.45),
-        "context": 131072,
+        "context": 128000,
         "aliases": ["codestral-latest"],
     },
 }
@@ -147,7 +150,7 @@ class MistralCurrentCoverageTests(unittest.TestCase):
                     # Like every deprecated model, V2 keeps it out of calculator defaults and top-level prices.
                     self.assertFalse(v2["defaultSafe"])
                     self.assertEqual(v2["lifecycleStatus"], "deprecated")
-                    self.assertEqual((v2["deprecationDate"], v2["retirementDate"]), ("2026-10-31", "2027-04-30"))
+                    self.assertEqual((v2["deprecationDate"], v2["retirementDate"]), DEPRECATED[model_id])
                     self.assertIsNone(v2["inputPrice"])
                 else:
                     self.assertTrue(v2["defaultSafe"])

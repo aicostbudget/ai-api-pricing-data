@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
     ("openai", "gpt-5.3-codex"): ("deprecated", "2026-10-01", "gpt-6-sol", False),
     ("openai", "gpt-5.4-nano"): ("deprecated", "2026-10-01", "gpt-6-luna", False),
-    ("openai", "gpt-5.1"): ("deprecated", "2026-10-01", "gpt-6-sol", False),
+    ("openai", "gpt-5.1"): ("deprecated", "2026-10-01", "gpt-6.2-sol", False),
     ("openai", "tts-1"): ("deprecated", "2026-10-01", "gpt-realtime-2.1-mini", False),
     ("openai", "tts-1-hd"): ("deprecated", "2026-10-01", "gpt-realtime-2.1-mini", False),
     ("openai", "gpt-4o-mini-tts-2025-03-20"): ("deprecated", "2026-10-01", "gpt-realtime-2.1-mini", False),

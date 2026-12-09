@@ -1,0 +1,21 @@
+{
+  "model": "minimax/minimax-m3.1-flash",
+  "captured_at": "20261209T182332Z",
+  "expect": [],
+  "pages": [
+    {
+      "url": "https://platform.minimax.io/docs/api-reference/text-prompt-caching.md",
+      "http_status": 200,
+      "text_sha256": "ad6b48805c70a90d4c00382791f9aa325adfef45c9fef337469d62ac260f4511",
+      "passages": [
+        "Pricing formula: ``` Cost per request ($) = ( New input tokens × Input price + Cache hit tokens × Cache hit price + Output tokens × Output price ) ÷ 1,000,000",
+        "Where: - New input tokens = Total input tokens − Cache hit tokens - Prices are per 1M tokens; see the Pay as You Go pricing page for the actual values ``` For example, with `MiniMax-M3.1-Flash` (input \\$0.15, cache read \\$0.015, output \\$0.60, all per 1M tokens), a request with 1,200 total input tokens, of which 800 hit the cache, and 300 output tokens costs:",
+        "- Prices are per 1M tokens; see the Pay as You Go pricing page for the actual values ``` For example, with `MiniMax-M3.1-Flash` (input \\$0.15, cache read \\$0.015, output \\$0.60, all per 1M tokens), a request with 1,200 total input tokens, of which 800 hit the cache, and 300 output tokens costs: ``` Cost = ( 400 × 0.15 + 800 × 0.015 + 300 × 0.60 ) ÷ 1,000,000",
+        "Cost = ( 400 × 0.15 + 800 × 0.015 + 300 × 0.60 ) ÷ 1,000,000 = ( 60 + 12 + 180 ) ÷ 1,000,000 = $0.000252 ``` Cache hit tokens are returned in the response `usage`:"
+      ],
+      "missing_expected": []
+    }
+  ],
+  "changes_since_previous": [],
+  "previous_capture": "20261209T182249Z"
+}
