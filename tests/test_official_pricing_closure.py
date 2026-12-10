@@ -748,6 +748,21 @@ def apply_sol_list_price_1202(tc,approved,current,path,rows_of,side):
   tc.assertEqual(approved[identity],ext[side+'_before_sha256'][identity],identity)
   tc.assertEqual(digest(now[identity]),ext[side+'_after_sha256'][identity],identity)
   approved[identity]=ext[side+'_after_sha256'][identity]
+def verify_nano_banana_3_release_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=SCOPE['nano_banana_3_model_added_extension']
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256']
+ added=[(line,row) for line,row in zip(lines,rows) if row['event_id']==ext['appended_event_id']]
+ assert len(added)==1
+ line,row=added[0]
+ assert hashlib.sha256(line).hexdigest()==ext['appended_event_sha256']
+ assert (row['provider_id'],row['model_id'],row['change_type'])==('google-gemini','gemini-nano-banana-3','model_added')
+ assert row['new_prices']=={'input':1.5,'output':7.5,'cached_input':None}
+ assert row['effective_from'] is None
+ verify_coverage_audit_20261207_event_bytes(b''.join(item for item in lines if item!=line))
+ return normalized,lines,rows
+
+
 class ClosureScopeTests(unittest.TestCase):
  def test_grok_voice_identity_additions_are_exactly_authorized_without_rewriting_baseline(self):
   approved={'xai/grok-voice-2.0','xai/grok-voice-3.0'}
@@ -858,7 +873,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_coverage_audit_20261207_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_nano_banana_3_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -868,7 +883,9 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_coverage_audit_20261207_event_bytes(current)
+  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_nano_banana_3_release_event_bytes(current)
+  banana_id=SCOPE['nano_banana_3_model_added_extension']['appended_event_id']
+  _,lines,rows=verify_coverage_audit_20261207_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id']!=banana_id))
   audit_ids=set(COVERAGE_AUDIT_EXTENSION['appended_event_ids'])
   normalized,lines,rows=verify_glm54_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in audit_ids))
   self.assertEqual(normalized,normalize_event_newlines(b''.join(lines)));self.assertEqual(len(rows),104)
@@ -929,7 +946,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_coverage_audit_20261207_event_bytes(release)[0],release);self.assertEqual(verify_coverage_audit_20261207_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_nano_banana_3_release_event_bytes(release)[0],release);self.assertEqual(verify_nano_banana_3_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

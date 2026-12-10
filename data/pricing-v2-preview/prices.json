@@ -12811,6 +12811,297 @@
   },
   {
     "availabilityRules": [],
+    "billingNote": "Output image token budgets: 1K 1120, 2K 1680, 4K 3780, 8K 11340 per image. Generated raster layers are metered as individual output images at their rendered resolution. Layered SVG uses normal rates for generated image layers and text/markup. The Cloud endpoint is global. SVG composite preview, unchanged embedded inputs and pure vectors consume zero image output tokens; SVG markup and reasoning are text output. Off-peak shares the published discount table; Flex is unsupported.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "1.5",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "1.5",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:input:image:per_1m_tokens",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "1.5",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:input:video:per_1m_tokens",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.15",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.15",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:cached_input:image:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.15",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:cached_input:video:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "7.5",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "30",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current:output:image:per_1m_tokens",
+        "component": "output",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-10T04:18:41Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "google-cloud/vertex-gemini-nano-banana-3",
+    "priceAdjustments": [],
+    "pricingId": "price:google-cloud/vertex-gemini-nano-banana-3:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "vertex-gemini-nano-banana-3"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:google-cloud:cloud-google-com-model-garden-pricing",
+      "source:google-cloud:docs-cloud-google-com-gemini-platform-models-gemini-nano-banana-3"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-10T04:18:41Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "Output image token budgets: 1K 1120, 2K 1680, 4K 3780, 8K 11340 per image. Generated raster layers are metered as individual output images at their rendered resolution. Layered SVG uses normal rates for generated image layers and text/markup. The Cloud endpoint is global. SVG composite preview, unchanged embedded inputs and pure vectors consume zero image output tokens; SVG markup and reasoning are text output. Off-peak shares the published discount table; Flex is unsupported.",
+    "calculationDefault": false,
+    "charges": [
+      {
+        "amount": "0.75",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.75",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:input:image:per_1m_tokens",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.75",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:input:video:per_1m_tokens",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.075",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.075",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:cached_input:image:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.075",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:cached_input:video:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "3.75",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "15",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current:output:image:per_1m_tokens",
+        "component": "output",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-10T04:18:41Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "google-cloud/vertex-gemini-nano-banana-3",
+    "priceAdjustments": [],
+    "pricingId": "price:google-cloud/vertex-gemini-nano-banana-3:batch:short:current",
+    "pricingStatus": "current",
+    "processingMode": "batch",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "vertex-gemini-nano-banana-3"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:google-cloud:cloud-google-com-model-garden-pricing",
+      "source:google-cloud:docs-cloud-google-com-gemini-platform-models-gemini-nano-banana-3"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-10T04:18:41Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "Output image token budgets: 1K 1120, 2K 1680, 4K 3780, 8K 11340 per image. Generated raster layers are metered as individual output images at their rendered resolution. Layered SVG uses normal rates for generated image layers and text/markup. The Cloud endpoint is global. SVG composite preview, unchanged embedded inputs and pure vectors consume zero image output tokens; SVG markup and reasoning are text output. Off-peak shares the published discount table; Flex is unsupported.",
+    "calculationDefault": false,
+    "charges": [
+      {
+        "amount": "2.7",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "2.7",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:input:image:per_1m_tokens",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "2.7",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:input:video:per_1m_tokens",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.27",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.27",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:cached_input:image:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.27",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:cached_input:video:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "13.5",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "54",
+        "chargeId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current:output:image:per_1m_tokens",
+        "component": "output",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-10T04:18:41Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "google-cloud/vertex-gemini-nano-banana-3",
+    "priceAdjustments": [],
+    "pricingId": "price:google-cloud/vertex-gemini-nano-banana-3:priority:short:current",
+    "pricingStatus": "current",
+    "processingMode": "priority",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "vertex-gemini-nano-banana-3"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:google-cloud:cloud-google-com-model-garden-pricing",
+      "source:google-cloud:docs-cloud-google-com-gemini-platform-models-gemini-nano-banana-3"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-10T04:18:41Z"
+  },
+  {
+    "availabilityRules": [],
     "billingNote": "Rates are for text/image/video input; Google lists separate audio rates in the official pricing table.",
     "calculationDefault": true,
     "charges": [
@@ -18967,6 +19258,158 @@
     ],
     "verificationStatus": "verified",
     "verifiedAt": "2026-12-09T18:25:00Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "Output image token budgets: 1K 1120, 2K 1680, 4K 3780, 8K 11340 per image. Generated raster layers are metered as individual output images at their rendered resolution. Layered SVG uses normal rates for generated image layers and text/markup. Developer API publishes Standard and Batch only; context caching is unsupported. SVG layering has no separate rate.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "1.5",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:standard:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "1.5",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:standard:short:current:input:image:per_1m_tokens",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "1.5",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:standard:short:current:input:video:per_1m_tokens",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "7.5",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:standard:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "30",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:standard:short:current:output:image:per_1m_tokens",
+        "component": "output",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-10T04:18:41Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "google-gemini/gemini-nano-banana-3",
+    "priceAdjustments": [],
+    "pricingId": "price:google-gemini/gemini-nano-banana-3:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "gemini-nano-banana-3"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-nano-banana-3",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-10T04:18:41Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "Output image token budgets: 1K 1120, 2K 1680, 4K 3780, 8K 11340 per image. Generated raster layers are metered as individual output images at their rendered resolution. Layered SVG uses normal rates for generated image layers and text/markup. Developer API publishes Standard and Batch only; context caching is unsupported. SVG layering has no separate rate.",
+    "calculationDefault": false,
+    "charges": [
+      {
+        "amount": "0.75",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:batch:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.75",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:batch:short:current:input:image:per_1m_tokens",
+        "component": "input",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.75",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:batch:short:current:input:video:per_1m_tokens",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "3.75",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:batch:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "15",
+        "chargeId": "price:google-gemini/gemini-nano-banana-3:batch:short:current:output:image:per_1m_tokens",
+        "component": "output",
+        "modality": "image",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-10T04:18:41Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "google-gemini/gemini-nano-banana-3",
+    "priceAdjustments": [],
+    "pricingId": "price:google-gemini/gemini-nano-banana-3:batch:short:current",
+    "pricingStatus": "current",
+    "processingMode": "batch",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "gemini-nano-banana-3"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-nano-banana-3",
+      "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-10T04:18:41Z"
   },
   {
     "availabilityRules": [],
