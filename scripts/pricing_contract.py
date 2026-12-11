@@ -3,7 +3,7 @@ from __future__ import annotations
 """Generic canonical price-record validation, normalization, and selection."""
 
 from copy import deepcopy
-from datetime import date, datetime
+from datetime import date, datetime, time, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Callable, Iterable
 
@@ -960,14 +960,24 @@ def select_price_record(
     transport: str | None = None,
     at: str | date | None = None,
 ) -> dict[str, Any]:
-    """Select and execute one explicit contract; unavailable requests never fall back."""
+    """Select one explicit contract. Date-only queries use midnight UTC for timestamp boundaries."""
 
     _require(processing_mode in PROCESSING_MODES, "requested processing_mode is invalid")
     _require(transport is None or transport in TRANSPORTS, "requested transport is invalid")
     _require(isinstance(prompt_tokens, int) and not isinstance(prompt_tokens, bool) and prompt_tokens >= 0, "prompt_tokens must be a non-negative integer")
     today = date.today()
-    target_date = today if at is None else (at if isinstance(at, date) else _parse_date(at, "at"))
-    assert target_date is not None
+    if at is None:
+        target_date = today
+        target_time = datetime.now(timezone.utc)
+    elif isinstance(at, str) and "T" in at:
+        target_time = datetime.fromisoformat(at.replace("Z", "+00:00"))
+        _require(target_time.tzinfo is not None, "at timestamp must have a timezone")
+        target_time = target_time.astimezone(timezone.utc)
+        target_date = target_time.date()
+    else:
+        target_date = at if isinstance(at, date) else _parse_date(at, "at")
+        assert target_date is not None
+        target_time = datetime.combine(target_date, time.min, tzinfo=timezone.utc)
     candidates: list[dict[str, Any]] = []
     historical_coverage_unknown = False
     for record in records:
@@ -977,17 +987,25 @@ def select_price_record(
             continue
         if record.get("promotion") and record.get("effectiveUntil") is None and target_date.isoformat() != (record.get("verifiedAt") or "")[:10]:
             continue  # An observed promotion quote does not prove future or historical coverage.
-        start = _parse_date(record.get("effectiveFrom"), "effectiveFrom") or date.min
-        end = _parse_date(record.get("effectiveUntil"), "effectiveUntil") or date.max
         pricing_status = record.get("pricingStatus", "current")
-        if not (
-            pricing_status == "current"
-            or (pricing_status == "future" and target_date >= start)
-            or (pricing_status == "historical" and target_date < today)
+        if pricing_status not in {"current", "future"} and not (
+            pricing_status == "historical" and target_date < today
         ):
             continue
-        if not (start <= target_date <= end):
-            continue
+        start = record.get("effectiveFrom")
+        end = record.get("effectiveUntil")
+        if start:
+            if "T" in start:
+                if target_time < datetime.fromisoformat(start.replace("Z", "+00:00")):
+                    continue
+            elif target_date < _parse_date(start, "effectiveFrom"):
+                continue
+        if end:
+            if "T" in end:
+                if target_time >= datetime.fromisoformat(end.replace("Z", "+00:00")):
+                    continue
+            elif target_date > _parse_date(end, "effectiveUntil"):
+                continue
         tier = record.get("tierSelection")
         if tier is not None and not _comparison_matches(prompt_tokens, tier["comparison"], record["promptTokenThreshold"]):
             continue
