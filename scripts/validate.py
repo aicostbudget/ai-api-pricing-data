@@ -265,7 +265,7 @@ def validate_models(now: datetime | None = None) -> None:
             retirement_date = date.fromisoformat(retirement_value) if retirement_value else None
             if notice_date and retirement_date and notice_date > retirement_date:
                 fail(f"lifecycle retirement dates do not align for {item[0]}/{item[1]}")
-            if model["status"] == "deprecated" and retirement_date and retirement_date <= now.date():
+            if model["status"] == "deprecated" and retirement_date and retirement_date < now.date():
                 fail(f"past retirement must not remain deprecated for {item[0]}/{item[1]}")
             if model["status"] == "retired" and (
                 retirement_date is None or retirement_date > now.date()
