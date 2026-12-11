@@ -172,7 +172,7 @@ class ScheduledPriceChangeTests(unittest.TestCase):
         scheduled = {
             event["model_id"]: event
             for event in load_events(EVENTS_PATH)
-            if event["change_type"] == "scheduled_price_change"
+            if event["change_type"] == "scheduled_price_change" and event["provider_id"] == "google-gemini"
         }
         self.assertEqual(scheduled["gemini-4-argon"]["effective_from"], "2026-12-01")
         self.assertEqual(scheduled["gemini-4-argon"]["new_prices"], {"input": 4, "cached_input": 0.2, "output": 20})

@@ -48,8 +48,26 @@ class MetaMuseOnboardingTests(unittest.TestCase):
         self.assertTrue(provider["pricing_url"].startswith("https://dev.meta.ai/"))
         self.assertEqual(
             {model_id for provider_id, model_id in self.canonical if provider_id == PROVIDER},
-            set(EXPECTED) | {IMAGE_MODEL, "muse-ember-1.0"} | set(NON_TOKEN),
+            set(EXPECTED) | {IMAGE_MODEL, "muse-ember-1.0", "muse-ember-1.1"} | set(NON_TOKEN),
         )
+
+    def test_ember_11_cutover_is_exact_and_flat(self):
+        from scripts.pricing_contract import select_price_record
+
+        records = [
+            record for record in read_json(PROJECTION.parent.parent / "prices.json")
+            if record["modelInternalId"] == "meta/muse-ember-1.1"
+        ]
+        for instant, expected in (
+            ("2026-12-16T07:58:59Z", ("0", "0", "0")),
+            ("2026-12-16T07:59:00Z", ("0.07", "0.002", "0.35")),
+            ("2026-12-16T07:59:01Z", ("0.07", "0.002", "0.35")),
+        ):
+            with self.subTest(instant=instant):
+                record = select_price_record(records, processing_mode="standard", prompt_tokens=200001, at=instant)
+                charges = {charge["component"]: charge["amount"] for charge in record["charges"]}
+                self.assertEqual(charges, dict(zip(("input", "cached_input", "output"), expected)))
+        self.assertIn((PROVIDER, "muse-ember-1.1"), self.hf_records)
 
     def test_voice_transcribe_and_sam_are_public_non_token_prices(self):
         for model_id, expected in NON_TOKEN.items():
