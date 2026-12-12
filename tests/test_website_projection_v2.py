@@ -398,15 +398,20 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
         self.assertIn("excluded_default_candidate", row["blockedFromDefaultReasons"])
         self.assertIsNone(row["inputPrice"])
         self.assertIsNone(row["outputPrice"])
-        # gpt-5 and o3 have verified model-page prices since 2026-11-06 but are deprecated, so they
-        # stay out of defaults and current calculation prices through their lifecycle.
-        for internal_id in ("openai/gpt-5", "openai/o3"):
-            row = self.by_internal[internal_id]
-            self.assertFalse(row["defaultSafe"])
-            self.assertIn("deprecated_identity", row["blockedFromDefaultReasons"])
-            self.assertNotIn("excluded_default_candidate", row["blockedFromDefaultReasons"])
-            self.assertIsNone(row["inputPrice"])
-            self.assertIsNone(row["outputPrice"])
+        for model_id, replacement in (
+            ("gpt-5", "gpt-6.2-sol"),
+            ("gpt-5-mini", "gpt-6.1-terra"),
+            ("o3", "gpt-6.2-sol"),
+        ):
+            with self.subTest(model_id=model_id):
+                row = self.by_internal[f"openai/{model_id}"]
+                self.assertEqual(row["lifecycleStatus"], "retired")
+                self.assertEqual(row["retirementDate"], "2026-12-11")
+                self.assertEqual(row["replacementInternalId"], f"openai/{replacement}")
+                self.assertFalse(row["defaultSafe"])
+                self.assertIn("retired_identity", row["blockedFromDefaultReasons"])
+                self.assertIsNone(row["inputPrice"])
+                self.assertIsNone(row["outputPrice"])
 
     def test_alias_behavior_is_preserved(self):
         chat = self.by_internal["deepseek/deepseek-chat"]

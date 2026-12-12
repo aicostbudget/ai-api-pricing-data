@@ -1277,13 +1277,20 @@ def validate_preview() -> dict[str, Any]:
         row = phase4a_by_internal_id[internal_id]
         if row["defaultSafe"] is not False or "excluded_default_candidate" not in row["blockedFromDefaultReasons"]:
             fail(f"phase4a excluded default candidate mismatch: {internal_id}")
-    # gpt-5 and o3 gained verified canonical prices on 2026-11-06 and are deprecated: they stay
-    # out of the defaults through their lifecycle, not through the frozen Phase 2.6 exclusion.
-    for internal_id in ("openai/gpt-5", "openai/o3"):
+    # The December 11 models stay out of defaults in both historical and current snapshots.
+    for internal_id in ("openai/gpt-5", "openai/gpt-5-mini", "openai/o3"):
+        canonical = canonical_by_id.get(internal_id)
+        if canonical is None:
+            continue
         row = phase4a_by_internal_id[internal_id]
         blocked = set(row["blockedFromDefaultReasons"])
-        if row["defaultSafe"] is not False or not blocked & {"deprecated_identity", "excluded_default_candidate"}:
-            fail(f"phase4a deprecated default candidate mismatch: {internal_id}")
+        if canonical["status"] == "retired":
+            if row["lifecycleStatus"] != "retired" or "retired_identity" not in blocked:
+                fail(f"phase4a retired default candidate mismatch: {internal_id}")
+        elif not blocked & {"deprecated_identity", "excluded_default_candidate"}:
+            fail(f"phase4a historical default candidate mismatch: {internal_id}")
+        if row["defaultSafe"] is not False:
+            fail(f"phase4a unsafe default candidate mismatch: {internal_id}")
     grok3 = phase4a_by_internal_id["xai/grok-3"]
     if grok3["status"] != "retired" or grok3["billingModelInternalId"] != "xai/grok-4.3":
         fail("phase4a grok-3 projection must stay retired with redirected billing")

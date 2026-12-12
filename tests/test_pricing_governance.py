@@ -5,6 +5,7 @@ import math
 import unittest
 from collections import Counter
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 
 
@@ -153,16 +154,29 @@ class PricingGovernanceTests(unittest.TestCase):
     def test_fallbacks_are_explicit_and_preserve_legacy_values(self):
         fallback_types = {"compatibility_fallback", "legacy_historical_fallback"}
         rows = [row for row in self.projection.values() if row["pricingSourceType"] in fallback_types]
+        verified_retirements = {"openai/gpt-5", "openai/gpt-5-mini", "openai/o3"}
         self.assertEqual(
             {row["canonicalInternalId"] for row in rows},
-            {"anthropic/claude-opus-4.1", "anthropic/claude-sonnet-4", "openai/gpt-4.1", "openai/gpt-4.1-mini", "openai/gpt-4.1-nano"},
+            {"anthropic/claude-opus-4.1", "anthropic/claude-sonnet-4", "openai/gpt-4.1", "openai/gpt-4.1-mini", "openai/gpt-4.1-nano"}
+            | verified_retirements,
             "FALLBACK_SET_MISMATCH: expected audited compatibility and retired historical rows",
         )
         for row in rows:
             internal_id = row["canonicalInternalId"]
+            public = self.hf[f"{row['provider']}/{row['id']}"]
+            if internal_id in verified_retirements:
+                self.assertEqual((row["lifecycleStatus"], row["verificationStatus"]), ("retired", "verified"))
+                self.assertFalse(row["defaultSafe"])
+                self.assertTrue(all(public[field] is None for field in PUBLIC_NUMERIC_FIELDS))
+                canonical = self.canonical[internal_id]
+                self.assertEqual(public["last_verified_at"], canonical["last_verified_at"][:10])
+                self.assertEqual(
+                    {(record["id"], charge["id"], Decimal(charge["amount"])) for record in canonical["price_records"] for charge in record["charges"]},
+                    {(item["pricing_id"], item["charge_id"], Decimal(item["amount"])) for item in public["pricing_components"]},
+                )
+                continue
             legacy = self.website.get(row["id"])
             self.assertIsNotNone(legacy, f"FALLBACK_WITHOUT_LEGACY_ROW: {internal_id}")
-            public = self.hf[f"{row['provider']}/{row['id']}"]
             self.assertEqual(public["input_price_per_1m_tokens"], legacy["inputPrice"])
             self.assertTrue(public["official_source_url"], f"FALLBACK_WITHOUT_SOURCE: {internal_id}")
             self.assertEqual(public["verification_status"], row["verificationStatus"])

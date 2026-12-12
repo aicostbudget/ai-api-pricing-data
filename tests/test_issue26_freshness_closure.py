@@ -47,14 +47,15 @@ class FreshnessClosureTests(unittest.TestCase):
         for field in ("id", "amount", "unit", "component", "effective_from"):
             self.assertEqual(component[field], original[field])
 
-    def test_deprecated_is_neither_retired_nor_default_safe(self):
-        for key in ("openai/gpt-5", "openai/o3"):
-            self.assertEqual(self.models[key]["status"], "deprecated")
+    def test_retired_models_keep_verified_history_without_current_calculation(self):
+        for key in ("openai/gpt-5", "openai/gpt-5-mini", "openai/o3"):
+            self.assertEqual(self.models[key]["status"], "retired")
+            self.assertEqual(self.models[key]["lifecycle"]["retirement_date"], "2026-12-11")
             row = self.projection[key]
-            self.assertEqual(row["lifecycleStatus"], "deprecated")
+            self.assertEqual(row["lifecycleStatus"], "retired")
             self.assertFalse(row["defaultSafe"])
             self.assertIsNone(row["inputPrice"])
-            self.assertIn("deprecated_identity", row["blockedFromDefaultReasons"])
+            self.assertIn("retired_identity", row["blockedFromDefaultReasons"])
         self.assertEqual(self.projection["openai/gpt-4.1-mini"]["lifecycleStatus"], "active")
         self.assertEqual(self.projection["openai/gpt-4.1-mini"]["status"], "legacy")
         self.assertFalse(self.projection["openai/gpt-4.1-mini"]["defaultSafe"])
