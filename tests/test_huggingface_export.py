@@ -507,6 +507,22 @@ class HuggingFaceExportTests(unittest.TestCase):
         gpt_62_writes = [item for row in self.records if row["model_id"] in ("gpt-6.2-astra", "gpt-6.2-sol")
                          for item in row["pricing_components"] if item["component"] == "cache_write"]
         self.assertEqual(len(gpt_62_writes), 20)
+        astra_63 = next(row for row in self.records if row["model_id"] == "gpt-6.3-astra")
+        astra_63_writes = [
+            item for item in astra_63["pricing_components"] if item["component"] == "cache_write"
+        ]
+        self.assertEqual(len(astra_63_writes), 6)
+        self.assertEqual(
+            {(item["condition"]["processing_mode"], item["condition"]["context_class"]): item["amount"]
+             for item in astra_63_writes},
+            {("standard", "short"): "10", ("standard", "long"): "20",
+             ("batch", "short"): "5", ("batch", "long"): "10",
+             ("fast", "short"): "20", ("fast", "long"): "40"},
+        )
+        astra_63_12h = [
+            item for item in astra_63["pricing_components"] if item["component"] == "cache_write_12h"
+        ]
+        self.assertEqual(len(astra_63_12h), 6)
         # Qwen4 Max and Qwen4-35B-A3B bill explicit cache creation at 5-minute and 1-hour TTLs.
         qwen4_writes = [item for row in self.records if row["model_id"] == "qwen4-max"
                         for item in row["pricing_components"] if item["component"].startswith("cache_write")]
@@ -518,17 +534,17 @@ class HuggingFaceExportTests(unittest.TestCase):
                          {"cache_write_5m": "0.075", "cache_write_1h": "0.12"})
         self.assertEqual(
             cache_write_count - phase_b_cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
+            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
         )
         self.assertEqual(
             cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
+            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
         )
         # OpenAI 12-hour cache writes: every price record of the eight GPT-5.6+ models, at 2.5x input,
         # plus GPT-6 Rosalind's two Standard records and one Standard record each for GPT-6-Cyber and GPT-5.6 Cyber,
         # plus every price record (10 each) of GPT-6.2 Astra and GPT-6.2 Sol.
-        self.assertEqual(len(twelve_hour_writes), 92)
-        self.assertEqual(len({item["charge_id"] for item in twelve_hour_writes}), 92)
+        self.assertEqual(len(twelve_hour_writes), 92 + len(astra_63_12h))
+        self.assertEqual(len({item["charge_id"] for item in twelve_hour_writes}), 92 + len(astra_63_12h))
         self.assertTrue(all(item["charge_id"].startswith("price:openai/gpt-") for item in twelve_hour_writes))
         self.assertTrue(any(not record["pricing_components"] for record in self.records))
 

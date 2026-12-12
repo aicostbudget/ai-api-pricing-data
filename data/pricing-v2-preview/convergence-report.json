@@ -2,27 +2,27 @@
   "aliasCount": 2,
   "candidateDispositionCounts": {
     "alias": 2,
-    "canonical_identity": 219,
+    "canonical_identity": 220,
     "historical_reference": 1,
     "unresolved": 3
   },
-  "candidateUnionCount": 225,
+  "candidateUnionCount": 226,
   "commonCount": 40,
   "counts": {
-    "chargeRecordCount": 1838,
-    "modelRecordCount": 222,
-    "priceRecordCount": 612,
-    "sourceRecordCount": 293
+    "chargeRecordCount": 1868,
+    "modelRecordCount": 223,
+    "priceRecordCount": 618,
+    "sourceRecordCount": 296
   },
   "duplicateIdentityCount": 3,
-  "generatedAt": "2026-12-12T02:35:39Z",
+  "generatedAt": "2026-12-12T03:39:26Z",
   "lifecycleConflicts": [
     {
       "internalId": "xai/grok-3",
       "resolution": "retired identity retained; redirects to xai/grok-4.3 current billing"
     }
   ],
-  "normalizedCanonicalIdentityCount": 222,
+  "normalizedCanonicalIdentityCount": 223,
   "pricingConflicts": [
     {
       "internalId": "openai/gpt-4.1",
@@ -49,7 +49,7 @@
       "reason": "no safe default calculation price"
     }
   ],
-  "publicOnlyCount": 173,
+  "publicOnlyCount": 174,
   "sourceConflicts": [],
   "specialCases": {
     "claude-sonnet-5_pricing_policy": "Claude Sonnet 5 uses one permanent standard PriceRecord; the canceled 2026-09-01 increase is retained only in historical evidence.",
@@ -1025,6 +1025,18 @@
           "inputPrice": 2,
           "outputPrice": 10
         }
+      },
+      {
+        "classification": "expected_difference",
+        "internalId": "openai/gpt-6.3-astra",
+        "modelId": "gpt-6.3-astra",
+        "oldWebsiteValue": null,
+        "reason": "Canonical-only multi-record contract is exposed through the rich Website projection.",
+        "v2PreviewValue": {
+          "cachedInputPrice": 0.4,
+          "inputPrice": 8,
+          "outputPrice": 40
+        }
       }
     ],
     "exact_parity": [
@@ -1116,6 +1128,10 @@
       },
       {
         "internalId": "openai/gpt-6.2-sol",
+        "reason": "Canonical-only multi-record contract is exposed through the rich Website projection."
+      },
+      {
+        "internalId": "openai/gpt-6.3-astra",
         "reason": "Canonical-only multi-record contract is exposed through the rich Website projection."
       }
     ],
