@@ -39900,6 +39900,685 @@
   },
   {
     "provider_id": "openai",
+    "model_id": "gpt-6.3-astra",
+    "display_name": "GPT-6.3 Astra",
+    "model_family": "GPT-6",
+    "status": "active",
+    "release_stage": "stable",
+    "context_window_tokens": 1050000,
+    "project_context_window": true,
+    "input_modality": "text",
+    "output_modality": "text",
+    "pricing": {
+      "currency": "USD",
+      "unit": "1M tokens",
+      "input": 8,
+      "output": 40,
+      "cached_input": 0.4,
+      "cache_write": 10,
+      "cache_write_1h": null,
+      "batch_input": 4,
+      "batch_cached_input": 0.2,
+      "batch_output": 20
+    },
+    "price_records": [
+      {
+        "id": "price:openai/gpt-6.3-astra:standard:short:current",
+        "processing_mode": "standard",
+        "context_class": "short",
+        "pricing_status": "current",
+        "calculation_default": true,
+        "prompt_token_threshold": 272000,
+        "tier_selection": {
+          "comparison": "less_than_or_equal",
+          "token_basis": "input_tokens",
+          "cached_prompt_tokens_included": true,
+          "whole_request_pricing": true
+        },
+        "effective_from": "2026-12-11",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:short:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "8"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:short:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "0.4"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:short:current:cache_write:text:per_1m_tokens",
+            "component": "cache_write",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "10"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:short:current:cache_write_12h:text:per_1m_tokens",
+            "component": "cache_write_12h",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "20"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:short:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "40"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global",
+            "regional"
+          ],
+          "data_residencies": [
+            "global",
+            "us",
+            "eu"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": [
+            {
+              "id": "regional-data-residency-uplift",
+              "selector": {
+                "endpoint_geographies": [
+                  "regional"
+                ]
+              },
+              "operation": "multiply",
+              "factor": "1.10",
+              "source_refs": [
+                "https://developers.openai.com/api/docs/pricing",
+                "https://developers.openai.com/api/docs/guides/your-data"
+              ]
+            }
+          ]
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "https://developers.openai.com/api/docs/pricing"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z",
+        "billing_note": "Standard rates per 1M tokens for requests with up to 272,000 input tokens. The selected context tier applies to the whole request. Cache writes are listed for 30-minute and 12-hour retention."
+      },
+      {
+        "id": "price:openai/gpt-6.3-astra:standard:long:current",
+        "processing_mode": "standard",
+        "context_class": "long",
+        "pricing_status": "current",
+        "calculation_default": false,
+        "prompt_token_threshold": 272000,
+        "tier_selection": {
+          "comparison": "greater_than",
+          "token_basis": "input_tokens",
+          "cached_prompt_tokens_included": true,
+          "whole_request_pricing": true
+        },
+        "effective_from": "2026-12-11",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:long:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "16"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:long:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "0.8"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:long:current:cache_write:text:per_1m_tokens",
+            "component": "cache_write",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "20"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:long:current:cache_write_12h:text:per_1m_tokens",
+            "component": "cache_write_12h",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "40"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:standard:long:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "60"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global",
+            "regional"
+          ],
+          "data_residencies": [
+            "global",
+            "us",
+            "eu"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": [
+            {
+              "id": "regional-data-residency-uplift",
+              "selector": {
+                "endpoint_geographies": [
+                  "regional"
+                ]
+              },
+              "operation": "multiply",
+              "factor": "1.10",
+              "source_refs": [
+                "https://developers.openai.com/api/docs/pricing",
+                "https://developers.openai.com/api/docs/guides/your-data"
+              ]
+            }
+          ]
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "https://developers.openai.com/api/docs/pricing"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z",
+        "billing_note": "Standard rates per 1M tokens for requests with more than 272,000 input tokens. The selected context tier applies to the whole request. Cache writes are listed for 30-minute and 12-hour retention."
+      },
+      {
+        "id": "price:openai/gpt-6.3-astra:batch:short:current",
+        "processing_mode": "batch",
+        "context_class": "short",
+        "pricing_status": "current",
+        "calculation_default": false,
+        "prompt_token_threshold": 272000,
+        "tier_selection": {
+          "comparison": "less_than_or_equal",
+          "token_basis": "input_tokens",
+          "cached_prompt_tokens_included": true,
+          "whole_request_pricing": true
+        },
+        "effective_from": "2026-12-11",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:short:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "4"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:short:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "0.2"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:short:current:cache_write:text:per_1m_tokens",
+            "component": "cache_write",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "5"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:short:current:cache_write_12h:text:per_1m_tokens",
+            "component": "cache_write_12h",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "10"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:short:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "20"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global",
+            "regional"
+          ],
+          "data_residencies": [
+            "global",
+            "us",
+            "eu"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": [
+            {
+              "id": "regional-data-residency-uplift",
+              "selector": {
+                "endpoint_geographies": [
+                  "regional"
+                ]
+              },
+              "operation": "multiply",
+              "factor": "1.10",
+              "source_refs": [
+                "https://developers.openai.com/api/docs/pricing",
+                "https://developers.openai.com/api/docs/guides/your-data"
+              ]
+            }
+          ]
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "https://developers.openai.com/api/docs/pricing",
+          "https://developers.openai.com/api/docs/guides/batch"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z",
+        "billing_note": "Batch rates per 1M tokens for requests with up to 272,000 input tokens. The selected context tier applies to the whole request. Cache writes are listed for 30-minute and 12-hour retention."
+      },
+      {
+        "id": "price:openai/gpt-6.3-astra:batch:long:current",
+        "processing_mode": "batch",
+        "context_class": "long",
+        "pricing_status": "current",
+        "calculation_default": false,
+        "prompt_token_threshold": 272000,
+        "tier_selection": {
+          "comparison": "greater_than",
+          "token_basis": "input_tokens",
+          "cached_prompt_tokens_included": true,
+          "whole_request_pricing": true
+        },
+        "effective_from": "2026-12-11",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:long:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "8"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:long:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "0.4"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:long:current:cache_write:text:per_1m_tokens",
+            "component": "cache_write",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "10"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:long:current:cache_write_12h:text:per_1m_tokens",
+            "component": "cache_write_12h",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "20"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:batch:long:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "30"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global",
+            "regional"
+          ],
+          "data_residencies": [
+            "global",
+            "us",
+            "eu"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": [
+            {
+              "id": "regional-data-residency-uplift",
+              "selector": {
+                "endpoint_geographies": [
+                  "regional"
+                ]
+              },
+              "operation": "multiply",
+              "factor": "1.10",
+              "source_refs": [
+                "https://developers.openai.com/api/docs/pricing",
+                "https://developers.openai.com/api/docs/guides/your-data"
+              ]
+            }
+          ]
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "https://developers.openai.com/api/docs/pricing",
+          "https://developers.openai.com/api/docs/guides/batch"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z",
+        "billing_note": "Batch rates per 1M tokens for requests with more than 272,000 input tokens. The selected context tier applies to the whole request. Cache writes are listed for 30-minute and 12-hour retention."
+      },
+      {
+        "id": "price:openai/gpt-6.3-astra:fast:short:current",
+        "processing_mode": "fast",
+        "context_class": "short",
+        "pricing_status": "current",
+        "calculation_default": false,
+        "prompt_token_threshold": 272000,
+        "tier_selection": {
+          "comparison": "less_than_or_equal",
+          "token_basis": "input_tokens",
+          "cached_prompt_tokens_included": true,
+          "whole_request_pricing": true
+        },
+        "effective_from": "2026-12-11",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:short:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "16"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:short:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "0.8"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:short:current:cache_write:text:per_1m_tokens",
+            "component": "cache_write",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "20"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:short:current:cache_write_12h:text:per_1m_tokens",
+            "component": "cache_write_12h",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "40"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:short:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "80"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global",
+            "regional"
+          ],
+          "data_residencies": [
+            "global",
+            "us",
+            "eu"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": [
+            {
+              "id": "regional-data-residency-uplift",
+              "selector": {
+                "endpoint_geographies": [
+                  "regional"
+                ]
+              },
+              "operation": "multiply",
+              "factor": "1.10",
+              "source_refs": [
+                "https://developers.openai.com/api/docs/pricing",
+                "https://developers.openai.com/api/docs/guides/your-data"
+              ]
+            }
+          ]
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "https://developers.openai.com/api/docs/pricing",
+          "https://developers.openai.com/api/docs/guides/fast-mode"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z",
+        "billing_note": "Fast rates per 1M tokens for requests with up to 272,000 input tokens. The selected context tier applies to the whole request. Cache writes are listed for 30-minute and 12-hour retention."
+      },
+      {
+        "id": "price:openai/gpt-6.3-astra:fast:long:current",
+        "processing_mode": "fast",
+        "context_class": "long",
+        "pricing_status": "current",
+        "calculation_default": false,
+        "prompt_token_threshold": 272000,
+        "tier_selection": {
+          "comparison": "greater_than",
+          "token_basis": "input_tokens",
+          "cached_prompt_tokens_included": true,
+          "whole_request_pricing": true
+        },
+        "effective_from": "2026-12-11",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:long:current:input:text:per_1m_tokens",
+            "component": "input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "32"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:long:current:cached_input:text:per_1m_tokens",
+            "component": "cached_input",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "1.6"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:long:current:cache_write:text:per_1m_tokens",
+            "component": "cache_write",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "40"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:long:current:cache_write_12h:text:per_1m_tokens",
+            "component": "cache_write_12h",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "80"
+          },
+          {
+            "id": "price:openai/gpt-6.3-astra:fast:long:current:output:text:per_1m_tokens",
+            "component": "output",
+            "modality": "text",
+            "unit": "per_1m_tokens",
+            "amount": "120"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global",
+            "regional"
+          ],
+          "data_residencies": [
+            "global",
+            "us",
+            "eu"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": [
+            {
+              "id": "regional-data-residency-uplift",
+              "selector": {
+                "endpoint_geographies": [
+                  "regional"
+                ]
+              },
+              "operation": "multiply",
+              "factor": "1.10",
+              "source_refs": [
+                "https://developers.openai.com/api/docs/pricing",
+                "https://developers.openai.com/api/docs/guides/your-data"
+              ]
+            }
+          ]
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+          "https://developers.openai.com/api/docs/pricing",
+          "https://developers.openai.com/api/docs/guides/fast-mode"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z",
+        "billing_note": "Fast rates per 1M tokens for requests with more than 272,000 input tokens. The selected context tier applies to the whole request. Cache writes are listed for 30-minute and 12-hour retention."
+      }
+    ],
+    "cache_eligibility": {
+      "minimum_cacheable_prefix_tokens": 1024,
+      "source_refs": [
+        "https://developers.openai.com/api/docs/guides/prompt-caching"
+      ],
+      "verification_status": "verified",
+      "checked_at": "2026-12-12T03:32:28Z",
+      "verified_at": "2026-12-12T03:32:28Z"
+    },
+    "cache_lifetime_modes": [
+      {
+        "activation_behavior": "provider_automatic",
+        "cache_write_component": "cache_write",
+        "is_default": true,
+        "minimum_lifetime_seconds": 1800,
+        "renewal_behavior": "refresh_on_reuse",
+        "user_selectable": false,
+        "source_refs": [
+          "https://developers.openai.com/api/docs/guides/prompt-caching"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z"
+      },
+      {
+        "activation_behavior": "request_configured",
+        "cache_write_component": "cache_write_12h",
+        "is_default": false,
+        "minimum_lifetime_seconds": 43200,
+        "renewal_behavior": "refresh_on_reuse",
+        "user_selectable": true,
+        "source_refs": [
+          "https://developers.openai.com/api/docs/guides/prompt-caching"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-12T03:32:28Z",
+        "verified_at": "2026-12-12T03:32:28Z"
+      }
+    ],
+    "official_source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+    "official_source_urls": [
+      "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/changelog",
+      "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "https://developers.openai.com/api/docs/guides/batch",
+      "https://developers.openai.com/api/docs/guides/fast-mode",
+      "https://developers.openai.com/api/docs/guides/your-data",
+      "https://developers.openai.com/api/docs/guides/data-residency",
+      "https://developers.openai.com/api/docs/guides/background",
+      "https://developers.openai.com/api/docs/guides/audio-understanding",
+      "https://developers.openai.com/api/docs/guides/tools-video-understanding"
+    ],
+    "accessed_at": "2026-12-12T03:32:28Z",
+    "last_verified_at": "2026-12-12T03:32:28Z",
+    "effective_from": "2026-12-11",
+    "notes": "OpenAI direct API. The context window is 1,050,000 tokens, with a maximum of 922,000 input tokens and 128,000 output tokens. Above 272,000 input tokens, the long-context rates apply to the entire request. Batch is 0.5x and Fast is 2x the Standard rate for the selected context tier. Fast supports US and EU data residency. Flex and Ultrafast are unsupported. OpenAI lists a 10% regional and a 10% FedRAMP premium, with a combined premium of 10% when both apply to GPT-6.3 Astra. Private Inference alpha adds 40% to Standard token rates. Eligible Responses API background requests get 30% and 40% off Standard model token rates for the two-hour and eight-hour windows, respectively. Audio in Responses uses about 600 context tokens per minute and is billed as 1,200 input tokens per minute after the audio multiplier. Video understanding bills the image frames and audio actually processed, including repeated reads, with no separate video-read fee.",
+    "released_at": "2026-12-11",
+    "release_evidence": {
+      "url": "https://developers.openai.com/api/docs/changelog",
+      "title": "OpenAI API Changelog - GPT-6.3 Astra",
+      "source_type": "official_changelog"
+    },
+    "access_status": "public",
+    "access_evidence": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "title": "gpt-6.3-astra official model access documentation",
+        "claim_type": "official_access_public",
+        "official_model_id": "gpt-6.3-astra",
+        "scope": "OpenAI lists the exact API ID and ordinary Build, Launch, and Grow usage tiers for Responses and Chat Completions."
+      }
+    ],
+    "access_checked_at": "2026-12-12T03:32:28Z",
+    "binding_status": "approved",
+    "binding_evidence": [
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "title": "gpt-6.3-astra official identity documentation",
+        "claim_type": "official_identity_binding",
+        "official_model_id": "gpt-6.3-astra",
+        "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target."
+      }
+    ],
+    "max_output_tokens": 128000
+  },
+  {
+    "provider_id": "openai",
     "model_id": "gpt-6.2-astra",
     "display_name": "GPT-6.2 Astra",
     "model_family": "GPT-6",
