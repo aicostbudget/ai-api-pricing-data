@@ -38,14 +38,14 @@ configs:
 
 # LLM API Pricing Dataset
 
-Prices per 1M tokens for about 100 LLM and AI API models from OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Cohere, Moonshot AI, Alibaba Qwen, Meta, and other providers. These are examples, not an exhaustive provider list. Every row links to the official provider pricing page it was verified against and carries its own `last_verified_at` date. Prices are updated as providers change them.
+AICostBudget publishes AI API prices from official provider sources, including OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Cohere, Moonshot AI, Alibaba Qwen, and Meta. The dataset covers token rates and charges per page, character, image, and other units. See `meta.json` for the record count, provider count, and generation time of this export.
 
 | | |
 | --- | --- |
-| Rows | One row per public model (about 100) |
+| Rows | One row per public pricing record, including deprecated and retired models |
 | Prices | Input, cached input, and output per 1M tokens in USD, plus non-token units such as pages, characters, and images |
 | Beyond list prices | Cache, batch, long-context tiers, multimodal, and time-of-day pricing in `prices.json` / `prices.csv` |
-| Evidence | Official source URL and verification date on every row; unknown prices stay empty, never zero |
+| Evidence | Each row links to an official source and shows when it was checked. The verification date can be blank. Unknown prices stay empty and are never treated as zero. |
 | License | CC BY 4.0 |
 
 **Estimate your own bill:** compare two models with your token counts and success rates in the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro), or see the [cheapest LLM APIs right now](https://aicostbudget.com/en/cheapest-llm-api?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro).
@@ -146,12 +146,12 @@ Hugging Face generates the Dataset Viewer and auto-converted Parquet from `train
 | `cached_input_price_per_1m_tokens` | Compatibility/default cached-input or read-like scalar when available; provider cache semantics can differ. |
 | `output_price_per_1m_tokens` | Standard output-token price per 1M tokens. |
 | `currency` | Pricing currency; current records use USD. |
-| `pricing_unit` | Normalized unit; current records use 1M tokens. |
+| `pricing_unit` | `1M tokens` or empty. For the units used by individual charges, see `pricing_components` in `prices.json`. |
 | `status` | Public lifecycle/status label from the Website projection or marked fallback. |
 | `availability` | Public availability label. |
 | `official_source_url` | Provider source used by the verified pricing pipeline. |
 | `verification_status` | Canonical record status such as `verified`, `review_required`, or `partially_verified`. |
-| `last_verified_at` | Record verification date; it is not refreshed merely because an artifact is rebuilt. |
+| `last_verified_at` | Date the price was verified against its source, when available. Rebuilding the export does not refresh this date. |
 | `checked_at` | Date the source was checked, kept separate from verification. |
 | `effective_from` | Provider-stated effective date when available. |
 | `effective_until` | End date when a selected price record has one. |
