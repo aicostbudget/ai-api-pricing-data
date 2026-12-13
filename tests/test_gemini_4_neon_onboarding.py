@@ -37,6 +37,13 @@ class Gemini4NeonOnboardingTests(unittest.TestCase):
         }
         cls.model = cls.canonical[(PROVIDER, MODEL_ID)]
         validate_model_price_records(cls.model)
+        cls.scheduled = any(
+            row["pricing_status"] == "future" or row.get("effective_until") is not None
+            or any(c["component"].startswith("cache_write") for c in row["charges"])
+            for name in ("carbon", "hydrogen", "neon")
+            for row in cls.canonical[(PROVIDER, f"gemini-4-{name}")]["price_records"]
+            if row["pricing_status"] != "historical"
+        )
 
     def test_identity_sources_and_release_date(self) -> None:
         model = self.model
@@ -57,18 +64,52 @@ class Gemini4NeonOnboardingTests(unittest.TestCase):
         self.assertIn("not available on the Free tier", model["notes"])
 
     def test_paid_tier_prices_by_processing_mode(self) -> None:
-        records = self.model["price_records"]
+        records = [r for r in self.model["price_records"] if r["pricing_status"] == "current"]
         self.assertEqual(sorted(row["processing_mode"] for row in records), sorted(EXPECTED))
         for record in records:
             mode = record["processing_mode"]
             self.assertEqual(record["context_class"], "short")
             self.assertEqual(record["pricing_status"], "current")
             self.assertEqual(record["effective_from"], "2026-11-18")
-            self.assertIsNone(record["effective_until"], f"{mode} must not carry a scheduled step")
+            self.assertEqual(record["effective_until"], "2027-01-11" if self.scheduled and mode != "batch" else None)
             self.assertEqual(record["region_policy"]["pricing_geography"], "global_base")
             charges = {charge["component"]: Decimal(str(charge["amount"])) for charge in record["charges"]}
             self.assertEqual(charges, {key: Decimal(value) for key, value in EXPECTED[mode].items()}, mode)
         self.assertEqual([row["processing_mode"] for row in records if row["calculation_default"]], ["standard"])
+
+    def test_gemini_4_scheduled_cache_writes(self) -> None:
+        for name in ("carbon", "hydrogen", "neon"):
+            model = self.canonical[(PROVIDER, f"gemini-4-{name}")]
+            validate_model_price_records(model)
+            rows = model["price_records"]
+            current = {r["processing_mode"]: r for r in rows if r["pricing_status"] == "current"}
+            future = [r for r in rows if r["pricing_status"] == "future"]
+            active_modes = [r["processing_mode"] for r in rows if r["pricing_status"] == "current"]
+            self.assertCountEqual(active_modes, EXPECTED.keys())
+            self.assertEqual([r["processing_mode"] for r in rows if r["calculation_default"]], ["standard"])
+            if not self.scheduled:
+                self.assertFalse(future)
+                self.assertFalse(model.get("cache_lifetime_modes"))
+                self.assertIsNone(project_v1_compatibility(rows)["cache_write"])
+                continue
+            self.assertCountEqual([r["processing_mode"] for r in future], ["standard", "flex", "priority"])
+            self.assertIsNone(current["batch"]["effective_until"])
+            self.assertIsNone(project_v1_compatibility(rows)["cache_write"])
+            self.assertEqual(model["cache_eligibility"]["minimum_cacheable_prefix_tokens"], 4096)
+            mode, = model["cache_lifetime_modes"]
+            self.assertEqual((mode["cache_write_component"], mode["minimum_lifetime_seconds"]), ("cache_write", 300))
+            for record in current.values():
+                self.assertNotIn("cache_write", [c["component"] for c in record["charges"]])
+            for record in future:
+                self.assertIsNone(record["effective_until"])
+                previous = current[record["processing_mode"]]
+                self.assertEqual(previous["effective_until"], "2027-01-11")
+                self.assertEqual(record["effective_from"], "2027-01-12")
+                self.assertFalse(record["calculation_default"])
+                self.assertIn(CACHING_PAGE, record["source_refs"])
+                expected = {c["component"]: Decimal(c["amount"]) for c in previous["charges"]}
+                expected["cache_write"] = expected["input"] * Decimal("1.25")
+                self.assertEqual({c["component"]: Decimal(c["amount"]) for c in record["charges"]}, expected)
 
     def test_priority_is_1_8x_and_batch_flex_are_half_of_standard(self) -> None:
         standard = {key: Decimal(value) for key, value in EXPECTED["standard"].items()}

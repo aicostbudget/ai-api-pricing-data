@@ -532,13 +532,29 @@ class HuggingFaceExportTests(unittest.TestCase):
                             for item in row["pricing_components"] if item["component"].startswith("cache_write")]
         self.assertEqual({item["component"]: item["amount"] for item in qwen4_35b_writes},
                          {"cache_write_5m": "0.075", "cache_write_1h": "0.12"})
+        # Match the scheduled Gemini matrix only when the canonical source includes it.
+        ids = {"gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"}
+        gemini_writes = [(row["model_id"], item) for row in self.records if row["model_id"] in ids
+                         for item in row["pricing_components"] if item["component"].startswith("cache_write")]
+        canonical = json.loads((Path(__file__).resolve().parents[1] / "data/canonical/models.json").read_text(encoding="utf-8"))
+        scheduled = any(r["pricing_status"] == "future" for m in canonical if m["model_id"] in ids
+                        for r in m["price_records"])
+        expected = {(mid, mode): base * factor for mid, base in
+                    [("gemini-4-neon", Decimal("3")), ("gemini-4-carbon", Decimal("4")), ("gemini-4-hydrogen", Decimal("1.5"))]
+                    for mode, factor in [("standard", Decimal("1.25")), ("flex", Decimal("0.625")), ("priority", Decimal("2.25"))]}
+        self.assertEqual(len(gemini_writes), len(expected) if scheduled else 0)
+        self.assertEqual({(mid, item["condition"]["processing_mode"]): Decimal(item["amount"])
+                          for mid, item in gemini_writes}, expected if scheduled else {})
+        for _, item in gemini_writes:
+            self.assertEqual(item["condition"]["effective_from"], "2027-01-12")
+            self.assertFalse(item["calculation_default"])
         self.assertEqual(
             cache_write_count - phase_b_cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
+            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes) + len(gemini_writes),
         )
         self.assertEqual(
             cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes),
+            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes) + len(gemini_writes),
         )
         # OpenAI 12-hour cache writes: every price record of the eight GPT-5.6+ models, at 2.5x input,
         # plus GPT-6 Rosalind's two Standard records and one Standard record each for GPT-6-Cyber and GPT-5.6 Cyber,
