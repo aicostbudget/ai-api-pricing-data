@@ -10,7 +10,7 @@
     }
   ],
   "access_status": "public",
-  "accessed_at": "2026-11-13T12:10:47Z",
+  "accessed_at": "2026-12-13T03:22:31Z",
   "binding_evidence": [
     {
       "claim_type": "official_identity_binding",
@@ -21,10 +21,35 @@
     }
   ],
   "binding_status": "approved",
+  "cache_eligibility": {
+    "checked_at": "2026-12-13T03:22:31Z",
+    "minimum_cacheable_prefix_tokens": 4096,
+    "source_refs": [
+      "https://ai.google.dev/gemini-api/docs/caching"
+    ],
+    "verification_status": "verified",
+    "verified_at": "2026-12-13T03:22:31Z"
+  },
+  "cache_lifetime_modes": [
+    {
+      "activation_behavior": "provider_automatic",
+      "cache_write_component": "cache_write",
+      "checked_at": "2026-12-13T03:22:31Z",
+      "is_default": true,
+      "minimum_lifetime_seconds": 300,
+      "renewal_behavior": "refresh_on_reuse",
+      "source_refs": [
+        "https://ai.google.dev/gemini-api/docs/caching"
+      ],
+      "user_selectable": false,
+      "verification_status": "verified",
+      "verified_at": "2026-12-13T03:22:31Z"
+    }
+  ],
   "context_window_tokens": 1048576,
   "display_name": "Gemini 4 Hydrogen",
   "effective_from": "2026-11-12",
-  "last_verified_at": "2026-11-13T12:10:47Z",
+  "last_verified_at": "2026-12-13T03:22:31Z",
   "max_output_tokens": 65536,
   "model_family": "Gemini 4",
   "model_id": "gemini-4-hydrogen",
@@ -63,11 +88,11 @@
           "unit": "per_1m_tokens"
         }
       ],
-      "checked_at": "2026-11-13T12:10:47Z",
+      "checked_at": "2026-12-13T03:22:31Z",
       "context_class": "short",
       "currency": "USD",
       "effective_from": "2026-11-12",
-      "effective_until": null,
+      "effective_until": "2027-01-11",
       "id": "price:google-gemini/gemini-4-hydrogen:standard:short:current",
       "pricing_status": "current",
       "processing_mode": "standard",
@@ -92,7 +117,7 @@
         "https://ai.google.dev/gemini-api/docs/changelog"
       ],
       "verification_status": "verified",
-      "verified_at": "2026-11-13T12:10:47Z"
+      "verified_at": "2026-12-13T03:22:31Z"
     },
     {
       "billing_note": "Paid-tier token prices. Cached input is implicit caching only; explicit caching is not supported. Thinking tokens are billed as output. Free-tier and Grounding charges are outside this token contract.",
@@ -120,7 +145,7 @@
           "unit": "per_1m_tokens"
         }
       ],
-      "checked_at": "2026-11-13T12:10:47Z",
+      "checked_at": "2026-12-13T03:22:31Z",
       "context_class": "short",
       "currency": "USD",
       "effective_from": "2026-11-12",
@@ -149,7 +174,7 @@
         "https://ai.google.dev/gemini-api/docs/changelog"
       ],
       "verification_status": "verified",
-      "verified_at": "2026-11-13T12:10:47Z"
+      "verified_at": "2026-12-13T03:22:31Z"
     },
     {
       "billing_note": "Paid-tier token prices. Cached input is implicit caching only; explicit caching is not supported. Thinking tokens are billed as output. Free-tier and Grounding charges are outside this token contract.",
@@ -177,11 +202,11 @@
           "unit": "per_1m_tokens"
         }
       ],
-      "checked_at": "2026-11-13T12:10:47Z",
+      "checked_at": "2026-12-13T03:22:31Z",
       "context_class": "short",
       "currency": "USD",
       "effective_from": "2026-11-12",
-      "effective_until": null,
+      "effective_until": "2027-01-11",
       "id": "price:google-gemini/gemini-4-hydrogen:flex:short:current",
       "pricing_status": "current",
       "processing_mode": "flex",
@@ -206,7 +231,7 @@
         "https://ai.google.dev/gemini-api/docs/changelog"
       ],
       "verification_status": "verified",
-      "verified_at": "2026-11-13T12:10:47Z"
+      "verified_at": "2026-12-13T03:22:31Z"
     },
     {
       "billing_note": "Paid-tier token prices. Cached input is implicit caching only; explicit caching is not supported. Thinking tokens are billed as output. Free-tier and Grounding charges are outside this token contract.",
@@ -234,11 +259,11 @@
           "unit": "per_1m_tokens"
         }
       ],
-      "checked_at": "2026-11-13T12:10:47Z",
+      "checked_at": "2026-12-13T03:22:31Z",
       "context_class": "short",
       "currency": "USD",
       "effective_from": "2026-11-12",
-      "effective_until": null,
+      "effective_until": "2027-01-11",
       "id": "price:google-gemini/gemini-4-hydrogen:priority:short:current",
       "pricing_status": "current",
       "processing_mode": "priority",
@@ -263,7 +288,202 @@
         "https://ai.google.dev/gemini-api/docs/changelog"
       ],
       "verification_status": "verified",
-      "verified_at": "2026-11-13T12:10:47Z"
+      "verified_at": "2026-12-13T03:22:31Z"
+    },
+    {
+      "billing_note": "From 2027-01-12, eligible Gemini API cache writes cost 1.25x the tier input rate in place of regular input. Reads cost 0.05x. Automatic writes have a default minimum 5-minute lifetime. Opting out of new writes still allows reads. Batch is excluded.",
+      "calculation_default": false,
+      "charges": [
+        {
+          "amount": "1.50",
+          "component": "input",
+          "id": "price:google-gemini/gemini-4-hydrogen:standard:short:future:cache_writes_2027:input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.075",
+          "component": "cached_input",
+          "id": "price:google-gemini/gemini-4-hydrogen:standard:short:future:cache_writes_2027:cached_input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "1.875",
+          "component": "cache_write",
+          "id": "price:google-gemini/gemini-4-hydrogen:standard:short:future:cache_writes_2027:cache_write:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "7.50",
+          "component": "output",
+          "id": "price:google-gemini/gemini-4-hydrogen:standard:short:future:cache_writes_2027:output:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        }
+      ],
+      "checked_at": "2026-12-13T03:22:31Z",
+      "context_class": "short",
+      "currency": "USD",
+      "effective_from": "2027-01-12",
+      "effective_until": null,
+      "id": "price:google-gemini/gemini-4-hydrogen:standard:short:future:cache_writes_2027",
+      "pricing_status": "future",
+      "processing_mode": "standard",
+      "prompt_token_threshold": null,
+      "region_policy": {
+        "availability": {
+          "default": "available",
+          "rules": []
+        },
+        "data_residencies": [
+          "global"
+        ],
+        "endpoint_geographies": [
+          "global"
+        ],
+        "price_adjustments": [],
+        "pricing_geography": "global_base"
+      },
+      "source_refs": [
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/caching"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-13T03:22:31Z"
+    },
+    {
+      "billing_note": "From 2027-01-12, eligible Gemini API cache writes cost 1.25x the tier input rate in place of regular input. Reads cost 0.05x. Automatic writes have a default minimum 5-minute lifetime. Opting out of new writes still allows reads. Batch is excluded.",
+      "calculation_default": false,
+      "charges": [
+        {
+          "amount": "0.75",
+          "component": "input",
+          "id": "price:google-gemini/gemini-4-hydrogen:flex:short:future:cache_writes_2027:input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.0375",
+          "component": "cached_input",
+          "id": "price:google-gemini/gemini-4-hydrogen:flex:short:future:cache_writes_2027:cached_input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.9375",
+          "component": "cache_write",
+          "id": "price:google-gemini/gemini-4-hydrogen:flex:short:future:cache_writes_2027:cache_write:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "3.75",
+          "component": "output",
+          "id": "price:google-gemini/gemini-4-hydrogen:flex:short:future:cache_writes_2027:output:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        }
+      ],
+      "checked_at": "2026-12-13T03:22:31Z",
+      "context_class": "short",
+      "currency": "USD",
+      "effective_from": "2027-01-12",
+      "effective_until": null,
+      "id": "price:google-gemini/gemini-4-hydrogen:flex:short:future:cache_writes_2027",
+      "pricing_status": "future",
+      "processing_mode": "flex",
+      "prompt_token_threshold": null,
+      "region_policy": {
+        "availability": {
+          "default": "available",
+          "rules": []
+        },
+        "data_residencies": [
+          "global"
+        ],
+        "endpoint_geographies": [
+          "global"
+        ],
+        "price_adjustments": [],
+        "pricing_geography": "global_base"
+      },
+      "source_refs": [
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/caching"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-13T03:22:31Z"
+    },
+    {
+      "billing_note": "From 2027-01-12, eligible Gemini API cache writes cost 1.25x the tier input rate in place of regular input. Reads cost 0.05x. Automatic writes have a default minimum 5-minute lifetime. Opting out of new writes still allows reads. Batch is excluded.",
+      "calculation_default": false,
+      "charges": [
+        {
+          "amount": "2.70",
+          "component": "input",
+          "id": "price:google-gemini/gemini-4-hydrogen:priority:short:future:cache_writes_2027:input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.135",
+          "component": "cached_input",
+          "id": "price:google-gemini/gemini-4-hydrogen:priority:short:future:cache_writes_2027:cached_input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "3.375",
+          "component": "cache_write",
+          "id": "price:google-gemini/gemini-4-hydrogen:priority:short:future:cache_writes_2027:cache_write:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "13.50",
+          "component": "output",
+          "id": "price:google-gemini/gemini-4-hydrogen:priority:short:future:cache_writes_2027:output:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        }
+      ],
+      "checked_at": "2026-12-13T03:22:31Z",
+      "context_class": "short",
+      "currency": "USD",
+      "effective_from": "2027-01-12",
+      "effective_until": null,
+      "id": "price:google-gemini/gemini-4-hydrogen:priority:short:future:cache_writes_2027",
+      "pricing_status": "future",
+      "processing_mode": "priority",
+      "prompt_token_threshold": null,
+      "region_policy": {
+        "availability": {
+          "default": "available",
+          "rules": []
+        },
+        "data_residencies": [
+          "global"
+        ],
+        "endpoint_geographies": [
+          "global"
+        ],
+        "price_adjustments": [],
+        "pricing_geography": "global_base"
+      },
+      "source_refs": [
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
+        "https://ai.google.dev/gemini-api/docs/changelog",
+        "https://ai.google.dev/gemini-api/docs/caching"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-13T03:22:31Z"
     }
   ],
   "pricing": {
