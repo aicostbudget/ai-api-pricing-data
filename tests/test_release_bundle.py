@@ -42,9 +42,9 @@ class ReleaseBundleTests(unittest.TestCase):
         return files
 
     # Fixed committed inputs make this fixture independent of later HEAD changes.
-    DATASET_FIXTURE_REF = "9e74adfcdadf5674f6929e7ed5a86d7284ef0ff2"
-    WEBSITE_FIXTURE_REF = "34a0f4e1ba53c2208cc0208ef2ea6bd94d785bcd"
-    FIXTURE_SNAPSHOT = "2026-10-07"
+    DATASET_FIXTURE_REF = "dbd5602f5b55ab11c700c125adac9162f4ad45d9"
+    WEBSITE_FIXTURE_REF = "61641becc1ca4500c0fa00faede541c9897aaf1a"
+    FIXTURE_SNAPSHOT = "2026-12-13"
 
     def pinned_checkout(self):
         website = ROOT / "website-source"
