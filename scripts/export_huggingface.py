@@ -161,6 +161,83 @@ def projection_warning(row: dict[str, Any]) -> str | None:
     return None
 
 
+def public_note(row: dict[str, Any], original: str | None, legacy: dict[str, Any] | None = None) -> str | None:
+    """Explain billing without changing price selection or hiding unrelated warnings."""
+    if row["verificationStatus"] != "verified":
+        return original
+    charges = row.get("pricingComponents") or []
+    reasons = set(row.get("blockedFromDefaultReasons", []))
+    target = row.get("billingModelInternalId")
+    redirect = (
+        row["lifecycleStatus"] == "retired" and row.get("pricingSourceType") == "redirected_verified_billing"
+        and target and target == row.get("redirectTargetInternalId") and charges
+        and all(c["pricingId"].startswith(f"price:{target}:") for c in charges)
+    )
+    if legacy is not None:
+        if row["defaultSafe"]:
+            return original
+        if redirect and reasons == {"retired_identity"}:
+            name = target.split("/")[-1]
+            return (
+                f"This model is retired. Requests using this model ID are redirected to {name}. "
+                "The displayed scalar prices are legacy fallback values for historical reference only. "
+                f"The pricing components reflect {name} billing rates. Use the billing target’s rates for redirected requests."
+            )
+        if row["lifecycleStatus"] == "deprecated" and reasons == {"deprecated_identity"}:
+            selected = row.get("selectedBillingPriceRecordId")
+            for component, field in (("input", "inputPrice"), ("cached_input", "cachedInputPrice"), ("output", "outputPrice")):
+                matches = [Decimal(c["amount"]) for c in charges if c["pricingId"] == selected
+                           and c["component"] == component and c["modality"] == "text"
+                           and c["unit"] == "per_1m_tokens" and c["verificationStatus"] == "verified"]
+                if not selected or not is_number(legacy.get(field)) or matches != [Decimal(str(legacy[field]))]:
+                    return original
+            return (
+                "This model is deprecated and excluded from default cost estimates. "
+                "The displayed legacy fallback prices match the selected verified billing record. "
+                "Check model availability before estimating an existing workload."
+            )
+        return original
+
+    if row["provider"] == "xai" and row["id"] in {"grok-voice-transcribe-1.0", "grok-voice-transcribe-2.0"}:
+        if {c["condition"].get("transport") for c in charges if c["unit"] == "per_hour"} != {"rest", "streaming"}:
+            return original
+        suffix = " Version 2.0 became the default when no model was specified on 2026-09-17."
+        if redirect and target == "xai/grok-voice-transcribe-2.0" and reasons == {"missing_verified_current_price", "retired_identity"}:
+            return (
+                "This model is retired. Requests using this model ID are redirected to grok-voice-transcribe-2.0. "
+                "Pricing components reflect the billing target’s REST file transcription and real-time streaming rates. "
+                "Select the applicable rate by transport." + suffix
+            )
+        if row["id"] == "grok-voice-transcribe-2.0" and row["lifecycleStatus"] == "active" and reasons == {"missing_verified_current_price"}:
+            return (
+                "REST file transcription and real-time streaming use different hourly rates. "
+                "Select the applicable rate by transport in pricing_components." + suffix
+            )
+    if reasons or not row["defaultSafe"]:
+        return original
+    if row["provider"] == "deepseek" and row["id"] in {"deepseek-flash", "deepseek-v4-pro"}:
+        schedule = row.get("timePricing") or {}
+        periods = {p["id"]: p for p in schedule.get("periods", [])}
+        if (schedule.get("timezone") == "UTC" and schedule.get("recurrence") == "weekly"
+                and set(periods) == {"peak", "off_peak"} and periods["peak"]["calculationDefault"]
+                and all(is_number(row.get(k)) and is_number(periods["off_peak"].get(k))
+                        and row[k] == periods["peak"].get(k) == 2 * periods["off_peak"][k]
+                        for k in ("inputPrice", "cachedInputPrice", "outputPrice"))):
+            return ((original + " " if original else "") +
+                    "The displayed scalar prices use peak rates. Off-peak rates are 50% lower. "
+                    "See time_pricing in prices.json for the recurring UTC schedule. "
+                    "Chinese public holidays also qualify for off-peak rates and are not represented separately in that weekly schedule.")
+    if row["provider"] == "google-gemini" and row["id"] in {"gemini-3.5-transcribe", "gemini-3.5-transcribe-live"}:
+        if not original and {(c["component"], c["modality"], c["condition"]["processingMode"]) for c in charges} == {
+            ("input", "audio", "standard"), ("output", "text", "standard"),
+        }:
+            return (
+                "Audio input and text output are priced separately. This export provides standard rates only. "
+                "Do not assume caching or discounted processing rates apply."
+            )
+    return original
+
+
 def fallback_warning(row: dict[str, Any]) -> str:
     return (
         f"V2 has no default-safe current price for this row ({row['verificationStatus']}); "
@@ -463,7 +540,7 @@ def build_public_records(
                     "checked_at": checked_at,
                     "effective_from": row.get("selectedPriceEffectiveFrom"),
                     "effective_until": row.get("selectedPriceEffectiveUntil"),
-                    "notes": warning if warning is not None else (legacy.get("priceNote", "") if legacy else ""),
+                    "notes": public_note(row, warning if warning is not None else (legacy.get("priceNote", "") if legacy else "")),
                     "pricing_tier_count": len(tiers),
                     "pricing_tiers": tiers,
                     "time_pricing": row.get("timePricing"),
@@ -493,7 +570,7 @@ def build_public_records(
                     "checked_at": date_only(row.get("checkedAt")),
                     "effective_from": components[0]["condition"]["effective_from"],
                     "effective_until": components[0]["condition"]["effective_until"],
-                    "notes": row.get("billingNote") or projection_warning(row),
+                    "notes": public_note(row, row.get("billingNote") or projection_warning(row)),
                     "pricing_tier_count": 0,
                     "pricing_tiers": [],
                     "time_pricing": row.get("timePricing"),
@@ -524,7 +601,7 @@ def build_public_records(
                 "checked_at": date_only(row.get("checkedAt")),
                 "effective_from": row.get("selectedPriceEffectiveFrom"),
                 "effective_until": row.get("selectedPriceEffectiveUntil"),
-                "notes": fallback_warning(row),
+                "notes": public_note(row, fallback_warning(row), legacy),
                 "pricing_tier_count": 0,
                 "pricing_tiers": [],
                 "time_pricing": row.get("timePricing"),

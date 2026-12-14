@@ -146,7 +146,7 @@ Hugging Face generates the Dataset Viewer and auto-converted Parquet from `train
 | `cached_input_price_per_1m_tokens` | Compatibility/default cached-input or read-like scalar when available; provider cache semantics can differ. |
 | `output_price_per_1m_tokens` | Standard output-token price per 1M tokens. |
 | `currency` | Pricing currency; current records use USD. |
-| `pricing_unit` | `1M tokens` or empty. For the units used by individual charges, see `pricing_components` in `prices.json`. |
+| `pricing_unit` | Unit for the scalar token-price summary. This field may contain `1M tokens` even when a record also includes storage, duration, or other billing units. The Website export may leave it empty for mixed billing. Use `pricing_components` in `prices.json` for each charge’s unit and conditions. |
 | `status` | Public lifecycle/status label from the Website projection or marked fallback. |
 | `availability` | Public availability label. |
 | `official_source_url` | Provider source used by the verified pricing pipeline. |
@@ -155,7 +155,7 @@ Hugging Face generates the Dataset Viewer and auto-converted Parquet from `train
 | `checked_at` | Date the source was checked, kept separate from verification. |
 | `effective_from` | Provider-stated effective date when available. |
 | `effective_until` | End date when a selected price record has one. |
-| `notes` | Source context, projection warning, or legacy fallback warning. |
+| `notes` | Billing conditions, source context, lifecycle warnings, and legacy fallback explanations. For redirected model IDs, distinguish historical summary prices from the billing target’s rates. Exclusion from default estimates does not necessarily mean that a billing rate is unverified. |
 | `pricing_tier_count` | Number of structured context-dependent pricing tiers. |
 | `pricing_tiers` | JSON-only structured tier records, including thresholds and source references. |
 | `pricing_tiers_json` | CSV-only lossless JSON serialization of `pricing_tiers`; `[]` when no tiers apply. |

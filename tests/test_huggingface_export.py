@@ -22,6 +22,7 @@ from scripts.export_huggingface import (
     expected_public_keys,
     parse_date,
     public_pricing_components,
+    public_note,
     preserve_existing_generated_at_for_timestamp_only_change,
     validate_dataset_card_urls,
     validate_huggingface_artifacts,
@@ -43,6 +44,45 @@ class HuggingFaceExportTests(unittest.TestCase):
             reader = csv.DictReader(handle)
             cls.train_csv_headers = tuple(reader.fieldnames or ())
             cls.train_csv_rows = list(reader)
+
+    def test_public_billing_notes_roundtrip(self):
+        notes = {r["model_id"]: r["notes"] for r in self.records}
+        for rows in (self.prices_csv_rows, self.train_csv_rows):
+            self.assertEqual({r["model_id"]: r["notes"] for r in rows}, {k: v or "" for k, v in notes.items()})
+        for model in ("deepseek-flash", "deepseek-v4-pro"):
+            self.assertIn("50% lower", notes[model])
+            self.assertIn("Chinese public holidays", notes[model])
+        self.assertTrue(notes["deepseek-v4-pro"].startswith("Higher-capability DeepSeek tier"))
+        for model in ("gemini-3.5-transcribe", "gemini-3.5-transcribe-live"):
+            self.assertIn("Do not assume caching or discounted processing rates apply.", notes[model])
+        for model in ("grok-voice-transcribe-1.0", "grok-voice-transcribe-2.0"):
+            self.assertIn("REST", notes[model])
+            self.assertIn("streaming", notes[model])
+        self.assertIn("redirected to grok-voice-transcribe-2.0", notes["grok-voice-transcribe-1.0"])
+        for row in self.projection["models"]:
+            note = notes.get(row["id"]) or ""
+            if "legacy fallback" not in note:
+                continue
+            if row["pricingSourceType"] == "redirected_verified_billing":
+                self.assertIn("redirected to " + row["billingModelInternalId"].split("/")[-1], note)
+                self.assertIn("historical reference only", note)
+            elif row["id"] in {"kimi-k2.6", "kimi-k2.7-code", "gpt-5.3-codex", "gpt-5.4-nano"}:
+                self.assertIn("match the selected verified billing record", note)
+            else:
+                self.assertIn("must not be treated as V2 verified pricing", note)
+
+    def test_note_guards_preserve_unresolved_warnings(self):
+        rows = {r["id"]: r for r in self.projection["models"]}
+        row = rows["kimi-k2.6"]
+        self.assertEqual(public_note(row, "warning", {"inputPrice": -1}), "warning")
+        self.assertEqual(public_note(dict(row, selectedBillingPriceRecordId=None), "warning", {}), "warning")
+        for model in ("gemini-2.5-pro", "deepseek-flash", "gemini-3.5-transcribe", "grok-voice-transcribe-1.0"):
+            row = rows[model]
+            legacy = {} if model == "gemini-2.5-pro" else None
+            self.assertEqual(public_note(dict(row, verificationStatus="review_required"), "warning", legacy), "warning")
+            self.assertEqual(public_note(dict(row, blockedFromDefaultReasons=["unresolved"]), "warning", legacy), "warning")
+        self.assertEqual(public_note(dict(rows["gemini-2.5-pro"], billingModelInternalId="other"), "warning", {}), "warning")
+        self.assertEqual(public_note(dict(rows["deepseek-flash"], timePricing=None), "old"), "old")
 
     def test_export_artifacts_are_internally_consistent(self):
         validate_huggingface_artifacts()
