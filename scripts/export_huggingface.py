@@ -568,8 +568,16 @@ def build_public_records(
                     "verification_status": row["verificationStatus"],
                     "last_verified_at": date_only(row.get("verifiedAt")),
                     "checked_at": date_only(row.get("checkedAt")),
-                    "effective_from": components[0]["condition"]["effective_from"],
-                    "effective_until": components[0]["condition"]["effective_until"],
+                    "effective_from": (
+                        row.get("selectedPriceEffectiveFrom")
+                        if row.get("selectedPriceEffectiveFrom") is not None
+                        else components[0]["condition"]["effective_from"]
+                    ),
+                    "effective_until": (
+                        row.get("selectedPriceEffectiveUntil")
+                        if row.get("selectedPriceEffectiveUntil") is not None
+                        else components[0]["condition"]["effective_until"]
+                    ),
                     "notes": public_note(row, row.get("billingNote") or projection_warning(row)),
                     "pricing_tier_count": 0,
                     "pricing_tiers": [],

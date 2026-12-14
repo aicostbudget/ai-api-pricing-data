@@ -18,6 +18,7 @@ from scripts.export_huggingface import (
     VIEWER_CSV_HEADERS,
     VIEWER_OMITTED_FIELDS,
     artifact_contents,
+    build_public_records,
     date_only,
     expected_public_keys,
     parse_date,
@@ -803,6 +804,47 @@ class HuggingFaceExportTests(unittest.TestCase):
         self.assertIn("DOI: https://doi.org/10.5281/zenodo.23087250", card)
         self.assertIn("access date", card)
         self.assertIn("each row's `last_verified_at`", card)
+
+    def test_non_legacy_component_record_prefers_selected_price_effective_window(self):
+        carbon = next(
+            row
+            for row in self.projection["models"]
+            if row["provider"] == "google-gemini" and row["id"] == "gemini-4-carbon"
+        )
+        redirected_row = {
+            **carbon,
+            "id": "gemini-4-argon-redirect-test",
+            "canonicalInternalId": "google-gemini/gemini-4-argon-redirect-test",
+            "identityType": "historical_reference",
+            "lifecycleStatus": "retired",
+            "status": "retired",
+            "routingBehavior": "retired_redirect",
+            "redirectTargetInternalId": "google-gemini/gemini-4-carbon",
+            "billingModelInternalId": "google-gemini/gemini-4-carbon",
+            "pricingSourceType": "redirected_verified_billing",
+            "inputPrice": None,
+            "cachedInputPrice": None,
+            "outputPrice": None,
+        }
+        redirected_records = build_public_records({"models": [redirected_row]}, [])
+        self.assertEqual(len(redirected_records), 1)
+        self.assertEqual(redirected_records[0]["effective_from"], "2026-12-01")
+        self.assertEqual(redirected_records[0]["effective_until"], "2027-01-11")
+
+        parse_v5 = next(
+            row
+            for row in self.projection["models"]
+            if row["provider"] == "cohere" and row["id"] == "parse-v5.0"
+        )
+        fallback_row = {
+            **parse_v5,
+            "selectedPriceEffectiveFrom": None,
+            "selectedPriceEffectiveUntil": None,
+        }
+        fallback_records = build_public_records({"models": [fallback_row]}, [])
+        self.assertEqual(len(fallback_records), 1)
+        self.assertEqual(fallback_records[0]["effective_from"], "2026-08-27")
+        self.assertIsNone(fallback_records[0]["effective_until"])
 
 
 if __name__ == "__main__":
