@@ -53,6 +53,51 @@ class HostedModelListingTests(unittest.TestCase):
             self.assertEqual(projection[key]["verificationStatus"], "verified", key)
             self.assertTrue(projection[key].get("priceRecords"), key)
 
+    def test_vertex_gemini_4_scheduled_cache_writes(self):
+        canonical_by_key = {f"{row['provider_id']}/{row['model_id']}": row for row in self.canonical}
+        projection = {f"{row['provider']}/{row['id']}": row for row in read_json(PROJECTION)["models"]}
+        expected = {
+            "google-cloud/vertex-gemini-4-neon": {
+                "standard": "3.75",
+                "batch": "1.875",
+                "priority": "6.75",
+            },
+            "google-cloud/vertex-gemini-4-hydrogen": {
+                "standard": "1.875",
+                "batch": "0.9375",
+                "priority": "3.375",
+            },
+        }
+        for key, modes in expected.items():
+            row = canonical_by_key[key]
+            self.assertEqual(row.get("cache_eligibility", {}).get("minimum_cacheable_prefix_tokens"), 4096, key)
+            future_records = {
+                record["processing_mode"]: record
+                for record in row["price_records"]
+                if record.get("pricing_status") == "future"
+            }
+            self.assertEqual(set(future_records), set(modes), key)
+            self.assertNotIn("flex", future_records, key)
+            for mode, amount in modes.items():
+                record = future_records[mode]
+                self.assertEqual(record["effective_from"], "2027-01-12", (key, mode))
+                cache_writes = [c for c in record["charges"] if c["component"] == "cache_write"]
+                self.assertEqual([c["amount"] for c in cache_writes], [amount], (key, mode))
+                adjustments = record["region_policy"]["price_adjustments"]
+                self.assertTrue(
+                    any(a["id"] == "regional-endpoint-uplift" and a["factor"] == "1.10" for a in adjustments),
+                    (key, mode),
+                )
+
+            proj = projection[key]
+            self.assertEqual(proj.get("cacheEligibility", {}).get("minimumCacheablePrefixTokens"), 4096, key)
+            proj_future = {
+                comp["condition"]["processingMode"]: comp
+                for comp in proj["pricingComponents"]
+                if comp["component"] == "cache_write" and comp["condition"].get("effectiveFrom") == "2027-01-12"
+            }
+            self.assertEqual({mode: comp["amount"] for mode, comp in proj_future.items()}, modes, key)
+
 
 if __name__ == "__main__":
     unittest.main()
