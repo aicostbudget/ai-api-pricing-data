@@ -63,7 +63,7 @@ class Gemini4ArgonOnboardingTests(unittest.TestCase):
     def test_identity_capabilities_and_v1_contract(self) -> None:
         model = self.model
         self.assertEqual(model["display_name"], "Gemini 4 Argon")
-        self.assertEqual(model["status"], "deprecated")
+        self.assertEqual(model["status"], "retired")
         self.assertEqual(model["release_stage"], "stable")
         self.assertEqual(model["released_at"], "2026-10-13")
         self.assertEqual(model["lifecycle"]["deprecation_date"], "2026-12-01")
@@ -143,36 +143,38 @@ class Gemini4ArgonOnboardingTests(unittest.TestCase):
             "Pricing V2 Gemini 4 Argon",
         )
         self.assertFalse(projection["defaultSafe"])
-        self.assertEqual(projection["lifecycleStatus"], "deprecated")
+        self.assertEqual(projection["lifecycleStatus"], "retired")
+        self.assertEqual(projection["pricingSourceType"], "redirected_verified_billing")
+        self.assertEqual(projection["redirectTargetInternalId"], "google-gemini/gemini-4-carbon")
         self.assertIsNone(projection["selectedPriceRecordId"])
         self.assertEqual(
             projection["selectedBillingPriceRecordId"],
-            f"price:{INTERNAL_ID}:standard:short:current:standard_2026_12",
+            "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
         )
         self.assertEqual(projection["replacementInternalId"], "google-gemini/gemini-4-carbon")
-        # The ended introductory records stay in the Dataset; the projection publishes the current four.
-        self.assertEqual(len(projection["priceRecords"]), 4)
-        self.assertEqual(len(projection["pricingComponents"]), 12)
+        # Retired Gemini 4 Argon redirects billing to Gemini 4 Carbon (4 current records + 3 future cache-write records).
+        self.assertEqual(len(projection["priceRecords"]), 7)
+        self.assertEqual(len(projection["pricingComponents"]), 24)
 
         hf = exactly_one(
             read_json("huggingface/prices.json")["records"],
             lambda row: row["provider_id"] == "google-gemini" and row["model_id"] == MODEL_ID,
             "Hugging Face Gemini 4 Argon",
         )
-        self.assertEqual(hf["status"], "deprecated")
+        self.assertEqual(hf["status"], "retired")
         self.assertIsNone(hf["input_price_per_1m_tokens"])
         self.assertIsNone(hf["cached_input_price_per_1m_tokens"])
         self.assertIsNone(hf["output_price_per_1m_tokens"])
         hf_standard = {
             item["component"]: item["amount"]
             for item in hf["pricing_components"]
-            if item["pricing_id"] == f"price:{INTERNAL_ID}:standard:short:current:standard_2026_12"
+            if item["pricing_id"] == "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12"
         }
         self.assertEqual(
             (hf_standard["input"], hf_standard["cached_input"], hf_standard["output"]),
             ("4", "0.2", "20"),
         )
-        self.assertEqual(len(hf["pricing_components"]), 12)
+        self.assertEqual(len(hf["pricing_components"]), 24)
 
     def test_website_projection_publishes_the_2026_12_01_rates(self) -> None:
         website_root = resolve_release_website_source(ROOT)
@@ -192,7 +194,9 @@ class Gemini4ArgonOnboardingTests(unittest.TestCase):
         self.assertIsNone(row["selectedPriceRecordId"])
         self.assertTrue(row["selectedBillingPriceRecordId"].endswith("current:standard_2026_12"))
         self.assertFalse(row["defaultSafe"])
-        self.assertEqual(row["lifecycleStatus"], "deprecated")
+        self.assertEqual(row["lifecycleStatus"], "retired")
+        self.assertEqual(row["pricingSourceType"], "redirected_verified_billing")
+        self.assertEqual(row["billingModelInternalId"], "google-gemini/gemini-4-carbon")
         self.assertEqual((row["inputPrice"], row["cachedInputPrice"], row["outputPrice"]), (None, None, None))
         standard_components = {
             item["component"]: item["amount"]
@@ -203,7 +207,7 @@ class Gemini4ArgonOnboardingTests(unittest.TestCase):
             (standard_components["input"], standard_components["cached_input"], standard_components["output"]),
             ("4", "0.2", "20"),
         )
-        self.assertEqual({record["pricingStatus"] for record in row["priceRecords"]}, {"current"})
+        self.assertEqual({record["pricingStatus"] for record in row["priceRecords"]}, {"current", "future"})
 
 
 if __name__ == "__main__":

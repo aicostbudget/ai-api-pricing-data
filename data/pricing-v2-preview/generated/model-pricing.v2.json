@@ -9,7 +9,7 @@
     "review_required": "display only with warning; no default or recommendation placement",
     "unsafe": "exclude from default calculations and show warning only where explicitly allowed"
   },
-  "effectiveAt": "2026-12-14T05:14:47Z",
+  "effectiveAt": "2026-12-15T03:38:03Z",
   "effectiveTimezone": "UTC",
   "failureBehavior": {
     "atomicWrite": true,
@@ -18,7 +18,7 @@
     "partialJson": "not_written",
     "publicV1Mutation": "forbidden"
   },
-  "generatedAt": "2026-12-14T05:14:47Z",
+  "generatedAt": "2026-12-15T03:38:03Z",
   "generatedAtPolicy": "UTC artifact generation timestamp injected by the generation pipeline",
   "governancePolicy": {
     "classes": [
@@ -49207,10 +49207,10 @@
       ],
       "accessStatus": "public",
       "aliasTargetInternalId": null,
-      "availability": "deprecated",
+      "availability": "retired",
       "batchInputPrice": null,
       "batchOutputPrice": null,
-      "billingModelInternalId": null,
+      "billingModelInternalId": "google-gemini/gemini-4-carbon",
       "bindingEvidence": [
         {
           "claimType": "official_identity_binding",
@@ -49223,14 +49223,14 @@
       ],
       "bindingStatus": "approved",
       "blockedFromDefaultReasons": [
-        "deprecated_identity"
+        "retired_identity"
       ],
       "cachedInputPrice": null,
       "canonicalInternalId": "google-gemini/gemini-4-argon",
-      "checkedAt": "2026-12-01T00:07:09Z",
+      "checkedAt": "2026-12-13T03:22:31Z",
       "checkedSourceRefs": [
         "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-        "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+        "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
         "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
       ],
       "contextWindow": null,
@@ -49244,94 +49244,148 @@
       ],
       "defaultSafe": false,
       "deprecationDate": "2026-12-01",
-      "governanceClass": "VERIFIED_CANONICAL",
+      "governanceClass": "HISTORICAL_REFERENCE",
       "governanceDetails": null,
-      "governanceReason": "canonical_verified_non_token_public_projection",
+      "governanceReason": "retired_identity_redirects_to_current_billing",
       "governanceSourceCandidateIds": [
         "google-gemini/gemini-4-argon"
       ],
       "id": "gemini-4-argon",
       "identityType": "canonical_model",
       "inputPrice": null,
-      "lifecycleStatus": "deprecated",
+      "lifecycleStatus": "retired",
       "model": "Gemini 4 Argon",
       "officialSourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "outputPrice": null,
       "priceRecords": [
         {
           "calculationDefault": false,
-          "checkedAt": "2026-12-01T00:07:09Z",
+          "checkedAt": "2026-12-13T03:22:31Z",
           "contextClass": "short",
           "effectiveFrom": "2026-12-01",
           "effectiveUntil": null,
-          "pricingId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12",
           "pricingStatus": "current",
           "processingMode": "batch",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-12-01T00:07:09Z"
+          "verifiedAt": "2026-12-13T03:22:31Z"
         },
         {
           "calculationDefault": false,
-          "checkedAt": "2026-12-01T00:07:09Z",
+          "checkedAt": "2026-12-13T03:22:31Z",
           "contextClass": "short",
           "effectiveFrom": "2026-12-01",
-          "effectiveUntil": null,
-          "pricingId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12",
+          "effectiveUntil": "2027-01-11",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12",
           "pricingStatus": "current",
           "processingMode": "flex",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-12-01T00:07:09Z"
+          "verifiedAt": "2026-12-13T03:22:31Z"
         },
         {
           "calculationDefault": false,
-          "checkedAt": "2026-12-01T00:07:09Z",
+          "checkedAt": "2026-12-13T03:22:31Z",
+          "contextClass": "short",
+          "effectiveFrom": "2027-01-12",
+          "effectiveUntil": null,
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027",
+          "pricingStatus": "future",
+          "processingMode": "flex",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-13T03:22:31Z"
+        },
+        {
+          "calculationDefault": false,
+          "checkedAt": "2026-12-13T03:22:31Z",
           "contextClass": "short",
           "effectiveFrom": "2026-12-01",
-          "effectiveUntil": null,
-          "pricingId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12",
+          "effectiveUntil": "2027-01-11",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12",
           "pricingStatus": "current",
           "processingMode": "priority",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-12-01T00:07:09Z"
+          "verifiedAt": "2026-12-13T03:22:31Z"
+        },
+        {
+          "calculationDefault": false,
+          "checkedAt": "2026-12-13T03:22:31Z",
+          "contextClass": "short",
+          "effectiveFrom": "2027-01-12",
+          "effectiveUntil": null,
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027",
+          "pricingStatus": "future",
+          "processingMode": "priority",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-13T03:22:31Z"
         },
         {
           "calculationDefault": true,
-          "checkedAt": "2026-12-01T00:07:09Z",
+          "checkedAt": "2026-12-13T03:22:31Z",
           "contextClass": "short",
           "effectiveFrom": "2026-12-01",
-          "effectiveUntil": null,
-          "pricingId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12",
+          "effectiveUntil": "2027-01-11",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
           "pricingStatus": "current",
           "processingMode": "standard",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-12-01T00:07:09Z"
+          "verifiedAt": "2026-12-13T03:22:31Z"
+        },
+        {
+          "calculationDefault": false,
+          "checkedAt": "2026-12-13T03:22:31Z",
+          "contextClass": "short",
+          "effectiveFrom": "2027-01-12",
+          "effectiveUntil": null,
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027",
+          "pricingStatus": "future",
+          "processingMode": "standard",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-13T03:22:31Z"
         }
       ],
       "pricingComponents": [
         {
           "amount": "0.1",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
           "component": "cached_input",
           "condition": {
             "availabilityRules": [],
@@ -49356,10 +49410,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49368,7 +49422,7 @@
         {
           "amount": "2",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12:input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12:input:text:per_1m_tokens",
           "component": "input",
           "condition": {
             "availabilityRules": [],
@@ -49393,10 +49447,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49405,7 +49459,7 @@
         {
           "amount": "10",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12:output:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12:output:text:per_1m_tokens",
           "component": "output",
           "condition": {
             "availabilityRules": [],
@@ -49430,10 +49484,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:batch:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:batch:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49442,14 +49496,14 @@
         {
           "amount": "0.1",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
           "component": "cached_input",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
-            "effectiveUntil": null,
+            "effectiveUntil": "2027-01-11",
             "priceAdjustments": [],
             "processingMode": "flex",
             "promptTokenThreshold": null,
@@ -49467,10 +49521,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49479,14 +49533,14 @@
         {
           "amount": "2",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12:input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12:input:text:per_1m_tokens",
           "component": "input",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
-            "effectiveUntil": null,
+            "effectiveUntil": "2027-01-11",
             "priceAdjustments": [],
             "processingMode": "flex",
             "promptTokenThreshold": null,
@@ -49504,10 +49558,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49516,13 +49570,50 @@
         {
           "amount": "10",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12:output:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12:output:text:per_1m_tokens",
           "component": "output",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
+            "effectiveUntil": "2027-01-11",
+            "priceAdjustments": [],
+            "processingMode": "flex",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:current:standard_2026_12",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "2.5",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027:cache_write:text:per_1m_tokens",
+          "component": "cache_write",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
             "effectiveUntil": null,
             "priceAdjustments": [],
             "processingMode": "flex",
@@ -49541,10 +49632,125 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:flex:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027",
           "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.1",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "flex",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "2",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027:input:text:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "flex",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "10",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027:output:text:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "flex",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:flex:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49553,14 +49759,14 @@
         {
           "amount": "0.36",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
           "component": "cached_input",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
-            "effectiveUntil": null,
+            "effectiveUntil": "2027-01-11",
             "priceAdjustments": [],
             "processingMode": "priority",
             "promptTokenThreshold": null,
@@ -49578,10 +49784,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49590,14 +49796,14 @@
         {
           "amount": "7.2",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12:input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12:input:text:per_1m_tokens",
           "component": "input",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
-            "effectiveUntil": null,
+            "effectiveUntil": "2027-01-11",
             "priceAdjustments": [],
             "processingMode": "priority",
             "promptTokenThreshold": null,
@@ -49615,10 +49821,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49627,13 +49833,50 @@
         {
           "amount": "36",
           "calculationDefault": false,
-          "chargeId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12:output:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12:output:text:per_1m_tokens",
           "component": "output",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
+            "effectiveUntil": "2027-01-11",
+            "priceAdjustments": [],
+            "processingMode": "priority",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:current:standard_2026_12",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "9",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027:cache_write:text:per_1m_tokens",
+          "component": "cache_write",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
             "effectiveUntil": null,
             "priceAdjustments": [],
             "processingMode": "priority",
@@ -49652,10 +49895,125 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:priority:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027",
           "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.36",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "priority",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "7.2",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027:input:text:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "priority",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "36",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027:output:text:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "priority",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:priority:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49664,14 +50022,14 @@
         {
           "amount": "0.2",
           "calculationDefault": true,
-          "chargeId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12:cached_input:text:per_1m_tokens",
           "component": "cached_input",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
-            "effectiveUntil": null,
+            "effectiveUntil": "2027-01-11",
             "priceAdjustments": [],
             "processingMode": "standard",
             "promptTokenThreshold": null,
@@ -49689,10 +50047,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49701,14 +50059,14 @@
         {
           "amount": "4",
           "calculationDefault": true,
-          "chargeId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12:input:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12:input:text:per_1m_tokens",
           "component": "input",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
-            "effectiveUntil": null,
+            "effectiveUntil": "2027-01-11",
             "priceAdjustments": [],
             "processingMode": "standard",
             "promptTokenThreshold": null,
@@ -49726,10 +50084,10 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
           "sourceRefs": [
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
@@ -49738,13 +50096,50 @@
         {
           "amount": "20",
           "calculationDefault": true,
-          "chargeId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12:output:text:per_1m_tokens",
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12:output:text:per_1m_tokens",
           "component": "output",
           "condition": {
             "availabilityRules": [],
             "contextClass": "short",
             "defaultAvailabilityStatus": "available",
             "effectiveFrom": "2026-12-01",
+            "effectiveUntil": "2027-01-11",
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "5",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027:cache_write:text:per_1m_tokens",
+          "component": "cache_write",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
             "effectiveUntil": null,
             "priceAdjustments": [],
             "processingMode": "standard",
@@ -49763,27 +50158,148 @@
           },
           "currency": "USD",
           "modality": "text",
-          "pricingId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027",
           "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
             "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.2",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "4",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027:input:text:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "20",
+          "calculationDefault": false,
+          "chargeId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027:output:text:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2027-01-12",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:google-gemini/gemini-4-carbon:standard:short:future:cache_writes_2027",
+          "sourceRefs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "unit": "per_1m_tokens",
           "verificationStatus": "verified"
         }
       ],
-      "pricingSourceType": "canonical_verified_structured_price",
+      "pricingSourceType": "redirected_verified_billing",
       "provider": "google-gemini",
       "publicExposure": "public",
-      "redirectTargetInternalId": null,
+      "redirectTargetInternalId": "google-gemini/gemini-4-carbon",
+      "redirectedBilling": {
+        "billingModelInternalId": "google-gemini/gemini-4-carbon",
+        "currentBillingPriceRecordId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
+        "historicalPriceCurrentCalculationEligible": false,
+        "redirectTargetInternalId": "google-gemini/gemini-4-carbon"
+      },
       "releaseSourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
       "releaseSourceUrl": "https://ai.google.dev/gemini-api/docs/changelog",
       "releaseStage": "stable",
       "releasedAt": "2026-10-13",
       "replacementInternalId": "google-gemini/gemini-4-carbon",
       "retirementDate": "2026-12-15",
-      "routingBehavior": "direct",
+      "routingBehavior": "retired_redirect",
       "routingDetails": {},
       "scheduledTransition": {
         "billingConfiguration": {
@@ -49800,15 +50316,16 @@
         }
       },
       "selectedBatchPriceRecordId": null,
-      "selectedBillingPriceRecordId": "price:google-gemini/gemini-4-argon:standard:short:current:standard_2026_12",
+      "selectedBillingPriceRecordId": "price:google-gemini/gemini-4-carbon:standard:short:current:standard_2026_12",
       "selectedPriceEffectiveFrom": "2026-12-01",
-      "selectedPriceEffectiveUntil": null,
+      "selectedPriceEffectiveUntil": "2027-01-11",
       "selectedPriceRecordId": null,
       "sourceRefs": [
         "source:google-gemini:ai-google-dev-gemini-api-docs-caching",
         "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
         "source:google-gemini:ai-google-dev-gemini-api-docs-deprecations",
         "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+        "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
         "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
       ],
       "sourceUrls": [
@@ -49816,14 +50333,15 @@
         "https://ai.google.dev/gemini-api/docs/changelog",
         "https://ai.google.dev/gemini-api/docs/deprecations",
         "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
+        "https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon",
         "https://ai.google.dev/gemini-api/docs/pricing"
       ],
-      "status": "deprecated",
+      "status": "retired",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-12-01T00:07:09Z",
+      "verifiedAt": "2026-12-13T03:22:31Z",
       "verifiedSourceRefs": [
         "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
-        "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-argon",
+        "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-4-carbon",
         "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
       ]
     },

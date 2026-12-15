@@ -94,7 +94,7 @@ class CoverageAudit20261208Tests(unittest.TestCase):
 
         api_argon = self.canonical[("google-gemini", "gemini-4-argon")]
         vertex_argon = self.canonical[("google-cloud", "vertex-gemini-4-argon")]
-        self.assertEqual(api_argon["status"], "deprecated")
+        self.assertEqual(api_argon["status"], "retired")
         self.assertEqual(api_argon["lifecycle"]["retirement_date"], "2026-12-15")
         self.assertEqual(vertex_argon["status"], "active")
         self.assertIsNone(vertex_argon.get("lifecycle"))

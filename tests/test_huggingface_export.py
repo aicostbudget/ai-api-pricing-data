@@ -574,14 +574,20 @@ class HuggingFaceExportTests(unittest.TestCase):
         self.assertEqual({item["component"]: item["amount"] for item in qwen4_35b_writes},
                          {"cache_write_5m": "0.075", "cache_write_1h": "0.12"})
         # Match the scheduled Gemini matrix only when the canonical source includes it.
+        # Retired gemini-4-argon inherits gemini-4-carbon's scheduled matrix via redirectedBilling.
         ids = {"gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"}
+        canonical = json.loads((Path(__file__).resolve().parents[1] / "data/canonical/models.json").read_text(encoding="utf-8"))
+        argon_retired = any(m["model_id"] == "gemini-4-argon" and m["status"] == "retired" for m in canonical)
+        if argon_retired:
+            ids.add("gemini-4-argon")
         gemini_writes = [(row["model_id"], item) for row in self.records if row["model_id"] in ids
                          for item in row["pricing_components"] if item["component"].startswith("cache_write")]
-        canonical = json.loads((Path(__file__).resolve().parents[1] / "data/canonical/models.json").read_text(encoding="utf-8"))
         scheduled = any(r["pricing_status"] == "future" for m in canonical if m["model_id"] in ids
                         for r in m["price_records"])
-        expected = {(mid, mode): base * factor for mid, base in
-                    [("gemini-4-neon", Decimal("3")), ("gemini-4-carbon", Decimal("4")), ("gemini-4-hydrogen", Decimal("1.5"))]
+        gemini_bases = [("gemini-4-neon", Decimal("3")), ("gemini-4-carbon", Decimal("4")), ("gemini-4-hydrogen", Decimal("1.5"))]
+        if argon_retired:
+            gemini_bases.append(("gemini-4-argon", Decimal("4")))
+        expected = {(mid, mode): base * factor for mid, base in gemini_bases
                     for mode, factor in [("standard", Decimal("1.25")), ("flex", Decimal("0.625")), ("priority", Decimal("2.25"))]}
         self.assertEqual(len(gemini_writes), len(expected) if scheduled else 0)
         self.assertEqual({(mid, item["condition"]["processing_mode"]): Decimal(item["amount"])
