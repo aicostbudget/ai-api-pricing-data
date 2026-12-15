@@ -278,6 +278,7 @@ def run_validation_pipeline(root: Path, website: Path, generated_at: str, change
     # not the generator's hardcoded default path.
     command([
         python, "scripts/generate_pricing_v2_preview.py", "--website-dataset", str(website / "data/model-pricing.json"),
+        "--effective-at", generated_at,
         *source_refresh_args(changes),
     ], root, env)
     # build.py wrote api/v1/meta.json from the identity registry before the generator above

@@ -24,7 +24,7 @@ import math
 import sys
 import time
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -2010,6 +2010,24 @@ def refresh_verified_record_sources(
     return refreshed
 
 
+def canonical_evidence_url_aliases(url: str) -> set[str]:
+    """Canonical source URLs verified by an evidence capture URL (such as Gemini .md mirrors)."""
+    aliases = {url}
+    if url.startswith("https://aistudio.google.com/docs/"):
+        suffix = url.removeprefix("https://aistudio.google.com/docs/").removesuffix(".md")
+        aliases.add(f"https://ai.google.dev/gemini-api/docs/{suffix}")
+    elif url.startswith("https://ai.google.dev/gemini-api/docs/") and url.endswith(".md"):
+        aliases.add(url.removesuffix(".md"))
+    return aliases
+
+
+def parse_utc_timestamp(value: str) -> str:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+        raise ValueError(f"Expected explicit UTC timestamp, got: {value}")
+    return parsed.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
 def reverification_evidence_urls(
     public_by_key: dict[tuple[str, str], dict[str, Any]],
     refresh_keys: list[tuple[str, str]],
@@ -2033,7 +2051,10 @@ def reverification_evidence_urls(
             # several captures, e.g. a docs page and a separate pricing page).
             if path.stem <= stamp:
                 capture = json.loads(path.read_text(encoding="utf-8"))
-                urls.update(page["url"] for page in capture.get("pages", []))
+                for page in capture.get("pages", []):
+                    page_url = page.get("url")
+                    if isinstance(page_url, str) and page_url:
+                        urls.update(canonical_evidence_url_aliases(page_url))
         if urls:
             found[key] = urls
     return found
@@ -2829,6 +2850,11 @@ def main() -> None:
         help="Previous sources registry used for stable-identity reconciliation; use '-' to read JSON from stdin.",
     )
     parser.add_argument(
+        "--effective-at",
+        default=None,
+        help="Optional explicit UTC timestamp at which scheduled lifecycle transitions are evaluated.",
+    )
+    parser.add_argument(
         "--refresh-source-record",
         action="append",
         default=[],
@@ -3031,6 +3057,12 @@ def main() -> None:
     ]
     verified_timestamps = [source["verifiedAt"] for source in sources if source.get("verifiedAt") and not set(source["supports"]) <= {"access", "binding"}]
     generated_at = max(verified_timestamps) if verified_timestamps else f"{date.today().isoformat()}T00:00:00Z"
+    effective_at_value = parse_utc_timestamp(args.effective_at) if args.effective_at else None
+    transition_reference_at = (
+        max((generated_at, effective_at_value), key=lambda ts: datetime.fromisoformat(ts.replace("Z", "+00:00")))
+        if effective_at_value
+        else generated_at
+    )
 
     previous_identity_authority = {row["internalId"]: row.get("accessAuthority") for row in read_json(PREVIEW / "model-identity-registry.json")}
     identities = []
@@ -3047,7 +3079,7 @@ def main() -> None:
         if identity_type == "canonical_model":
             canonical_keys.append((provider_id, model_id))
         scheduled_transition = scheduled_lifecycle_transition(provider_id, public)
-        effective_transition = transition_is_effective(scheduled_transition, generated_at)
+        effective_transition = transition_is_effective(scheduled_transition, transition_reference_at)
         lifecycle = (public or {}).get("lifecycle")
         identity = {
             "providerId": provider_id,

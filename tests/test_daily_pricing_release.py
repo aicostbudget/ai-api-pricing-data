@@ -560,6 +560,8 @@ class PipelineOrderTests(unittest.TestCase):
             with patch("scripts.daily_pricing_release.command", side_effect=record):
                 run_validation_pipeline(dataset, website, "2026-10-21T16:35:00Z", changes)
             generator = next(args for args in calls if any(str(part).endswith("generate_pricing_v2_preview.py") for part in args))
+            effective_idx = generator.index("--effective-at")
+            self.assertEqual(generator[effective_idx + 1], "2026-10-21T16:35:00Z")
             self.assertEqual(generator[-2:], ["--refresh-source-record", "google-gemini/gemini-3.8-flash"])
             self.assertNotIn("openai/gpt-6-luna", generator)
 

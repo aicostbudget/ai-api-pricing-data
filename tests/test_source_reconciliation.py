@@ -5,10 +5,12 @@ import unittest
 from pathlib import Path
 
 from scripts.generate_pricing_v2_preview import (
+    canonical_evidence_url_aliases,
     reconcile_existing_sources,
     refresh_verified_record_sources,
     reverification_evidence_urls,
     source_id,
+    transition_is_effective,
 )
 
 
@@ -158,6 +160,51 @@ class SourceReconciliationTests(unittest.TestCase):
                 [("openai", "gpt-test"), ("openai", "none")], Path(tmp),
             )
         self.assertEqual(found, {("openai", "gpt-test"): {"https://a.test/", "https://b.test/"}})
+
+    def test_reverification_evidence_urls_maps_gemini_markdown_mirrors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "google-gemini" / "gemini-4-argon"
+            folder.mkdir(parents=True)
+            (folder / "20261215T030629Z.json").write_text(
+                json.dumps(
+                    {
+                        "pages": [
+                            {"url": "https://aistudio.google.com/docs/pricing.md"},
+                            {"url": "https://aistudio.google.com/docs/models/gemini-4-argon.md"},
+                            {"url": "https://ai.google.dev/gemini-api/docs/deprecations.md"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            found = reverification_evidence_urls(
+                {("google-gemini", "gemini-4-argon"): {"last_verified_at": "2026-12-15T03:06:33Z"}},
+                [("google-gemini", "gemini-4-argon")],
+                Path(tmp),
+            )
+        self.assertIn("https://ai.google.dev/gemini-api/docs/pricing", found[("google-gemini", "gemini-4-argon")])
+        self.assertIn(
+            "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
+            found[("google-gemini", "gemini-4-argon")],
+        )
+        self.assertIn(
+            "https://ai.google.dev/gemini-api/docs/deprecations",
+            found[("google-gemini", "gemini-4-argon")],
+        )
+        self.assertNotIn("https://ai.google.dev/gemini-api/docs/caching", found[("google-gemini", "gemini-4-argon")])
+        self.assertEqual(
+            canonical_evidence_url_aliases("https://aistudio.google.com/docs/changelog.md"),
+            {
+                "https://aistudio.google.com/docs/changelog.md",
+                "https://ai.google.dev/gemini-api/docs/changelog",
+            },
+        )
+        self.assertTrue(
+            transition_is_effective(
+                {"effectiveFrom": "2026-12-15"},
+                max("2026-12-14T05:13:54Z", "2026-12-15T03:06:33Z"),
+            )
+        )
 
     def test_explicit_record_refresh_rejects_unknown_record(self):
         with self.assertRaisesRegex(ValueError, "Unknown canonical source refresh record"):
