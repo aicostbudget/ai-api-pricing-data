@@ -20926,25 +20926,25 @@
   {
     "availabilityRules": [],
     "billingNote": "Meta lists free Standard access through December 15, 2026 at 11:59 p.m. Pacific time (December 16, 2026 at 07:59 UTC), subject to 150 RPM and 3,000,000 TPM during the promotion.",
-    "calculationDefault": true,
+    "calculationDefault": false,
     "charges": [
       {
         "amount": "0",
-        "chargeId": "price:meta/muse-ember-1.1:standard:short:current:input:text:per_1m_tokens",
+        "chargeId": "price:meta/muse-ember-1.1:standard:short:historical:free_promo_2026:input:text:per_1m_tokens",
         "component": "input",
         "modality": "text",
         "unit": "per_1m_tokens"
       },
       {
         "amount": "0",
-        "chargeId": "price:meta/muse-ember-1.1:standard:short:current:cached_input:text:per_1m_tokens",
+        "chargeId": "price:meta/muse-ember-1.1:standard:short:historical:free_promo_2026:cached_input:text:per_1m_tokens",
         "component": "cached_input",
         "modality": "text",
         "unit": "per_1m_tokens"
       },
       {
         "amount": "0",
-        "chargeId": "price:meta/muse-ember-1.1:standard:short:current:output:text:per_1m_tokens",
+        "chargeId": "price:meta/muse-ember-1.1:standard:short:historical:free_promo_2026:output:text:per_1m_tokens",
         "component": "output",
         "modality": "text",
         "unit": "per_1m_tokens"
@@ -20958,8 +20958,8 @@
     "effectiveUntil": "2026-12-16T07:59:00Z",
     "modelInternalId": "meta/muse-ember-1.1",
     "priceAdjustments": [],
-    "pricingId": "price:meta/muse-ember-1.1:standard:short:current",
-    "pricingStatus": "current",
+    "pricingId": "price:meta/muse-ember-1.1:standard:short:historical:free_promo_2026",
+    "pricingStatus": "historical",
     "processingMode": "standard",
     "promptTokenThreshold": null,
     "regionPolicy": "global",
@@ -20989,31 +20989,31 @@
   {
     "availabilityRules": [],
     "billingNote": "After the promotion, Meta lists flat Standard rates of $0.07 input, $0.002 cached input and $0.35 output per million tokens. Meta lists free Standard access through December 15, 2026 at 11:59 p.m. Pacific time (December 16, 2026 at 07:59 UTC), subject to 150 RPM and 3,000,000 TPM during the promotion.",
-    "calculationDefault": false,
+    "calculationDefault": true,
     "charges": [
       {
         "amount": "0.07",
-        "chargeId": "price:meta/muse-ember-1.1:standard:short:future:input:text:per_1m_tokens",
+        "chargeId": "price:meta/muse-ember-1.1:standard:short:current:input:text:per_1m_tokens",
         "component": "input",
         "modality": "text",
         "unit": "per_1m_tokens"
       },
       {
         "amount": "0.002",
-        "chargeId": "price:meta/muse-ember-1.1:standard:short:future:cached_input:text:per_1m_tokens",
+        "chargeId": "price:meta/muse-ember-1.1:standard:short:current:cached_input:text:per_1m_tokens",
         "component": "cached_input",
         "modality": "text",
         "unit": "per_1m_tokens"
       },
       {
         "amount": "0.35",
-        "chargeId": "price:meta/muse-ember-1.1:standard:short:future:output:text:per_1m_tokens",
+        "chargeId": "price:meta/muse-ember-1.1:standard:short:current:output:text:per_1m_tokens",
         "component": "output",
         "modality": "text",
         "unit": "per_1m_tokens"
       }
     ],
-    "checkedAt": "2026-12-11T06:27:03Z",
+    "checkedAt": "2026-12-16T08:35:19Z",
     "contextClass": "short",
     "currency": "USD",
     "defaultAvailabilityStatus": "available",
@@ -21021,8 +21021,8 @@
     "effectiveUntil": null,
     "modelInternalId": "meta/muse-ember-1.1",
     "priceAdjustments": [],
-    "pricingId": "price:meta/muse-ember-1.1:standard:short:future",
-    "pricingStatus": "future",
+    "pricingId": "price:meta/muse-ember-1.1:standard:short:current",
+    "pricingStatus": "current",
     "processingMode": "standard",
     "promptTokenThreshold": null,
     "regionPolicy": "global",
@@ -21047,7 +21047,7 @@
       "source:meta:research-meta-ai-blog-muse-ember-1-1"
     ],
     "verificationStatus": "verified",
-    "verifiedAt": "2026-12-11T06:27:03Z"
+    "verifiedAt": "2026-12-16T08:35:19Z"
   },
   {
     "billingNote": "Official API model ID muse-image-1.0 on Meta Model API (Responses API and the OpenAI-compatible /v1/images/generations and /v1/images/edits endpoints). Flat $0.01 per generated image regardless of prompt length, size (which only sets the aspect ratio), reasoning_strength, reference images or the built-in web and image search; a request for n images is billed for n, and images that fail or are removed by safety filtering are not billed. No Batch or Contributor-mode rate. Availability varies by country under Meta's Geographic Use Policy. Meta does not publish a release date.",
@@ -21859,6 +21859,67 @@
     ],
     "verificationStatus": "verified",
     "verifiedAt": "2026-12-07T16:53:09Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "MiniMax international pay-as-you-go price per 1M tokens (pay-as-you-go only). Prompt caching is automatic: cache reads are billed at $0.10 per 1M tokens, cache writes are not billed. MiniMax lists no long-context premium, Batch, or Priority rate for MiniMax-M4-Highspeed. The web_search server tool bills $0.01 per request. Prices on the Chinese mainland platform (minimaxi.com) are in CNY and differ.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "1.6",
+        "chargeId": "price:minimax/minimax-m4-highspeed:standard:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.1",
+        "chargeId": "price:minimax/minimax-m4-highspeed:standard:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "6.2",
+        "chargeId": "price:minimax/minimax-m4-highspeed:standard:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-16T08:31:45Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "minimax/minimax-m4-highspeed",
+    "priceAdjustments": [],
+    "pricingId": "price:minimax/minimax-m4-highspeed:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "minimax-m4-highspeed"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:minimax:platform-minimax-io-docs-pricing-overview-md"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-16T08:31:45Z"
   },
   {
     "availabilityRules": [],

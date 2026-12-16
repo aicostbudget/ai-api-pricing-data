@@ -799,6 +799,29 @@ def verify_gpt_63_astra_release_event_bytes(raw):
  return normalized,lines,rows
 
 
+def verify_minimax_m4_highspeed_20261216_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=SCOPE['minimax_m4_highspeed_20261216_event_extension']
+ assert ext['base_release']=='gpt_63_astra_event_extension'
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256']
+ ids=ext['appended_event_ids']
+ added=[(line,row) for line,row in zip(lines,rows) if row['event_id'] in ids]
+ assert [row['event_id'] for _,row in added]==ids
+ assert hashlib.sha256(b''.join(line for line,_ in added)).hexdigest()==ext['appended_events_sha256']
+ _,_,base=verify_gpt_63_astra_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in ids))
+ assert len(base)==ext['base_event_count']
+ by_id={row['event_id']:row for _,row in added}
+ ember=by_id['meta:muse-ember-1.1:price_update:a0d67a6c41eb']
+ assert (ember['provider_id'],ember['model_id'],ember['change_type'])==('meta','muse-ember-1.1','price_update')
+ assert ember['effective_from']=='2026-12-16T07:59:00Z'
+ assert ember['old_prices']=={'input':0,'cached_input':0,'output':0}
+ assert ember['new_prices']=={'input':0.07,'cached_input':0.002,'output':0.35}
+ mm=by_id['minimax:minimax-m4-highspeed:model_added:9189a82bef3f']
+ assert (mm['provider_id'],mm['model_id'],mm['change_type'])==('minimax','minimax-m4-highspeed','model_added')
+ assert mm['new_prices']=={'input':1.6,'cached_input':0.1,'output':6.2}
+ return normalized,lines,rows
+
+
 class ClosureScopeTests(unittest.TestCase):
  def test_grok_voice_identity_additions_are_exactly_authorized_without_rewriting_baseline(self):
   approved={'xai/grok-voice-2.0','xai/grok-voice-3.0'}
@@ -909,7 +932,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_gpt_63_astra_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_minimax_m4_highspeed_20261216_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -919,7 +942,9 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_gpt_63_astra_release_event_bytes(current)
+  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_minimax_m4_highspeed_20261216_event_bytes(current)
+  m4h_ids=set(SCOPE['minimax_m4_highspeed_20261216_event_extension']['appended_event_ids'])
+  _,lines,rows=verify_gpt_63_astra_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in m4h_ids))
   astra_id=SCOPE['gpt_63_astra_event_extension']['appended_event_id']
   _,lines,rows=verify_muse_ember_11_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id']!=astra_id))
   ember_ids=set(SCOPE['muse_ember_11_event_extension']['appended_event_ids'])
@@ -986,7 +1011,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_gpt_63_astra_release_event_bytes(release)[0],release);self.assertEqual(verify_gpt_63_astra_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_minimax_m4_highspeed_20261216_event_bytes(release)[0],release);self.assertEqual(verify_minimax_m4_highspeed_20261216_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

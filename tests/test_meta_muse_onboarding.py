@@ -58,8 +58,14 @@ class MetaMuseOnboardingTests(unittest.TestCase):
             record for record in read_json(PROJECTION.parent.parent / "prices.json")
             if record["modelInternalId"] == "meta/muse-ember-1.1"
         ]
+        promo = next(record for record in records if record["pricingStatus"] == "historical")
+        self.assertEqual(promo["effectiveFrom"], "2026-12-08")
+        self.assertEqual(promo["effectiveUntil"], "2026-12-16T07:59:00Z")
+        self.assertEqual(
+            {charge["component"]: charge["amount"] for charge in promo["charges"]},
+            {"input": "0", "cached_input": "0", "output": "0"},
+        )
         for instant, expected in (
-            ("2026-12-16T07:58:59Z", ("0", "0", "0")),
             ("2026-12-16T07:59:00Z", ("0.07", "0.002", "0.35")),
             ("2026-12-16T07:59:01Z", ("0.07", "0.002", "0.35")),
         ):
