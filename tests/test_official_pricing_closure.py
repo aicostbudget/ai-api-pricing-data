@@ -38,6 +38,7 @@ GEMINI_1201_PRICE_EXTENSION=SCOPE['gemini_4_argon_carbon_2026_12_01_price_extens
 REVERIFY_1202_REDIRECT=SCOPE['reverify_2026_12_02_redirect_extension']
 OPENAI_PRICE_1202_EXTENSION=SCOPE['openai_price_update_2026_12_02_extension']
 SOL_LIST_PRICE_1202=SCOPE['gpt_5_6_sol_list_price_2026_12_02_extension']
+SPARK_13_CONTRIBUTOR_1217=SCOPE['meta_spark_13_contributor_removal_20261217_extension']
 COVERAGE_AUDIT_EXTENSION=SCOPE['coverage_audit_20261207_extension']
 EVENTS_PATH='data/price-change-events/events.jsonl'
 DEEPSEEK_METADATA_APPROVAL={
@@ -738,16 +739,23 @@ def apply_reverify_1105(tc,approved,current,path,rows_of):
   tc.assertEqual(digest(restamp(now[identity],base[identity])),approved[identity],identity)
   tc.assertEqual(digest(base[identity]),approved[identity],identity)
   approved[identity]=digest(now[identity])
+def before_extension_rows(current,path,rows_of,ext):
+ """Rows as they stood before an extension that changed a REVERIFY_1105 model's non-timestamp fields."""
+ base={key(r):r for r in rows_of(json.loads(git_output('show',ext['base_commit']+':'+path)))}
+ return [base[key(r)] if key(r) in ext['identities'] else r for r in current]
 def before_sol_list_price(current,path,rows_of):
  """Rows as they stood before the 2026-12-02 GPT-5.6 Sol list-price change, so the 2026-11-05 step still sees a timestamp-only row."""
- ext=SOL_LIST_PRICE_1202;base={key(r):r for r in rows_of(json.loads(git_output('show',ext['base_commit']+':'+path)))}
- return [base[key(r)] if key(r) in ext['identities'] else r for r in current]
-def apply_sol_list_price_1202(tc,approved,current,path,rows_of,side):
- ext=SOL_LIST_PRICE_1202;now={key(r):r for r in current}
+ return before_extension_rows(before_extension_rows(current,path,rows_of,SPARK_13_CONTRIBUTOR_1217),path,rows_of,SOL_LIST_PRICE_1202)
+def apply_extension_digests(tc,approved,current,rows_of,side,ext):
+ now={key(r):r for r in current}
  for identity in ext['identities']:
   tc.assertEqual(approved[identity],ext[side+'_before_sha256'][identity],identity)
   tc.assertEqual(digest(now[identity]),ext[side+'_after_sha256'][identity],identity)
   approved[identity]=ext[side+'_after_sha256'][identity]
+def apply_sol_list_price_1202(tc,approved,current,path,rows_of,side):
+ apply_extension_digests(tc,approved,current,rows_of,side,SOL_LIST_PRICE_1202)
+def apply_spark_13_contributor_1217(tc,approved,current,path,rows_of,side):
+ apply_extension_digests(tc,approved,current,rows_of,side,SPARK_13_CONTRIBUTOR_1217)
 def verify_nano_banana_3_release_event_bytes(raw):
  normalized,lines,rows=event_lines_rows(raw)
  ext=SCOPE['nano_banana_3_model_added_extension']
@@ -890,6 +898,7 @@ class ClosureScopeTests(unittest.TestCase):
    approved[identity_retired]=retirement['canonical_after_sha256'][identity_retired]
   apply_reverify_1105(self,approved,before_sol_list_price(current,'data/canonical/models.json',lambda d:d),'data/canonical/models.json',lambda d:d)
   apply_sol_list_price_1202(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
+  apply_spark_13_contributor_1217(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['model_id']=='gpt-6-sol')['pricing']['input']=999
   with self.assertRaisesRegex(AssertionError,'unapproved change'):verify_rows(old,mutated,approved)
@@ -923,6 +932,7 @@ class ClosureScopeTests(unittest.TestCase):
    approved[identity_redirect]=redirect_1202['projection_after_sha256'][identity_redirect]
   apply_reverify_1105(self,approved,before_sol_list_price(current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models']),'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
   apply_sol_list_price_1202(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
+  apply_spark_13_contributor_1217(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gpt-6-luna')['pricingComponents'][0]['amount']='999'
   with self.assertRaisesRegex(AssertionError,'unapproved change: openai/gpt-6-luna'):verify_rows(old,mutated,approved)
