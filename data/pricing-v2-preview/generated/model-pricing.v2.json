@@ -9,7 +9,7 @@
     "review_required": "display only with warning; no default or recommendation placement",
     "unsafe": "exclude from default calculations and show warning only where explicitly allowed"
   },
-  "effectiveAt": "2026-12-17T02:23:59Z",
+  "effectiveAt": "2026-12-17T07:53:45Z",
   "effectiveTimezone": "UTC",
   "failureBehavior": {
     "atomicWrite": true,
@@ -18,7 +18,7 @@
     "partialJson": "not_written",
     "publicV1Mutation": "forbidden"
   },
-  "generatedAt": "2026-12-17T02:23:59Z",
+  "generatedAt": "2026-12-17T07:53:45Z",
   "generatedAtPolicy": "UTC artifact generation timestamp injected by the generation pipeline",
   "governancePolicy": {
     "classes": [
@@ -59160,6 +59160,161 @@
     },
     {
       "accessAuthority": {
+        "baseRevision": "07220206adf836b431a4cede16a4e177e5e01324",
+        "factSha256": "691c1406b47587e63a6b25df04a83f07d6c6f11c8586440134cf52da1db4e9e2",
+        "kind": "canonical",
+        "revisionScope": "base_revision_plus_fact_digest"
+      },
+      "accessCheckedAt": "2026-12-17T07:52:17Z",
+      "accessEvidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "muse-image-2.0",
+          "scope": "Exact hosted image generation and editing model on Meta Model API under ordinary pay-as-you-go account requirements, subject to the Geographic Use Policy.",
+          "sourceRef": "source:meta:dev-meta-ai-docs-muse-image-md",
+          "title": "muse-image-2.0 official model availability documentation",
+          "url": "https://dev.meta.ai/docs/muse-image.md"
+        }
+      ],
+      "accessStatus": "public",
+      "aliasTargetInternalId": null,
+      "availability": "active",
+      "batchInputPrice": null,
+      "batchOutputPrice": null,
+      "billingModelInternalId": null,
+      "bindingEvidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "muse-image-2.0",
+          "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+          "sourceRef": "source:meta:dev-meta-ai-docs-muse-image-md",
+          "title": "muse-image-2.0 official identity documentation",
+          "url": "https://dev.meta.ai/docs/muse-image.md"
+        }
+      ],
+      "bindingStatus": "approved",
+      "blockedFromDefaultReasons": [
+        "missing_verified_current_price"
+      ],
+      "cachedInputPrice": null,
+      "canonicalInternalId": "meta/muse-image-2.0",
+      "checkedAt": "2026-12-17T07:52:17Z",
+      "checkedSourceRefs": [
+        "source:meta:dev-meta-ai-docs-models-md",
+        "source:meta:dev-meta-ai-docs-muse-image-md",
+        "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+      ],
+      "contextWindow": null,
+      "contextWindowStatus": "unknown_not_guessed",
+      "defaultPriceSelectionRule": [
+        "current_effective_utc",
+        "verified",
+        "standard",
+        "text",
+        "default_context_class"
+      ],
+      "defaultSafe": false,
+      "deprecationDate": null,
+      "governanceClass": "PROJECTED_IDENTITY",
+      "governanceDetails": "Structured pricing cannot be represented losslessly by the current public Dataset 1.5 contract.",
+      "governanceReason": "internal_structured_pricing_deferred_from_public_dataset",
+      "governanceSourceCandidateIds": [
+        "meta/muse-image-2.0"
+      ],
+      "id": "muse-image-2.0",
+      "identityType": "canonical_model",
+      "inputPrice": null,
+      "lifecycleStatus": "active",
+      "model": "Muse Image 2.0",
+      "officialSourceUrl": "https://dev.meta.ai/docs/models.md",
+      "outputPrice": null,
+      "priceRecords": [
+        {
+          "calculationDefault": true,
+          "checkedAt": "2026-12-17T07:52:17Z",
+          "contextClass": "short",
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "pricingId": "price:meta/muse-image-2.0:standard:short:current:output_image_any_size",
+          "pricingStatus": "current",
+          "processingMode": "standard",
+          "sourceRefs": [
+            "source:meta:dev-meta-ai-docs-models-md",
+            "source:meta:dev-meta-ai-docs-muse-image-md",
+            "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-17T07:52:17Z"
+        }
+      ],
+      "pricingComponents": [
+        {
+          "amount": "0.01",
+          "calculationDefault": true,
+          "chargeId": "price:meta/muse-image-2.0:standard:short:current:output_image_any_size:output:image:per_image",
+          "component": "output",
+          "condition": {
+            "configuration": {
+              "size": "any"
+            },
+            "contextClass": "short",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "image",
+          "pricingId": "price:meta/muse-image-2.0:standard:short:current:output_image_any_size",
+          "sourceRefs": [
+            "source:meta:dev-meta-ai-docs-models-md",
+            "source:meta:dev-meta-ai-docs-muse-image-md",
+            "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+          ],
+          "unit": "per_image",
+          "verificationStatus": "verified"
+        }
+      ],
+      "pricingSourceType": "canonical_verified_structured_price",
+      "provider": "meta",
+      "publicExposure": "excluded",
+      "redirectTargetInternalId": null,
+      "releaseSourceRef": null,
+      "releaseSourceUrl": null,
+      "releaseStage": "stable",
+      "releasedAt": null,
+      "replacementInternalId": null,
+      "retirementDate": null,
+      "routingBehavior": "direct",
+      "routingDetails": {},
+      "selectedBatchPriceRecordId": null,
+      "selectedBillingPriceRecordId": "price:meta/muse-image-2.0:standard:short:current:output_image_any_size",
+      "selectedPriceEffectiveFrom": null,
+      "selectedPriceEffectiveUntil": null,
+      "selectedPriceRecordId": null,
+      "sourceRefs": [
+        "source:meta:dev-meta-ai-docs-models-md",
+        "source:meta:dev-meta-ai-docs-muse-image-md",
+        "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+      ],
+      "sourceUrls": [
+        "https://dev.meta.ai/docs/models.md",
+        "https://dev.meta.ai/docs/muse-image.md",
+        "https://dev.meta.ai/docs/pricing-rate-limits.md"
+      ],
+      "status": "latest",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-12-17T07:52:17Z",
+      "verifiedSourceRefs": [
+        "source:meta:dev-meta-ai-docs-models-md",
+        "source:meta:dev-meta-ai-docs-muse-image-md",
+        "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+      ]
+    },
+    {
+      "accessAuthority": {
         "baseRevision": "f4bf7755332cb31c26cb910a08cfb8b6b3a59ce6",
         "factSha256": "0c87f06b37688740f8a56cf065839a59e3429b2a00de972986b55cd1f482d813",
         "kind": "canonical",
@@ -59379,6 +59534,197 @@
       "status": "latest",
       "verificationStatus": "verified",
       "verifiedAt": "2026-12-17T02:22:39Z",
+      "verifiedSourceRefs": [
+        "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+      ]
+    },
+    {
+      "accessAuthority": {
+        "baseRevision": "07220206adf836b431a4cede16a4e177e5e01324",
+        "factSha256": "0e1aa45b2d82ef0a6e6fdad657158b304128f7f127db0c49d854e92588038757",
+        "kind": "canonical",
+        "revisionScope": "base_revision_plus_fact_digest"
+      },
+      "accessCheckedAt": "2026-12-17T07:52:22Z",
+      "accessEvidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "muse-video-2.0",
+          "scope": "Exact hosted video generation model on Meta Model API (/v1/videos) under ordinary pay-as-you-go account requirements, subject to the Geographic Use Policy.",
+          "sourceRef": "source:meta:dev-meta-ai-docs-muse-video-md",
+          "title": "muse-video-2.0 official model availability documentation",
+          "url": "https://dev.meta.ai/docs/muse-video.md"
+        }
+      ],
+      "accessStatus": "public",
+      "aliasTargetInternalId": null,
+      "availability": "active",
+      "batchInputPrice": null,
+      "batchOutputPrice": null,
+      "billingModelInternalId": null,
+      "bindingEvidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "muse-video-2.0",
+          "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+          "sourceRef": "source:meta:dev-meta-ai-docs-muse-video-md",
+          "title": "muse-video-2.0 official identity documentation",
+          "url": "https://dev.meta.ai/docs/muse-video.md"
+        }
+      ],
+      "bindingStatus": "approved",
+      "blockedFromDefaultReasons": [
+        "missing_verified_current_price"
+      ],
+      "cachedInputPrice": null,
+      "canonicalInternalId": "meta/muse-video-2.0",
+      "checkedAt": "2026-12-17T07:52:22Z",
+      "checkedSourceRefs": [
+        "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+      ],
+      "contextWindow": null,
+      "contextWindowStatus": "unknown_not_guessed",
+      "defaultPriceSelectionRule": [
+        "current_effective_utc",
+        "verified",
+        "standard",
+        "text",
+        "default_context_class"
+      ],
+      "defaultSafe": false,
+      "deprecationDate": null,
+      "governanceClass": "VERIFIED_CANONICAL",
+      "governanceDetails": null,
+      "governanceReason": "canonical_verified_non_token_public_projection",
+      "governanceSourceCandidateIds": [
+        "meta/muse-video-2.0"
+      ],
+      "id": "muse-video-2.0",
+      "identityType": "canonical_model",
+      "inputPrice": null,
+      "lifecycleStatus": "active",
+      "model": "Muse Video 2.0",
+      "officialSourceUrl": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+      "outputPrice": null,
+      "priceRecords": [
+        {
+          "calculationDefault": true,
+          "checkedAt": "2026-12-17T07:52:22Z",
+          "contextClass": "short",
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "pricingId": "price:meta/muse-video-2.0:standard:short:current",
+          "pricingStatus": "current",
+          "processingMode": "standard",
+          "sourceRefs": [
+            "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-17T07:52:22Z"
+        }
+      ],
+      "pricingComponents": [
+        {
+          "amount": "0.08",
+          "calculationDefault": true,
+          "chargeId": "price:meta/muse-video-2.0:standard:short:current:input:video:per_second",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "video",
+          "pricingId": "price:meta/muse-video-2.0:standard:short:current",
+          "sourceRefs": [
+            "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+          ],
+          "unit": "per_second",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.08",
+          "calculationDefault": true,
+          "chargeId": "price:meta/muse-video-2.0:standard:short:current:output:video:per_second",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "video",
+          "pricingId": "price:meta/muse-video-2.0:standard:short:current",
+          "sourceRefs": [
+            "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+          ],
+          "unit": "per_second",
+          "verificationStatus": "verified"
+        }
+      ],
+      "pricingSourceType": "canonical_verified_structured_price",
+      "provider": "meta",
+      "publicExposure": "public",
+      "redirectTargetInternalId": null,
+      "releaseSourceRef": null,
+      "releaseSourceUrl": null,
+      "releaseStage": "stable",
+      "releasedAt": null,
+      "replacementInternalId": null,
+      "retirementDate": null,
+      "routingBehavior": "direct",
+      "routingDetails": {},
+      "selectedBatchPriceRecordId": null,
+      "selectedBillingPriceRecordId": "price:meta/muse-video-2.0:standard:short:current",
+      "selectedPriceEffectiveFrom": null,
+      "selectedPriceEffectiveUntil": null,
+      "selectedPriceRecordId": null,
+      "sourceRefs": [
+        "source:meta:dev-meta-ai-docs-models-md",
+        "source:meta:dev-meta-ai-docs-muse-video-md",
+        "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+      ],
+      "sourceUrls": [
+        "https://dev.meta.ai/docs/models.md",
+        "https://dev.meta.ai/docs/muse-video.md",
+        "https://dev.meta.ai/docs/pricing-rate-limits.md"
+      ],
+      "status": "latest",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-12-17T07:52:22Z",
       "verifiedSourceRefs": [
         "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
       ]

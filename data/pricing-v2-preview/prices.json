@@ -21089,6 +21089,46 @@
     "verifiedAt": "2026-12-02T03:51:06Z"
   },
   {
+    "billingNote": "Official API model ID muse-image-2.0 on Meta Model API (OpenAI-compatible POST /v1/images/generations and POST /v1/images/edits endpoints; not available on Responses API or Chat Completions). Generates and edits images from text and up to 10 input images at aspect ratios from 1:4 to 4:1 up to 4.6 million pixels, returning 1 to 10 base64 images per request. Flat .01 per returned image, the same rate as Muse Image 1.0. No Batch or Contributor-mode rate. Availability varies by country under Meta's Geographic Use Policy. Meta does not publish a release date.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "0.01",
+        "chargeId": "price:meta/muse-image-2.0:standard:short:current:output_image_any_size:output:image:per_image",
+        "component": "output",
+        "modality": "image",
+        "unit": "per_image"
+      }
+    ],
+    "checkedAt": "2026-12-17T07:52:17Z",
+    "configuration": {
+      "size": "any"
+    },
+    "contextClass": "short",
+    "currency": "USD",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "meta/muse-image-2.0",
+    "pricingId": "price:meta/muse-image-2.0:standard:short:current:output_image_any_size",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "muse-image-2.0"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:meta:dev-meta-ai-docs-models-md",
+      "source:meta:dev-meta-ai-docs-muse-image-md",
+      "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-17T07:52:17Z"
+  },
+  {
     "availabilityRules": [],
     "billingNote": "Standard mode pay-as-you-go pricing on Meta Model API, shared by muse-spark-1.3, 1.2 and 1.1. Cached input applies to tokens served from a cached prompt prefix. No long-context premium. Contributor mode variants (muse-spark-1.3-contributor and muse-spark-1.2-contributor) were removed from Model API and Muse Code pay-as-you-go on December 16, 2026; Contributor mode remains available only on Muse Code subscriptions. Web search grounding is billed separately at .50 per 1,000 queries.",
     "calculationDefault": true,
@@ -21148,6 +21188,60 @@
     ],
     "verificationStatus": "verified",
     "verifiedAt": "2026-12-17T02:22:39Z"
+  },
+  {
+    "availabilityRules": [],
+    "billingNote": "Meta Model API pay-as-you-go pricing: .08 per second of generated video (4 to 30 seconds, 720p 24 fps MP4 with AAC audio; audio track and reference images included) and .08 per second of input video for reference_videos or previous_video. Standard mode only; no Batch rate.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "0.08",
+        "chargeId": "price:meta/muse-video-2.0:standard:short:current:output:video:per_second",
+        "component": "output",
+        "modality": "video",
+        "unit": "per_second"
+      },
+      {
+        "amount": "0.08",
+        "chargeId": "price:meta/muse-video-2.0:standard:short:current:input:video:per_second",
+        "component": "input",
+        "modality": "video",
+        "unit": "per_second"
+      }
+    ],
+    "checkedAt": "2026-12-17T07:52:22Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "meta/muse-video-2.0",
+    "priceAdjustments": [],
+    "pricingId": "price:meta/muse-video-2.0:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "muse-video-2.0"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:meta:dev-meta-ai-docs-pricing-rate-limits-md"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-17T07:52:22Z"
   },
   {
     "availabilityRules": [],

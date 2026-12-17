@@ -16,12 +16,13 @@ EXPECTED = {
     "muse-spark-1.3": ("1.25", "0.15", "4.25"),
 }
 # Muse Image is billed per generated image, not per token.
-IMAGE_MODEL = "muse-image-1.0"
+IMAGE_MODELS = ("muse-image-1.0", "muse-image-2.0")
 # Non-token public models: (unit, amount) of their single Standard charge.
 NON_TOKEN = {
     "muse-voice-transcribe-1.0": ("session_duration", "audio", "per_hour", "0.18"),
     "sam-3.1": ("input", "image", "per_image", "0.0025"),
 }
+VIDEO_MODEL = "muse-video-2.0"
 
 
 def read_json(path: Path):
@@ -48,7 +49,7 @@ class MetaMuseOnboardingTests(unittest.TestCase):
         self.assertTrue(provider["pricing_url"].startswith("https://dev.meta.ai/"))
         self.assertEqual(
             {model_id for provider_id, model_id in self.canonical if provider_id == PROVIDER},
-            set(EXPECTED) | {IMAGE_MODEL, "muse-ember-1.0", "muse-ember-1.1"} | set(NON_TOKEN),
+            set(EXPECTED) | set(IMAGE_MODELS) | {VIDEO_MODEL, "muse-ember-1.0", "muse-ember-1.1"} | set(NON_TOKEN),
         )
 
     def test_ember_11_cutover_is_exact_and_flat(self):
@@ -85,13 +86,28 @@ class MetaMuseOnboardingTests(unittest.TestCase):
         self.assertIn("$0.20 per 1,000 frames", self.canonical[(PROVIDER, "sam-3.1")]["price_records"][0]["billing_note"])
 
     def test_muse_image_is_a_flat_per_image_price(self):
-        model = self.canonical[(PROVIDER, IMAGE_MODEL)]
-        self.assertNotIn("price_records", model)
-        [component] = model["pricing_components"]
-        self.assertEqual((component["component"], component["unit"], component["amount"]), ("output", "per_image", 0.01))
-        self.assertEqual(component["configuration"], {"size": "any"})
-        # Structured per-image pricing stays out of the public token dataset, like the other image models.
-        self.assertNotIn((PROVIDER, IMAGE_MODEL), self.hf_records)
+        for model_id in IMAGE_MODELS:
+            model = self.canonical[(PROVIDER, model_id)]
+            self.assertNotIn("price_records", model)
+            [component] = model["pricing_components"]
+            self.assertEqual((component["component"], component["unit"], component["amount"]), ("output", "per_image", 0.01), model_id)
+            self.assertEqual(component["configuration"], {"size": "any"}, model_id)
+            # Structured per-image pricing stays out of the public token dataset, like the other image models.
+            self.assertNotIn((PROVIDER, model_id), self.hf_records)
+
+    def test_muse_video_2_is_per_second_video_pricing(self):
+        model = self.canonical[(PROVIDER, VIDEO_MODEL)]
+        self.assertEqual(model["model_category"], "video_generation")
+        [record] = model["price_records"]
+        charges = {(c["component"], c["modality"], c["unit"], c["amount"]) for c in record["charges"]}
+        self.assertEqual(
+            charges,
+            {
+                ("output", "video", "per_second", "0.08"),
+                ("input", "video", "per_second", "0.08"),
+            },
+        )
+        self.assertIn((PROVIDER, VIDEO_MODEL), self.hf_records)
 
     def test_standard_mode_prices_only(self):
         for model_id, values in EXPECTED.items():

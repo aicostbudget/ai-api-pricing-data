@@ -2,14 +2,14 @@
   "dataset_name": "AICostBudget AI API Pricing Dataset",
   "dataset_version": "1.0.0",
   "description": "Open, machine-readable pricing data for LLM and AI APIs.",
-  "generated_at": "2026-12-17T02:23:59Z",
+  "generated_at": "2026-12-17T07:53:45Z",
   "homepage": "https://aicostbudget.com",
-  "last_verified_at": "2026-12-17T02:22:39Z",
+  "last_verified_at": "2026-12-17T07:52:22Z",
   "licenses": {
     "code": "MIT",
     "data": "CC BY 4.0"
   },
-  "model_count": 215,
+  "model_count": 217,
   "models": [
     {
       "access_checked_at": "2026-10-28T16:44:42Z",
@@ -23753,6 +23753,78 @@
       "status": "active"
     },
     {
+      "access_checked_at": "2026-12-17T07:52:17Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "muse-image-2.0",
+          "scope": "Exact hosted image generation and editing model on Meta Model API under ordinary pay-as-you-go account requirements, subject to the Geographic Use Policy.",
+          "title": "muse-image-2.0 official model availability documentation",
+          "url": "https://dev.meta.ai/docs/muse-image.md"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-17T07:52:17Z",
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "muse-image-2.0",
+          "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+          "title": "muse-image-2.0 official identity documentation",
+          "url": "https://dev.meta.ai/docs/muse-image.md"
+        }
+      ],
+      "binding_status": "approved",
+      "display_name": "Muse Image 2.0",
+      "effective_from": null,
+      "input_modality": "image",
+      "last_verified_at": "2026-12-17T07:52:17Z",
+      "model_category": "image_generation",
+      "model_family": "Muse Image",
+      "model_id": "muse-image-2.0",
+      "notes": "Official API model ID muse-image-2.0 on Meta Model API (OpenAI-compatible POST /v1/images/generations and POST /v1/images/edits endpoints; not available on Responses API or Chat Completions). Generates and edits images from text and up to 10 input images at aspect ratios from 1:4 to 4:1 up to 4.6 million pixels, returning 1 to 10 base64 images per request. Flat .01 per returned image, the same rate as Muse Image 1.0. No Batch or Contributor-mode rate. Availability varies by country under Meta's Geographic Use Policy. Meta does not publish a release date.",
+      "official_source_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+      "official_source_urls": [
+        "https://dev.meta.ai/docs/pricing-rate-limits.md",
+        "https://dev.meta.ai/docs/muse-image.md",
+        "https://dev.meta.ai/docs/models.md"
+      ],
+      "output_modality": "image",
+      "pricing": {
+        "batch_input": null,
+        "batch_output": null,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": null,
+        "currency": "USD",
+        "input": null,
+        "output": null,
+        "unit": null
+      },
+      "pricing_components": [
+        {
+          "amount": 0.01,
+          "calculation_default": true,
+          "component": "output",
+          "configuration": {
+            "size": "any"
+          },
+          "currency": "USD",
+          "effective_from": null,
+          "effective_until": null,
+          "id": "output_image_any_size",
+          "modality": "image",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "unit": "per_image"
+        }
+      ],
+      "provider_id": "meta",
+      "release_stage": "stable",
+      "released_at": null,
+      "status": "active"
+    },
+    {
       "access_checked_at": "2026-10-28T18:32:30Z",
       "access_evidence": [
         {
@@ -23860,6 +23932,110 @@
       "project_context_window": true,
       "provider_id": "meta",
       "release_evidence": null,
+      "released_at": null,
+      "status": "active"
+    },
+    {
+      "access_checked_at": "2026-12-17T07:52:22Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "muse-video-2.0",
+          "scope": "Exact hosted video generation model on Meta Model API (/v1/videos) under ordinary pay-as-you-go account requirements, subject to the Geographic Use Policy.",
+          "title": "muse-video-2.0 official model availability documentation",
+          "url": "https://dev.meta.ai/docs/muse-video.md"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-17T07:52:22Z",
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "muse-video-2.0",
+          "reason": "Exact documented API model ID; no entitlement inherited from a billing target.",
+          "title": "muse-video-2.0 official identity documentation",
+          "url": "https://dev.meta.ai/docs/muse-video.md"
+        }
+      ],
+      "binding_status": "approved",
+      "display_name": "Muse Video 2.0",
+      "effective_from": null,
+      "input_modality": "text",
+      "last_verified_at": "2026-12-17T07:52:22Z",
+      "model_category": "video_generation",
+      "model_family": "Muse Video",
+      "model_id": "muse-video-2.0",
+      "notes": "Official API model ID muse-video-2.0 on Meta Model API (asynchronous /v1/videos endpoint). Generates 720p 24 fps MP4 video with AAC audio (4 to 30 seconds; 16:9, 9:16, 4:3, 3:4, 1:1, or 21:9) from text, up to 20 reference images, up to 5 reference videos, and up to 5 audio clips, and supports clip continuation via previous_video. Billed at .08 per second of generated video (audio track and reference images included) plus .08 per second of input video (reference_videos or previous_video). Null V1 token fields mean not applicable, not free. Standard mode only; no Batch rate. Availability varies by country under Meta's Geographic Use Policy. Meta does not publish a release date.",
+      "official_source_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+      "official_source_urls": [
+        "https://dev.meta.ai/docs/pricing-rate-limits.md",
+        "https://dev.meta.ai/docs/muse-video.md",
+        "https://dev.meta.ai/docs/models.md"
+      ],
+      "output_modality": "video",
+      "price_records": [
+        {
+          "billing_note": "Meta Model API pay-as-you-go pricing: .08 per second of generated video (4 to 30 seconds, 720p 24 fps MP4 with AAC audio; audio track and reference images included) and .08 per second of input video for reference_videos or previous_video. Standard mode only; no Batch rate.",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "0.08",
+              "component": "output",
+              "id": "price:meta/muse-video-2.0:standard:short:current:output:video:per_second",
+              "modality": "video",
+              "unit": "per_second"
+            },
+            {
+              "amount": "0.08",
+              "component": "input",
+              "id": "price:meta/muse-video-2.0:standard:short:current:input:video:per_second",
+              "modality": "video",
+              "unit": "per_second"
+            }
+          ],
+          "checked_at": "2026-12-17T07:52:22Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": null,
+          "effective_until": null,
+          "id": "price:meta/muse-video-2.0:standard:short:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://dev.meta.ai/docs/pricing-rate-limits.md"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-17T07:52:22Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": null,
+        "batch_output": null,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": null,
+        "currency": "USD",
+        "input": null,
+        "output": null,
+        "unit": null
+      },
+      "provider_id": "meta",
+      "release_stage": "stable",
       "released_at": null,
       "status": "active"
     },
