@@ -886,7 +886,7 @@ class XaiImageLifecycleTests(unittest.TestCase):
         })
 
     def test_xai_old_slug_owns_its_scheduled_transition(self):
-        canonical_owners = [f"{row['provider_id']}/{row['model_id']}" for row in self.canonical if "lifecycle" in row]
+        canonical_owners = [f"{row['provider_id']}/{row['model_id']}" for row in self.canonical if "scheduled_transition" in (row.get("lifecycle") or {})]
         identity_owners = [row["internalId"] for row in self.identities if "scheduledTransition" in row]
         projection_owners = [row["canonicalInternalId"] for row in self.projection_rows if "scheduledTransition" in row]
         self.assertIn(self.OLD_INTERNAL_ID, canonical_owners)

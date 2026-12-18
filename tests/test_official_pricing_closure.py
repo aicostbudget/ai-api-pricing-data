@@ -807,6 +807,25 @@ def verify_gpt_63_astra_release_event_bytes(raw):
  return normalized,lines,rows
 
 
+def verify_cohere_parse_51_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=SCOPE['cohere_parse_51_event_extension']
+ assert ext['base_release']=='mistral_5_20261217_event_extension'
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256']
+ ids=ext['appended_event_ids']
+ added=[(line,row) for line,row in zip(lines,rows) if row['event_id'] in ids]
+ assert [row['event_id'] for _,row in added]==ids
+ assert hashlib.sha256(b''.join(line for line,_ in added)).hexdigest()==ext['appended_events_sha256']
+ _,_,base=verify_mistral_5_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in ids))
+ assert len(base)==ext['base_event_count']
+ (_,event),=added
+ assert (event['provider_id'],event['model_id'],event['change_type'])==('cohere','parse-v5.0','lifecycle_update')
+ assert event['new_lifecycle']=={'deprecation_date':'2027-02-15','replacement_model_id':'parse-v5.1'}
+ assert event['old_status']==event['new_status']=='active'
+ assert event['old_prices']==event['new_prices']
+ return normalized,lines,rows
+
+
 def verify_mistral_5_release_event_bytes(raw):
  normalized,lines,rows=event_lines_rows(raw)
  ext=SCOPE['mistral_5_20261217_event_extension']
@@ -965,7 +984,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_mistral_5_release_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_cohere_parse_51_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -975,7 +994,9 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_mistral_5_release_event_bytes(current)
+  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_cohere_parse_51_event_bytes(current)
+  parse_ids=set(SCOPE['cohere_parse_51_event_extension']['appended_event_ids'])
+  _,lines,rows=verify_mistral_5_release_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in parse_ids))
   mistral_ids=set(SCOPE['mistral_5_20261217_event_extension']['appended_event_ids'])
   _,lines,rows=verify_minimax_m4_highspeed_20261216_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in mistral_ids))
   m4h_ids=set(SCOPE['minimax_m4_highspeed_20261216_event_extension']['appended_event_ids'])
@@ -1046,7 +1067,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_mistral_5_release_event_bytes(release)[0],release);self.assertEqual(verify_mistral_5_release_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_cohere_parse_51_event_bytes(release)[0],release);self.assertEqual(verify_cohere_parse_51_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):
