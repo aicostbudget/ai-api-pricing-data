@@ -4,12 +4,12 @@
     "version": "1.0.0",
     "schema_version": "1.11.0",
     "page_url": "https://aicostbudget.com/en/datasets/ai-api-pricing",
-    "last_updated": "2026-12-17T07:52:22Z",
-    "last_verified_at": "2026-12-17T07:52:22Z",
-    "generated_at": "2026-12-17T07:53:45Z",
+    "last_updated": "2026-12-18T05:18:49Z",
+    "last_verified_at": "2026-12-18T05:18:49Z",
+    "generated_at": "2026-12-18T05:32:26Z",
     "provider_count": 17,
-    "record_count": 174,
-    "official_source_count": 46,
+    "record_count": 176,
+    "official_source_count": 47,
     "currency": "USD",
     "pricing_unit": "Multiple billing units",
     "statistics_scope": "public pricing records returned by the public pricing adapter with Pricing V2 enabled",
@@ -34456,6 +34456,556 @@
           "sourceRef": "source:mistral-ai:docs-mistral-ai-models-ministral-3-8b-25-12",
           "title": "ministral-8b-2512 official identity documentation",
           "url": "https://docs.mistral.ai/models/ministral-3-8b-25-12"
+        }
+      ],
+      "conditional_usage_allowances": [],
+      "model_selection": null
+    },
+    {
+      "provider_id": "mistral-ai",
+      "provider": "Mistral AI",
+      "model_id": "mistral-5-flash",
+      "model": "Mistral 5 Flash",
+      "input_price_per_1m_tokens": 0.21,
+      "cached_input_price_per_1m_tokens": 0.025,
+      "output_price_per_1m_tokens": 0.6,
+      "currency": "USD",
+      "pricing_unit": "1M tokens",
+      "status": "preview",
+      "availability": "preview",
+      "official_source_url": "https://docs.mistral.ai/inference/pricing?currency=usd",
+      "verification_status": "verified",
+      "last_verified_at": "2026-12-18",
+      "checked_at": "2026-12-18",
+      "effective_from": "2026-12-17",
+      "effective_until": null,
+      "notes": "",
+      "pricing_tier_count": 0,
+      "pricing_tiers": [],
+      "time_pricing": null,
+      "pricing_components": [
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-flash:batch:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-flash:batch:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.105",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-flash:batch:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-flash:batch:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "0.3",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-flash:standard:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-flash:standard:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.025",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-flash:standard:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-flash:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.21",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-flash:standard:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-flash:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "0.6",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        }
+      ],
+      "unit_price": null,
+      "billing_unit": null,
+      "billing_quantity": null,
+      "pricing_dimension": null,
+      "released_at": "2026-12-17",
+      "access_status": "public",
+      "access_checked_at": "2026-12-18T05:18:49Z",
+      "access_evidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "mistral-5-flash",
+          "scope": "Official exact API model ID available publicly.",
+          "sourceRef": "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+          "title": "Mistral 5 Flash API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-flash"
+        }
+      ],
+      "binding_status": "approved",
+      "binding_evidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "mistral-5-flash",
+          "reason": "Exact official API identifier.",
+          "sourceRef": "source:mistral-ai:docs-mistral-ai-models-mistral-5-flash",
+          "title": "Mistral 5 Flash API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-flash"
+        }
+      ],
+      "conditional_usage_allowances": [],
+      "model_selection": null
+    },
+    {
+      "provider_id": "mistral-ai",
+      "provider": "Mistral AI",
+      "model_id": "mistral-5-nano",
+      "model": "Mistral 5 Nano",
+      "input_price_per_1m_tokens": 0.105,
+      "cached_input_price_per_1m_tokens": 0.0125,
+      "output_price_per_1m_tokens": 0.3,
+      "currency": "USD",
+      "pricing_unit": "1M tokens",
+      "status": "preview",
+      "availability": "preview",
+      "official_source_url": "https://docs.mistral.ai/inference/pricing?currency=usd",
+      "verification_status": "verified",
+      "last_verified_at": "2026-12-18",
+      "checked_at": "2026-12-18",
+      "effective_from": "2026-12-17",
+      "effective_until": null,
+      "notes": "",
+      "pricing_tier_count": 0,
+      "pricing_tiers": [],
+      "time_pricing": null,
+      "pricing_components": [
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-nano:batch:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-nano:batch:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.0525",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-nano:batch:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-nano:batch:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "0.15",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-nano:standard:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-nano:standard:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.0125",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-nano:standard:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-nano:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.105",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:mistral-ai/mistral-5-nano:standard:short:current",
+          "charge_id": "price:mistral-ai/mistral-5-nano:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "0.3",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-17",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:mistral-ai:docs-mistral-ai-inference-batch-processing",
+            "source:mistral-ai:docs-mistral-ai-inference-pricing?currency=usd",
+            "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+            "source:mistral-ai:mistral-ai-news-mistral-5"
+          ],
+          "source_urls": [
+            "https://docs.mistral.ai/inference/batch-processing",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/"
+          ],
+          "verification_status": "verified"
+        }
+      ],
+      "unit_price": null,
+      "billing_unit": null,
+      "billing_quantity": null,
+      "pricing_dimension": null,
+      "released_at": "2026-12-17",
+      "access_status": "public",
+      "access_checked_at": "2026-12-18T05:18:44Z",
+      "access_evidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "mistral-5-nano",
+          "scope": "Official exact API model ID available publicly.",
+          "sourceRef": "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+          "title": "Mistral 5 Nano API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-nano"
+        }
+      ],
+      "binding_status": "approved",
+      "binding_evidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "mistral-5-nano",
+          "reason": "Exact official API identifier.",
+          "sourceRef": "source:mistral-ai:docs-mistral-ai-models-mistral-5-nano",
+          "title": "Mistral 5 Nano API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-nano"
         }
       ],
       "conditional_usage_allowances": [],

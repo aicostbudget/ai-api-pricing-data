@@ -2,14 +2,14 @@
   "dataset_name": "AICostBudget AI API Pricing Dataset",
   "dataset_version": "1.0.0",
   "description": "Open, machine-readable pricing data for LLM and AI APIs.",
-  "generated_at": "2026-12-17T07:53:45Z",
+  "generated_at": "2026-12-18T05:32:26Z",
   "homepage": "https://aicostbudget.com",
-  "last_verified_at": "2026-12-17T07:52:22Z",
+  "last_verified_at": "2026-12-18T05:18:49Z",
   "licenses": {
     "code": "MIT",
     "data": "CC BY 4.0"
   },
-  "model_count": 217,
+  "model_count": 219,
   "models": [
     {
       "access_checked_at": "2026-10-28T16:44:42Z",
@@ -26284,6 +26284,358 @@
       "status": "active"
     },
     {
+      "access_checked_at": "2026-12-18T05:18:49Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "mistral-5-flash",
+          "scope": "Official exact API model ID available publicly.",
+          "title": "Mistral 5 Flash API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-flash"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-18T05:18:49Z",
+      "aliases": [
+        "mistral-5-0-flash"
+      ],
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "mistral-5-flash",
+          "reason": "Exact official API identifier.",
+          "title": "Mistral 5 Flash API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-flash"
+        }
+      ],
+      "binding_status": "approved",
+      "context_window_tokens": 1000000,
+      "display_name": "Mistral 5 Flash",
+      "effective_from": "2026-12-17",
+      "input_modality": "text",
+      "last_verified_at": "2026-12-18T05:18:49Z",
+      "max_output_tokens": 256000,
+      "model_family": "Mistral 5 Flash",
+      "model_id": "mistral-5-flash",
+      "notes": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+      "official_source_url": "https://docs.mistral.ai/models/mistral-5-flash",
+      "official_source_urls": [
+        "https://docs.mistral.ai/models/mistral-5-flash",
+        "https://mistral.ai/news/mistral-5/",
+        "https://docs.mistral.ai/inference/pricing?currency=usd",
+        "https://docs.mistral.ai/inference/batch-processing"
+      ],
+      "output_modality": "text",
+      "price_records": [
+        {
+          "billing_note": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "0.21",
+              "component": "input",
+              "id": "price:mistral-ai/mistral-5-flash:standard:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.025",
+              "component": "cached_input",
+              "id": "price:mistral-ai/mistral-5-flash:standard:short:current:cached_input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.60",
+              "component": "output",
+              "id": "price:mistral-ai/mistral-5-flash:standard:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-18T05:18:49Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": "2026-12-17",
+          "effective_until": null,
+          "id": "price:mistral-ai/mistral-5-flash:standard:short:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/inference/batch-processing"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-18T05:18:49Z"
+        },
+        {
+          "billing_note": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+          "calculation_default": false,
+          "charges": [
+            {
+              "amount": "0.105",
+              "component": "input",
+              "id": "price:mistral-ai/mistral-5-flash:batch:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.30",
+              "component": "output",
+              "id": "price:mistral-ai/mistral-5-flash:batch:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-18T05:18:49Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": "2026-12-17",
+          "effective_until": null,
+          "id": "price:mistral-ai/mistral-5-flash:batch:short:current",
+          "pricing_status": "current",
+          "processing_mode": "batch",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://docs.mistral.ai/models/mistral-5-flash",
+            "https://mistral.ai/news/mistral-5/",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/inference/batch-processing"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-18T05:18:49Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": 0.105,
+        "batch_output": 0.3,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": 0.025,
+        "currency": "USD",
+        "input": 0.21,
+        "output": 0.6,
+        "unit": "1M tokens"
+      },
+      "project_context_window": true,
+      "provider_id": "mistral-ai",
+      "release_evidence": {
+        "source_type": "official_model_docs",
+        "title": "Mistral 5 Flash release",
+        "url": "https://docs.mistral.ai/models/mistral-5-flash"
+      },
+      "release_stage": "preview",
+      "released_at": "2026-12-17",
+      "status": "preview"
+    },
+    {
+      "access_checked_at": "2026-12-18T05:18:44Z",
+      "access_evidence": [
+        {
+          "claim_type": "official_access_public",
+          "official_model_id": "mistral-5-nano",
+          "scope": "Official exact API model ID available publicly.",
+          "title": "Mistral 5 Nano API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-nano"
+        }
+      ],
+      "access_status": "public",
+      "accessed_at": "2026-12-18T05:18:44Z",
+      "aliases": [
+        "mistral-5-0-nano"
+      ],
+      "binding_evidence": [
+        {
+          "claim_type": "official_identity_binding",
+          "official_model_id": "mistral-5-nano",
+          "reason": "Exact official API identifier.",
+          "title": "Mistral 5 Nano API model card",
+          "url": "https://docs.mistral.ai/models/mistral-5-nano"
+        }
+      ],
+      "binding_status": "approved",
+      "context_window_tokens": 1000000,
+      "display_name": "Mistral 5 Nano",
+      "effective_from": "2026-12-17",
+      "input_modality": "text",
+      "last_verified_at": "2026-12-18T05:18:44Z",
+      "max_output_tokens": 256000,
+      "model_family": "Mistral 5 Nano",
+      "model_id": "mistral-5-nano",
+      "notes": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+      "official_source_url": "https://docs.mistral.ai/models/mistral-5-nano",
+      "official_source_urls": [
+        "https://docs.mistral.ai/models/mistral-5-nano",
+        "https://mistral.ai/news/mistral-5/",
+        "https://docs.mistral.ai/inference/pricing?currency=usd",
+        "https://docs.mistral.ai/inference/batch-processing"
+      ],
+      "output_modality": "text",
+      "price_records": [
+        {
+          "billing_note": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+          "calculation_default": true,
+          "charges": [
+            {
+              "amount": "0.105",
+              "component": "input",
+              "id": "price:mistral-ai/mistral-5-nano:standard:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.0125",
+              "component": "cached_input",
+              "id": "price:mistral-ai/mistral-5-nano:standard:short:current:cached_input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.30",
+              "component": "output",
+              "id": "price:mistral-ai/mistral-5-nano:standard:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-18T05:18:44Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": "2026-12-17",
+          "effective_until": null,
+          "id": "price:mistral-ai/mistral-5-nano:standard:short:current",
+          "pricing_status": "current",
+          "processing_mode": "standard",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/inference/batch-processing"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-18T05:18:44Z"
+        },
+        {
+          "billing_note": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+          "calculation_default": false,
+          "charges": [
+            {
+              "amount": "0.0525",
+              "component": "input",
+              "id": "price:mistral-ai/mistral-5-nano:batch:short:current:input:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            },
+            {
+              "amount": "0.15",
+              "component": "output",
+              "id": "price:mistral-ai/mistral-5-nano:batch:short:current:output:text:per_1m_tokens",
+              "modality": "text",
+              "unit": "per_1m_tokens"
+            }
+          ],
+          "checked_at": "2026-12-18T05:18:44Z",
+          "context_class": "short",
+          "currency": "USD",
+          "effective_from": "2026-12-17",
+          "effective_until": null,
+          "id": "price:mistral-ai/mistral-5-nano:batch:short:current",
+          "pricing_status": "current",
+          "processing_mode": "batch",
+          "prompt_token_threshold": null,
+          "region_policy": {
+            "availability": {
+              "default": "available",
+              "rules": []
+            },
+            "data_residencies": [
+              "global"
+            ],
+            "endpoint_geographies": [
+              "global"
+            ],
+            "price_adjustments": [],
+            "pricing_geography": "global_base"
+          },
+          "source_refs": [
+            "https://docs.mistral.ai/models/mistral-5-nano",
+            "https://mistral.ai/news/mistral-5/",
+            "https://docs.mistral.ai/inference/pricing?currency=usd",
+            "https://docs.mistral.ai/inference/batch-processing"
+          ],
+          "verification_status": "verified",
+          "verified_at": "2026-12-18T05:18:44Z"
+        }
+      ],
+      "pricing": {
+        "batch_input": 0.0525,
+        "batch_output": 0.15,
+        "cache_write": null,
+        "cache_write_1h": null,
+        "cached_input": 0.0125,
+        "currency": "USD",
+        "input": 0.105,
+        "output": 0.3,
+        "unit": "1M tokens"
+      },
+      "project_context_window": true,
+      "provider_id": "mistral-ai",
+      "release_evidence": {
+        "source_type": "official_model_docs",
+        "title": "Mistral 5 Nano release",
+        "url": "https://docs.mistral.ai/models/mistral-5-nano"
+      },
+      "release_stage": "preview",
+      "released_at": "2026-12-17",
+      "status": "preview"
+    },
+    {
       "accessed_at": "2026-11-23T14:49:27Z",
       "context_window_tokens": 8000,
       "display_name": "Mistral Embed",
@@ -47914,7 +48266,7 @@
       "status": "active"
     }
   ],
-  "official_source_count": 80,
+  "official_source_count": 82,
   "official_sources": [
     "https://ai.google.dev/gemini-api/docs/deprecations",
     "https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1",
@@ -47957,6 +48309,8 @@
     "https://docs.anthropic.com/en/docs/about-claude/pricing",
     "https://docs.cohere.com/docs/command-a-plus",
     "https://docs.mistral.ai/inference/pricing",
+    "https://docs.mistral.ai/models/mistral-5-flash",
+    "https://docs.mistral.ai/models/mistral-5-nano",
     "https://docs.mistral.ai/models/mistral-large-4-0",
     "https://docs.mistral.ai/models/voxtral-mini-transcribe-3-0",
     "https://docs.mistral.ai/models/voxtral-mini-transcribe-realtime-3-0",
