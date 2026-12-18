@@ -13917,14 +13917,63 @@
     "official_source_url": "https://cohere.com/blog/parse",
     "official_source_urls": [
       "https://cohere.com/blog/parse",
+      "https://docs.cohere.com/v2/changelog/parse-v5-1",
       "https://docs.cohere.com/changelog/parse",
       "https://docs.cohere.com/v2/reference/parse",
-      "https://docs.cohere.com/v2/docs/parse"
+      "https://docs.cohere.com/v2/docs/parse",
+      "https://docs.cohere.com/v2/docs/deprecations"
     ],
-    "accessed_at": "2026-12-02T03:51:06Z",
-    "last_verified_at": "2026-12-02T03:51:06Z",
+    "accessed_at": "2026-12-18T06:17:36Z",
+    "last_verified_at": "2026-12-18T06:17:36Z",
     "effective_from": "2026-08-27",
-    "notes": "Cohere Parse v5 is generally available through the Cohere Parse API as parse-v5.0 at $1.50 per 1,000 pages. The public official sources do not publish a separate async or Batch API rate, page-count tier, or API free allowance. The free Cohere Space is a product demo, not a free API billing tier."
+    "notes": "Cohere API requests to parse-v5.0 cost $1.50 per 1,000 pages and return a deprecation notice starting December 16, 2026. Deprecation is scheduled for February 15, 2027. Switch to parse-v5.1 with the same inputs and outputs.",
+    "lifecycle": {
+      "deprecation_date": "2027-02-15",
+      "replacement_model_id": "parse-v5.1"
+    }
+  },
+  {
+    "provider_id": "cohere",
+    "model_id": "parse-v5.1",
+    "display_name": "Cohere Parse 5.1",
+    "model_family": "Parse",
+    "model_category": "document_parsing",
+    "status": "active",
+    "release_stage": "stable",
+    "pricing": {
+      "currency": "USD",
+      "unit": null,
+      "input": null,
+      "output": null,
+      "cached_input": null,
+      "cache_write": null,
+      "cache_write_1h": null,
+      "batch_input": null,
+      "batch_output": null
+    },
+    "pricing_components": [
+      {
+        "id": "document_parsing_pages",
+        "component": "document_page",
+        "modality": "document",
+        "unit": "per_1000_pages",
+        "amount": 1.0,
+        "currency": "USD",
+        "processing_mode": "standard",
+        "pricing_status": "current",
+        "calculation_default": false,
+        "effective_from": "2026-12-16",
+        "effective_until": null
+      }
+    ],
+    "official_source_url": "https://docs.cohere.com/v2/changelog/parse-v5-1",
+    "official_source_urls": [
+      "https://docs.cohere.com/v2/changelog/parse-v5-1"
+    ],
+    "accessed_at": "2026-12-18T06:17:34Z",
+    "last_verified_at": "2026-12-18T06:17:34Z",
+    "effective_from": "2026-12-16",
+    "notes": "Cohere Parse 5.1 converts page images to Markdown in 80 supported languages. The Cohere API charges $1.00 per 1,000 pages."
   },
   {
     "provider_id": "xai",
