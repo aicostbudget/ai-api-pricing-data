@@ -4,12 +4,12 @@
     "version": "1.0.0",
     "schema_version": "1.11.0",
     "page_url": "https://aicostbudget.com/en/datasets/ai-api-pricing",
-    "last_updated": "2026-12-18T06:17:36Z",
-    "last_verified_at": "2026-12-18T06:17:36Z",
-    "generated_at": "2026-12-18T06:27:19Z",
+    "last_updated": "2026-12-19T03:32:49Z",
+    "last_verified_at": "2026-12-19T03:32:49Z",
+    "generated_at": "2026-12-19T03:37:20Z",
     "provider_count": 17,
-    "record_count": 177,
-    "official_source_count": 48,
+    "record_count": 178,
+    "official_source_count": 49,
     "currency": "USD",
     "pricing_unit": "Multiple billing units",
     "statistics_scope": "public pricing records returned by the public pricing adapter with Pricing V2 enabled",
@@ -28722,6 +28722,549 @@
       "access_evidence": [],
       "binding_status": "unresolved",
       "binding_evidence": [],
+      "conditional_usage_allowances": [],
+      "model_selection": null
+    },
+    {
+      "provider_id": "google-gemini",
+      "provider": "Google",
+      "model_id": "gemini-helium",
+      "model": "Gemini Helium",
+      "input_price_per_1m_tokens": 1.5,
+      "cached_input_price_per_1m_tokens": 0.075,
+      "output_price_per_1m_tokens": 7.5,
+      "currency": "USD",
+      "pricing_unit": "1M tokens",
+      "status": "latest",
+      "availability": "active",
+      "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing.md",
+      "verification_status": "verified",
+      "last_verified_at": "2026-12-19",
+      "checked_at": "2026-12-19",
+      "effective_from": "2026-12-18",
+      "effective_until": null,
+      "notes": "",
+      "pricing_tier_count": 0,
+      "pricing_tiers": [],
+      "time_pricing": null,
+      "pricing_components": [
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:batch:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:batch:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.0375",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:batch:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:batch:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.75",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:batch:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:batch:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "3.75",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:flex:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:flex:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.0375",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "flex",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:flex:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:flex:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.75",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "flex",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:flex:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:flex:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "3.75",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "flex",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:priority:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:priority:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.135",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "priority",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:priority:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:priority:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "2.7",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "priority",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:priority:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:priority:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "13.5",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "priority",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:standard:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:standard:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.075",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:standard:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "1.5",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:google-gemini/gemini-helium:standard:short:current",
+          "charge_id": "price:google-gemini/gemini-helium:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "7.5",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-18",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+            "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md"
+          ],
+          "source_urls": [
+            "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+            "https://ai.google.dev/gemini-api/docs/pricing.md"
+          ],
+          "verification_status": "verified"
+        }
+      ],
+      "unit_price": null,
+      "billing_unit": null,
+      "billing_quantity": null,
+      "pricing_dimension": null,
+      "released_at": "2026-12-18",
+      "access_status": "public",
+      "access_checked_at": "2026-12-19T03:32:49Z",
+      "access_evidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "gemini-helium",
+          "scope": "Free tier: Standard and Priority token usage listed as free of charge, subject to quota. Batch and Flex unavailable. Paid tier: Standard, Batch, Flex and Priority.",
+          "sourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-changelog-md",
+          "title": "Gemini API release notes and tier access",
+          "url": "https://ai.google.dev/gemini-api/docs/changelog.md"
+        },
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "gemini-helium",
+          "scope": "Free tier: Standard and Priority token usage listed as free of charge, subject to quota. Batch and Flex unavailable. Paid tier: Standard, Batch, Flex and Priority.",
+          "sourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-pricing-md",
+          "title": "Gemini Helium pricing by service tier",
+          "url": "https://ai.google.dev/gemini-api/docs/pricing.md"
+        }
+      ],
+      "binding_status": "approved",
+      "binding_evidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "gemini-helium",
+          "reason": "The official model documentation identifies the exact Gemini API model code.",
+          "sourceRef": "source:google-gemini:ai-google-dev-gemini-api-docs-models-gemini-helium-md",
+          "title": "Gemini Helium official identity documentation",
+          "url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md"
+        }
+      ],
       "conditional_usage_allowances": [],
       "model_selection": null
     },
