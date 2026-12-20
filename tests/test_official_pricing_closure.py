@@ -990,6 +990,11 @@ class ClosureScopeTests(unittest.TestCase):
   for identity_redirect in redirect_1202['identities']:
    self.assertEqual(approved[identity_redirect],redirect_1202['projection_before_sha256'][identity_redirect])
    approved[identity_redirect]=redirect_1202['projection_after_sha256'][identity_redirect]
+  redirect_1220=SCOPE['reverify_2026_12_20_redirect_extension']
+  self.assertEqual(redirect_1220['base_release'],'reverify_2026_12_02_redirect_extension')
+  identity_pro='google-gemini/gemini-2.5-pro'
+  self.assertEqual(approved[identity_pro],redirect_1220['projection_before_sha256'][identity_pro])
+  approved[identity_pro]=redirect_1220['projection_after_sha256'][identity_pro]
   apply_reverify_1105(self,approved,before_sol_list_price(current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models']),'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
   apply_sol_list_price_1202(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   apply_spark_13_contributor_1217(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
