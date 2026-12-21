@@ -1,0 +1,46 @@
+{
+  "model": "openai/gpt-6.2-sol",
+  "captured_at": "20261221T145040Z",
+  "expect": [
+    "$2.00",
+    "$0.10",
+    "$2.50",
+    "$5",
+    "$10.00",
+    "Ultrafast costs 3 times the Standard rate through February 28, 2027, and 6 times the Standard rate starting March 1, 2027 (Pacific time).",
+    "Batch costs 50% of Standard rates.",
+    "Fast mode costs twice the Standard rate for the same context length.",
+    "input and cache rates double and output costs 1.5 times the short-context rate for the full request."
+  ],
+  "pages": [
+    {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "http_status": 200,
+      "text_sha256": "9ecf2225dd0059b0d15769ba8c9c3019727e858dc2e51fa00a1d2e6b87f39334",
+      "passages": [
+        "for processing tiers and billing details. Text tokens Per 1M tokens Input $2.00",
+        "Per 1M tokens Input $2.00 Cached input $0.10",
+        "$2.00 Cached input $0.10 Cache writes $2.50",
+        "$0.10 Cache writes $2.50 Output $10.00",
+        "$2.50 Output $10.00 The cache write price is for 30 minutes of retention. A 12-hour cache write costs $5 per million tokens for short-context requests at Standard pricing. For requests with more than 272K input tokens, input and cache rates double and output costs 1.5 times the short-context rate for the full request.",
+        "Output $10.00 The cache write price is for 30 minutes of retention. A 12-hour cache write costs $5 per million tokens for short-context requests at Standard pricing. For requests with more than 272K input tokens, input and cache rates double and output costs 1.5 times the short-context rate for the full request. Batch costs 50% of Standard rates. Fast mode costs twice the Standard rate for the same context length.",
+        "Try in Playground Price $2 • $10",
+        "$2 • $10 Input •",
+        "Reasoning token support Pricing Prices are per 1M tokens. See the pricing page for processing tiers and billing details."
+      ],
+      "missing_expected": []
+    }
+  ],
+  "changes_since_previous": [
+    {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "added": [
+        "Try in Playground Price $2 • $10"
+      ],
+      "removed": [
+        "Fast Price $2 • $10"
+      ]
+    }
+  ],
+  "previous_capture": "20261118T034614Z"
+}

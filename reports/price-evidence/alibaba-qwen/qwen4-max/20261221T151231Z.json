@@ -1,0 +1,90 @@
+{
+  "model": "alibaba-qwen/qwen4-max",
+  "captured_at": "20261221T151231Z",
+  "capture_method": "browser_rendered_spa",
+  "note": "Alibaba Cloud Model Studio console detail pages are client-rendered SPAs (static HTTP returns a 22 KB shell without prices), so capture_price_evidence.py cannot read cache prices directly. Official docs (context-cache updated Dec 17, 2026; model-pricing updated Dec 21, 2026) direct readers to the console for exact qwen4-max cache prices. Read-only browser verification completed on 2026-12-21T15:12:31Z without login or captcha.",
+  "expect": [
+    "$1.5",
+    "$4.5",
+    "$1.875",
+    "$3",
+    "$0.075"
+  ],
+  "pages": [
+    {
+      "url": "https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen4-max?serviceSite=international&ref=list",
+      "http_status": 200,
+      "scope": "Singapore (ap-southeast-1) / International / USD / Per 1M tokens",
+      "verified_fields": {
+        "Input": "$1.5",
+        "Output": "$4.5",
+        "5-Minute Explicit Cache Creation": "$1.875",
+        "1-Hour Explicit Cache Creation": "$3",
+        "Explicit Cache Read": "$0.075",
+        "Input(Implicit Cache)": "$0.075",
+        "Batches": "Not supported"
+      },
+      "context_specs": {
+        "Context Window": "1M",
+        "Maximum Input": "991K (non-thinking) / 983K (thinking)",
+        "Maximum Output": "128K (non-thinking) / 256K (thinking)"
+      },
+      "tool_calling_prices_reference": {
+        "Web Search": "$10 Per 1K calls (Responses API, Anthropic API)",
+        "I2i Search / T2i Search": "$8 Per 1K calls (Responses API)",
+        "Pdf Parsing": "$0.0033 Per page (Responses API, Completions API, Anthropic API)",
+        "Code Interpreter / Web Fetch / Web Extractor": "Limited Time Free"
+      },
+      "missing_expected": []
+    },
+    {
+      "url": "https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/market/detail/qwen4-max?serviceSite=global&ref=list",
+      "http_status": 200,
+      "scope": "Singapore (ap-southeast-1) / Global / USD / Per 1M tokens (reference only)",
+      "verified_fields": {
+        "Input": "$1.413",
+        "Output": "$4.24",
+        "Input(Implicit Cache)": "$0.071",
+        "5-Minute Explicit Cache Creation": "$1.767",
+        "1-Hour Explicit Cache Creation": "$2.827",
+        "Explicit Cache Read": "$0.071"
+      },
+      "missing_expected": []
+    },
+    {
+      "url": "https://modelstudio.console.alibabacloud.com/us-east-1/model/market/detail/qwen4-max?serviceSite=united-states&ref=list",
+      "http_status": 200,
+      "scope": "US Virginia (us-east-1) / United States / USD / Per 1M tokens (reference only)",
+      "verified_fields": {
+        "Input": "$1.5",
+        "Output": "$4.5",
+        "Input(Implicit Cache)": "$0.075",
+        "5-Minute Explicit Cache Creation": "$1.875",
+        "1-Hour Explicit Cache Creation": "$3",
+        "Explicit Cache Read": "$0.075",
+        "Batches": "Not supported"
+      },
+      "missing_expected": []
+    },
+    {
+      "url": "https://modelstudio.console.alibabacloud.com/cn-beijing/model/market/detail/qwen4-max",
+      "http_status": 200,
+      "scope": "China North 2 (cn-beijing) / USD displayed in international console / Per 1M tokens (reference only)",
+      "verified_fields": {
+        "Input": "$1.413",
+        "Output": "$4.24",
+        "Input(Implicit Cache)": "$0.071",
+        "5-Minute Explicit Cache Creation": "$1.767",
+        "1-Hour Explicit Cache Creation": "$2.827",
+        "Explicit Cache Read": "$0.071",
+        "Input(Batch File)": "$0.707",
+        "Output(Batch File)": "$2.12",
+        "Input(Batch Chat)": "Limited-time 50% off, Original $1.413",
+        "Output(Batch Chat)": "Limited-time 50% off, Original $4.24"
+      },
+      "missing_expected": []
+    }
+  ],
+  "changes_since_previous": [],
+  "previous_capture": "20261221T145436Z"
+}
