@@ -7110,6 +7110,228 @@
     ]
   },
   {
+    "accessed_at": "2026-12-22T06:29:56Z",
+    "cache_eligibility": {
+      "checked_at": "2026-12-22T06:29:56Z",
+      "minimum_cacheable_prefix_tokens": 512,
+      "source_refs": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-22T06:29:56Z"
+    },
+    "cache_lifetime_modes": [
+      {
+        "activation_behavior": "request_configured",
+        "cache_write_component": "cache_write_5m",
+        "checked_at": "2026-12-22T06:29:56Z",
+        "is_default": true,
+        "minimum_lifetime_seconds": 300,
+        "renewal_behavior": "refresh_on_reuse",
+        "source_refs": [
+          "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+        ],
+        "user_selectable": true,
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:56Z"
+      },
+      {
+        "activation_behavior": "request_configured",
+        "cache_write_component": "cache_write_1h",
+        "checked_at": "2026-12-22T06:29:56Z",
+        "is_default": false,
+        "minimum_lifetime_seconds": 3600,
+        "renewal_behavior": "refresh_on_reuse",
+        "source_refs": [
+          "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+        ],
+        "user_selectable": true,
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:56Z"
+      }
+    ],
+    "context_window_tokens": 1000000,
+    "display_name": "Claude Sonnet 5.6",
+    "effective_from": "2026-12-21",
+    "input_modality": "text",
+    "last_verified_at": "2026-12-22T06:29:56Z",
+    "model_family": "Claude Sonnet",
+    "model_id": "claude-sonnet-5-6",
+    "notes": "Available on the Claude API. Global Claude API rates. Adaptive thinking is always on with medium effort by default. Batch input and output are half the Standard rates. The minimum cacheable prefix is 512 tokens.",
+    "official_source_url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+    "official_source_urls": [
+      "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+      "https://platform.claude.com/docs/en/release-notes/overview",
+      "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    ],
+    "output_modality": "text",
+    "price_records": [
+      {
+        "billing_note": "Global Claude API rates per million tokens, with separate cache reads, 5-minute writes and 1-hour writes.",
+        "calculation_default": true,
+        "charges": [
+          {
+            "amount": "2",
+            "component": "input",
+            "id": "price:anthropic/claude-sonnet-5-6:standard:short:current:input:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "0.1",
+            "component": "cache_read",
+            "id": "price:anthropic/claude-sonnet-5-6:standard:short:current:cache_read:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "2.5",
+            "component": "cache_write_5m",
+            "id": "price:anthropic/claude-sonnet-5-6:standard:short:current:cache_write_5m:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "4",
+            "component": "cache_write_1h",
+            "id": "price:anthropic/claude-sonnet-5-6:standard:short:current:cache_write_1h:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "10",
+            "component": "output",
+            "id": "price:anthropic/claude-sonnet-5-6:standard:short:current:output:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          }
+        ],
+        "checked_at": "2026-12-22T06:29:56Z",
+        "context_class": "short",
+        "currency": "USD",
+        "effective_from": "2026-12-21",
+        "effective_until": null,
+        "id": "price:anthropic/claude-sonnet-5-6:standard:short:current",
+        "pricing_status": "current",
+        "processing_mode": "standard",
+        "prompt_token_threshold": null,
+        "region_policy": {
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "data_residencies": [
+            "global"
+          ],
+          "endpoint_geographies": [
+            "global"
+          ],
+          "price_adjustments": [],
+          "pricing_geography": "global_base"
+        },
+        "source_refs": [
+          "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+          "https://platform.claude.com/docs/en/about-claude/pricing"
+        ],
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:56Z"
+      },
+      {
+        "billing_note": "Batch API input and output pricing is the published 50% discount from Standard global token rates.",
+        "calculation_default": false,
+        "charges": [
+          {
+            "amount": "1",
+            "component": "input",
+            "id": "price:anthropic/claude-sonnet-5-6:batch:short:current:input:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "5",
+            "component": "output",
+            "id": "price:anthropic/claude-sonnet-5-6:batch:short:current:output:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          }
+        ],
+        "checked_at": "2026-12-22T06:29:56Z",
+        "context_class": "short",
+        "currency": "USD",
+        "effective_from": "2026-12-21",
+        "effective_until": null,
+        "id": "price:anthropic/claude-sonnet-5-6:batch:short:current",
+        "pricing_status": "current",
+        "processing_mode": "batch",
+        "prompt_token_threshold": null,
+        "region_policy": {
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "data_residencies": [
+            "global"
+          ],
+          "endpoint_geographies": [
+            "global"
+          ],
+          "price_adjustments": [],
+          "pricing_geography": "global_base"
+        },
+        "source_refs": [
+          "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+          "https://platform.claude.com/docs/en/about-claude/pricing"
+        ],
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:56Z"
+      }
+    ],
+    "pricing": {
+      "batch_input": 1.0,
+      "batch_output": 5.0,
+      "cache_write": 2.5,
+      "cache_write_1h": 4.0,
+      "cached_input": 0.1,
+      "currency": "USD",
+      "input": 2.0,
+      "output": 10.0,
+      "unit": "1M tokens"
+    },
+    "project_context_window": true,
+    "provider_id": "anthropic",
+    "release_stage": "stable",
+    "status": "active",
+    "released_at": "2026-12-21",
+    "release_evidence": {
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+      "title": "Claude Sonnet 5.6 model overview",
+      "source_type": "official_model_docs"
+    },
+    "access_status": "public",
+    "access_evidence": [
+      {
+        "url": "https://platform.claude.com/docs/en/release-notes/overview",
+        "title": "Claude API release notes, December 21, 2026",
+        "claim_type": "official_access_public",
+        "official_model_id": "claude-sonnet-5-6",
+        "scope": "Available on the Claude API."
+      }
+    ],
+    "access_checked_at": "2026-12-22T06:29:56Z",
+    "binding_status": "approved",
+    "binding_evidence": [
+      {
+        "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+        "title": "claude-sonnet-5-6 official identity documentation",
+        "claim_type": "official_identity_binding",
+        "official_model_id": "claude-sonnet-5-6",
+        "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target."
+      }
+    ],
+    "max_output_tokens": 128000
+  },
+  {
     "accessed_at": "2026-12-09T18:23:47Z",
     "cache_eligibility": {
       "checked_at": "2026-09-30T03:25:59Z",
@@ -27936,6 +28158,228 @@
         "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target."
       }
     ]
+  },
+  {
+    "accessed_at": "2026-12-22T06:29:27Z",
+    "cache_eligibility": {
+      "checked_at": "2026-12-22T06:29:27Z",
+      "minimum_cacheable_prefix_tokens": 512,
+      "source_refs": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-22T06:29:27Z"
+    },
+    "cache_lifetime_modes": [
+      {
+        "activation_behavior": "request_configured",
+        "cache_write_component": "cache_write_5m",
+        "checked_at": "2026-12-22T06:29:27Z",
+        "is_default": true,
+        "minimum_lifetime_seconds": 300,
+        "renewal_behavior": "refresh_on_reuse",
+        "source_refs": [
+          "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+        ],
+        "user_selectable": true,
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:27Z"
+      },
+      {
+        "activation_behavior": "request_configured",
+        "cache_write_component": "cache_write_1h",
+        "checked_at": "2026-12-22T06:29:27Z",
+        "is_default": false,
+        "minimum_lifetime_seconds": 3600,
+        "renewal_behavior": "refresh_on_reuse",
+        "source_refs": [
+          "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+        ],
+        "user_selectable": true,
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:27Z"
+      }
+    ],
+    "context_window_tokens": 1000000,
+    "display_name": "Claude Opus 5.6",
+    "effective_from": "2026-12-21",
+    "input_modality": "text",
+    "last_verified_at": "2026-12-22T06:29:27Z",
+    "model_family": "Claude Opus",
+    "model_id": "claude-opus-5-6",
+    "notes": "Available on the Claude API. Requires 30-day data retention unless the organization is eligible for zero data retention. Global Claude API rates. Adaptive thinking is always on with medium effort by default. Batch input and output are half the Standard rates. The minimum cacheable prefix is 512 tokens.",
+    "official_source_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+    "official_source_urls": [
+      "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+      "https://platform.claude.com/docs/en/release-notes/overview",
+      "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+    ],
+    "output_modality": "text",
+    "price_records": [
+      {
+        "billing_note": "Global Claude API rates per million tokens, with separate cache reads, 5-minute writes and 1-hour writes.",
+        "calculation_default": true,
+        "charges": [
+          {
+            "amount": "4",
+            "component": "input",
+            "id": "price:anthropic/claude-opus-5-6:standard:short:current:input:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "0.2",
+            "component": "cache_read",
+            "id": "price:anthropic/claude-opus-5-6:standard:short:current:cache_read:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "5",
+            "component": "cache_write_5m",
+            "id": "price:anthropic/claude-opus-5-6:standard:short:current:cache_write_5m:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "8",
+            "component": "cache_write_1h",
+            "id": "price:anthropic/claude-opus-5-6:standard:short:current:cache_write_1h:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "20",
+            "component": "output",
+            "id": "price:anthropic/claude-opus-5-6:standard:short:current:output:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          }
+        ],
+        "checked_at": "2026-12-22T06:29:27Z",
+        "context_class": "short",
+        "currency": "USD",
+        "effective_from": "2026-12-21",
+        "effective_until": null,
+        "id": "price:anthropic/claude-opus-5-6:standard:short:current",
+        "pricing_status": "current",
+        "processing_mode": "standard",
+        "prompt_token_threshold": null,
+        "region_policy": {
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "data_residencies": [
+            "global"
+          ],
+          "endpoint_geographies": [
+            "global"
+          ],
+          "price_adjustments": [],
+          "pricing_geography": "global_base"
+        },
+        "source_refs": [
+          "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+          "https://platform.claude.com/docs/en/about-claude/pricing"
+        ],
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:27Z"
+      },
+      {
+        "billing_note": "Batch API input and output pricing is the published 50% discount from Standard global token rates.",
+        "calculation_default": false,
+        "charges": [
+          {
+            "amount": "2",
+            "component": "input",
+            "id": "price:anthropic/claude-opus-5-6:batch:short:current:input:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          },
+          {
+            "amount": "10",
+            "component": "output",
+            "id": "price:anthropic/claude-opus-5-6:batch:short:current:output:text:per_1m_tokens",
+            "modality": "text",
+            "unit": "per_1m_tokens"
+          }
+        ],
+        "checked_at": "2026-12-22T06:29:27Z",
+        "context_class": "short",
+        "currency": "USD",
+        "effective_from": "2026-12-21",
+        "effective_until": null,
+        "id": "price:anthropic/claude-opus-5-6:batch:short:current",
+        "pricing_status": "current",
+        "processing_mode": "batch",
+        "prompt_token_threshold": null,
+        "region_policy": {
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "data_residencies": [
+            "global"
+          ],
+          "endpoint_geographies": [
+            "global"
+          ],
+          "price_adjustments": [],
+          "pricing_geography": "global_base"
+        },
+        "source_refs": [
+          "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+          "https://platform.claude.com/docs/en/about-claude/pricing"
+        ],
+        "verification_status": "verified",
+        "verified_at": "2026-12-22T06:29:27Z"
+      }
+    ],
+    "pricing": {
+      "batch_input": 2.0,
+      "batch_output": 10.0,
+      "cache_write": 5.0,
+      "cache_write_1h": 8.0,
+      "cached_input": 0.2,
+      "currency": "USD",
+      "input": 4.0,
+      "output": 20.0,
+      "unit": "1M tokens"
+    },
+    "project_context_window": true,
+    "provider_id": "anthropic",
+    "release_stage": "stable",
+    "status": "active",
+    "released_at": "2026-12-21",
+    "release_evidence": {
+      "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "title": "Claude Opus 5.6 model overview",
+      "source_type": "official_model_docs"
+    },
+    "access_status": "public",
+    "access_evidence": [
+      {
+        "url": "https://platform.claude.com/docs/en/release-notes/overview",
+        "title": "Claude API release notes, December 21, 2026",
+        "claim_type": "official_access_public",
+        "official_model_id": "claude-opus-5-6",
+        "scope": "Available on the Claude API. Requires 30-day data retention unless the organization is eligible for zero data retention."
+      }
+    ],
+    "access_checked_at": "2026-12-22T06:29:27Z",
+    "binding_status": "approved",
+    "binding_evidence": [
+      {
+        "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+        "title": "claude-opus-5-6 official identity documentation",
+        "claim_type": "official_identity_binding",
+        "official_model_id": "claude-opus-5-6",
+        "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target."
+      }
+    ],
+    "max_output_tokens": 128000
   },
   {
     "provider_id": "anthropic",
