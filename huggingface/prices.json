@@ -4,11 +4,11 @@
     "version": "1.0.0",
     "schema_version": "1.11.0",
     "page_url": "https://aicostbudget.com/en/datasets/ai-api-pricing",
-    "last_updated": "2026-12-21T15:12:31Z",
-    "last_verified_at": "2026-12-21T15:12:31Z",
-    "generated_at": "2026-12-21T15:43:53Z",
+    "last_updated": "2026-12-22T06:29:56Z",
+    "last_verified_at": "2026-12-22T06:29:56Z",
+    "generated_at": "2026-12-22T06:36:06Z",
     "provider_count": 17,
-    "record_count": 178,
+    "record_count": 180,
     "official_source_count": 49,
     "currency": "USD",
     "pricing_unit": "Multiple billing units",
@@ -7951,6 +7951,341 @@
     {
       "provider_id": "anthropic",
       "provider": "Anthropic",
+      "model_id": "claude-opus-5-6",
+      "model": "Claude Opus 5.6",
+      "input_price_per_1m_tokens": 4,
+      "cached_input_price_per_1m_tokens": 0.2,
+      "output_price_per_1m_tokens": 20,
+      "currency": "USD",
+      "pricing_unit": "1M tokens",
+      "status": "latest",
+      "availability": "active",
+      "official_source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verification_status": "verified",
+      "last_verified_at": "2026-12-22",
+      "checked_at": "2026-12-22",
+      "effective_from": "2026-12-21",
+      "effective_until": null,
+      "notes": "",
+      "pricing_tier_count": 0,
+      "pricing_tiers": [],
+      "time_pricing": null,
+      "pricing_components": [
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:batch:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:batch:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "2",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:batch:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:batch:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "10",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:standard:short:current:cache_read:text:per_1m_tokens",
+          "component": "cache_read",
+          "amount": "0.2",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:standard:short:current:cache_write_1h:text:per_1m_tokens",
+          "component": "cache_write_1h",
+          "amount": "8",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:standard:short:current:cache_write_5m:text:per_1m_tokens",
+          "component": "cache_write_5m",
+          "amount": "5",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "4",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-opus-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-opus-5-6:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "20",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+          ],
+          "verification_status": "verified"
+        }
+      ],
+      "unit_price": null,
+      "billing_unit": null,
+      "billing_quantity": null,
+      "pricing_dimension": null,
+      "released_at": "2026-12-21",
+      "access_status": "public",
+      "access_checked_at": "2026-12-22T06:29:27Z",
+      "access_evidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "claude-opus-5-6",
+          "scope": "Available on the Claude API. Requires 30-day data retention unless the organization is eligible for zero data retention.",
+          "sourceRef": "source:anthropic:platform-claude-com-docs-en-release-notes-overview",
+          "title": "Claude API release notes, December 21, 2026",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "binding_status": "approved",
+      "binding_evidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "claude-opus-5-6",
+          "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target.",
+          "sourceRef": "source:anthropic:platform-claude-com-docs-en-models-opus-5-6-overview",
+          "title": "claude-opus-5-6 official identity documentation",
+          "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+        }
+      ],
+      "conditional_usage_allowances": [],
+      "model_selection": null
+    },
+    {
+      "provider_id": "anthropic",
+      "provider": "Anthropic",
       "model_id": "claude-sonnet-4",
       "model": "Claude Sonnet 4",
       "input_price_per_1m_tokens": 3,
@@ -8966,6 +9301,341 @@
           "sourceRef": "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-5-overview",
           "title": "claude-sonnet-5-5 official identity documentation",
           "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+        }
+      ],
+      "conditional_usage_allowances": [],
+      "model_selection": null
+    },
+    {
+      "provider_id": "anthropic",
+      "provider": "Anthropic",
+      "model_id": "claude-sonnet-5-6",
+      "model": "Claude Sonnet 5.6",
+      "input_price_per_1m_tokens": 2,
+      "cached_input_price_per_1m_tokens": 0.1,
+      "output_price_per_1m_tokens": 10,
+      "currency": "USD",
+      "pricing_unit": "1M tokens",
+      "status": "latest",
+      "availability": "active",
+      "official_source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verification_status": "verified",
+      "last_verified_at": "2026-12-22",
+      "checked_at": "2026-12-22",
+      "effective_from": "2026-12-21",
+      "effective_until": null,
+      "notes": "",
+      "pricing_tier_count": 0,
+      "pricing_tiers": [],
+      "time_pricing": null,
+      "pricing_components": [
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:batch:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:batch:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "1",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:batch:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:batch:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "5",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "batch",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": false,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:standard:short:current:cache_read:text:per_1m_tokens",
+          "component": "cache_read",
+          "amount": "0.1",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:standard:short:current:cache_write_1h:text:per_1m_tokens",
+          "component": "cache_write_1h",
+          "amount": "4",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:standard:short:current:cache_write_5m:text:per_1m_tokens",
+          "component": "cache_write_5m",
+          "amount": "2.5",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "2",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:anthropic/claude-sonnet-5-6:standard:short:current",
+          "charge_id": "price:anthropic/claude-sonnet-5-6:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "10",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": "2026-12-21",
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:anthropic:platform-claude-com-docs-en-about-claude-pricing",
+            "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview"
+          ],
+          "source_urls": [
+            "https://platform.claude.com/docs/en/about-claude/pricing",
+            "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+          ],
+          "verification_status": "verified"
+        }
+      ],
+      "unit_price": null,
+      "billing_unit": null,
+      "billing_quantity": null,
+      "pricing_dimension": null,
+      "released_at": "2026-12-21",
+      "access_status": "public",
+      "access_checked_at": "2026-12-22T06:29:56Z",
+      "access_evidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "claude-sonnet-5-6",
+          "scope": "Available on the Claude API.",
+          "sourceRef": "source:anthropic:platform-claude-com-docs-en-release-notes-overview",
+          "title": "Claude API release notes, December 21, 2026",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "binding_status": "approved",
+      "binding_evidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "claude-sonnet-5-6",
+          "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target.",
+          "sourceRef": "source:anthropic:platform-claude-com-docs-en-models-sonnet-5-6-overview",
+          "title": "claude-sonnet-5-6 official identity documentation",
+          "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
         }
       ],
       "conditional_usage_allowances": [],

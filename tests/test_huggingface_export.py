@@ -416,7 +416,8 @@ class HuggingFaceExportTests(unittest.TestCase):
             "claude-sonnet-4.6": ("6", "3.75"),
             "claude-haiku-4.5": ("2", "1.25"),
         }
-        for model_id, (one_hour, five_minutes) in expected_new_writes.items():
+        claude_56_writes = {"claude-opus-5-6": ("8", "5"), "claude-sonnet-5-6": ("4", "2.5")}
+        for model_id, (one_hour, five_minutes) in {**expected_new_writes, **claude_56_writes}.items():
             record = next(row for row in self.records if row["model_id"] == model_id)
             writes = [item for item in record["pricing_components"] if item["component"].startswith("cache_write")]
             self.assertEqual({item["component"]: item["amount"] for item in writes}, {
@@ -597,11 +598,11 @@ class HuggingFaceExportTests(unittest.TestCase):
             self.assertFalse(item["calculation_default"])
         self.assertEqual(
             cache_write_count - phase_b_cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes) + len(gemini_writes),
+            45 + 4 + 4 + len(expected_new_writes) + 2 * len(claude_56_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes) + len(gemini_writes),
         )
         self.assertEqual(
             cache_write_count,
-            45 + 4 + 4 + len(expected_new_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes) + len(gemini_writes),
+            45 + 4 + 4 + len(expected_new_writes) + 2 * len(claude_56_writes) + len(kimi_writes) + len(kimi_batch_writes) + len(sonnet_55_writes) + phase_b_cache_write_count + len(ultrafast_writes) + len(rosalind_writes) + len(cyber_writes) + len(gpt_62_writes) + len(astra_63_writes) + len(qwen4_writes) + len(qwen4_35b_writes) + len(gemini_writes),
         )
         # OpenAI 12-hour cache writes: every price record of the eight GPT-5.6+ models, at 2.5x input,
         # plus GPT-6 Rosalind's two Standard records and one Standard record each for GPT-6-Cyber and GPT-5.6 Cyber,
