@@ -30,7 +30,7 @@
     "google-gemini/gemini-2.5-flash": "383af7dcc36a27471579a4bc50ea8af86b9d825760b4b5d620b75f760f3e36df",
     "google-gemini/gemini-2.5-pro": "2b504a9449eba07306033c79a78ffb8f215e6eef1a352404f1d3ed818b4f7aa8",
     "google-gemini/gemini-3.1-flash-lite": "c1a38746856953e7c14825c34ae7e85f80750a61f392e1823f68bf245abc4a1c",
-    "google-gemini/gemini-3.5-flash-lite": "66c7dffde9832d3f3c0ef2c029e674e2e49d7f79d98f6f2b1836b3697b96df4b",
+    "google-gemini/gemini-3.5-flash-lite": "abe3000205e638119289bf91eb07a5cb358d55110a8b23fef2b0175c32aef61c",
     "google-gemini/gemini-3.5-transcribe": "1fcb4eeb79de14357df2e18a74bce233fc0b851a9d8987b2e74a002b72a33a8c",
     "google-gemini/gemini-3.5-transcribe-live": "acdae66c82a45cb141d2b2fffd79ca1d13850b1e3afa5b16f02222dd3b9c96ae",
     "google-gemini/gemini-3.6-flash": "ea90c169cff3ef4bfb503acff851aaddb8adf23849fa22fd09325d7ce9b413cc",
@@ -248,7 +248,7 @@
     "google-gemini/gemini-2.5-flash": "96b2d1dcc489906c5d787e688352fec0be464b4480698fec6e6f653896795777",
     "google-gemini/gemini-2.5-pro": "371b2da7da5169a570475566bba41e3757a63c2e309a6f367c7be1f87deb0cb3",
     "google-gemini/gemini-3.1-flash-lite": "86df3283a8944fff86792b0985ce9840dbb4a8e06a1ab4cc67d7a4a50ba9910a",
-    "google-gemini/gemini-3.5-flash-lite": "b7adee6092e20b47428cdc279d30cd4a783db902218d002d6e8ccd2c8d646863",
+    "google-gemini/gemini-3.5-flash-lite": "a40e949e17ad98a5fbbe4668299224417ebaa7b573e6537d5ab08488ff5c8953",
     "google-gemini/gemini-3.5-transcribe": "af71446d432429d68b6b6724100cdda9057f1199eff59db89095412cb2e460e5",
     "google-gemini/gemini-3.5-transcribe-live": "ffb122fce09072a70056574261d21db0b3df8b0c0327c6234cec75ab1fdae522",
     "google-gemini/gemini-3.6-flash": "dbe225d264afefc72f29f1b2a5b573835e0400177803866faa5f323276e18d67",
@@ -1538,5 +1538,18 @@
     "projection_before_sha256": "d9495312e9bb70d6c74f4bfaa2ffd68b68adb771635b728bec53ea2917479570",
     "projection_after_sha256": "41bf8dd9144ac7ade46f363ad63791d96ce34069df5f58eb73c0331ac4e3111d",
     "rationale": "2026-12-22 re-verification: official docs.mistral.ai/inference/pricing.md (reports/price-evidence/mistral-ai/mistral-large-4/20261222T142651Z.json) still lists $0.7 / $0.07 / $2.1 per 1M tokens; timestamp-only refresh (accessed_at, last_verified_at, checked_at, verified_at). No price, alias, or event changed."
+  },
+  "gemini_35_flash_lite_batch_cache_1222_redirect_extension": {
+    "identities": [
+      "google-gemini/gemini-2.5-flash"
+    ],
+    "base_release": "gemini_25_retirement_2026_12_01_extension",
+    "projection_before_sha256": {
+      "google-gemini/gemini-2.5-flash": "11f857414a8f441dc729f5045ebb707351b895b7308ef5e42affa6e8991b84f3"
+    },
+    "projection_after_sha256": {
+      "google-gemini/gemini-2.5-flash": "874113a9c6594b22679d822d45b611db6f395b0f0879051d167f7546eaa52945"
+    },
+    "rationale": "2026-12-22 data correction: gemini-2.5-flash is a retired redirect billed at gemini-3.5-flash-lite, so its projection row inherits the corrected Batch cached_input rate ($0.02 -> $0.015 per 1M tokens, matching live aistudio.google.com/docs/pricing.md Batch table; $0.02 is the Flex rate) and refreshed verification timestamps (2026-11-23T14:49:37Z -> 2026-12-22T15:52:01Z, evidence 20261222T155201Z.json). No confirmed provider price-change event added because $0.02 was recorded on 2026-10-27 matching Flex with no official change date."
   }
 }

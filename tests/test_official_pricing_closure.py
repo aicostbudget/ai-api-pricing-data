@@ -1018,6 +1018,11 @@ class ClosureScopeTests(unittest.TestCase):
   identity_pro='google-gemini/gemini-2.5-pro'
   self.assertEqual(approved[identity_pro],redirect_1220['projection_before_sha256'][identity_pro])
   approved[identity_pro]=redirect_1220['projection_after_sha256'][identity_pro]
+  redirect_g25f_1222=SCOPE['gemini_35_flash_lite_batch_cache_1222_redirect_extension']
+  self.assertEqual(redirect_g25f_1222['base_release'],'gemini_25_retirement_2026_12_01_extension')
+  identity_g25f='google-gemini/gemini-2.5-flash'
+  self.assertEqual(approved[identity_g25f],redirect_g25f_1222['projection_before_sha256'][identity_g25f])
+  approved[identity_g25f]=redirect_g25f_1222['projection_after_sha256'][identity_g25f]
   apply_reverify_1105(self,approved,before_sol_list_price(current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models']),'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
   apply_sol_list_price_1202(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   apply_spark_13_contributor_1217(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
