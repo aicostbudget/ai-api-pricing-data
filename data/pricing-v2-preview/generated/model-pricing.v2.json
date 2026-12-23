@@ -9,7 +9,7 @@
     "review_required": "display only with warning; no default or recommendation placement",
     "unsafe": "exclude from default calculations and show warning only where explicitly allowed"
   },
-  "effectiveAt": "2026-12-23T06:28:23Z",
+  "effectiveAt": "2026-12-23T08:29:32Z",
   "effectiveTimezone": "UTC",
   "failureBehavior": {
     "atomicWrite": true,
@@ -18,7 +18,7 @@
     "partialJson": "not_written",
     "publicV1Mutation": "forbidden"
   },
-  "generatedAt": "2026-12-23T06:28:23Z",
+  "generatedAt": "2026-12-23T08:29:32Z",
   "generatedAtPolicy": "UTC artifact generation timestamp injected by the generation pipeline",
   "governancePolicy": {
     "classes": [
@@ -113779,6 +113779,850 @@
       "verifiedSourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1-2",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ]
+    },
+    {
+      "accessAuthority": {
+        "baseRevision": "0569f24cec8af69da56b1ee1b73addd8aa62643c",
+        "factSha256": "c3346ca642dff868a3417022ba1d95863dc5d07e236309a2bc5b94d7f9f6aa70",
+        "kind": "canonical",
+        "revisionScope": "base_revision_plus_fact_digest"
+      },
+      "accessCheckedAt": "2026-12-23T08:28:07Z",
+      "accessEvidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "gpt-realtime-2.1",
+          "scope": "Exact model is listed for ordinary OpenAI Realtime API access.",
+          "sourceRef": "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+          "title": "gpt-realtime-2.1 official model access documentation",
+          "url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1"
+        }
+      ],
+      "accessStatus": "public",
+      "aliasTargetInternalId": null,
+      "availability": "active",
+      "batchInputPrice": null,
+      "batchOutputPrice": null,
+      "billingModelInternalId": null,
+      "bindingEvidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "gpt-realtime-2.1",
+          "reason": "Exact documented API model ID on developers.openai.com.",
+          "sourceRef": "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+          "title": "gpt-realtime-2.1 official identity documentation",
+          "url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1"
+        }
+      ],
+      "bindingStatus": "approved",
+      "blockedFromDefaultReasons": [],
+      "cachedInputPrice": 0.4,
+      "canonicalInternalId": "openai/gpt-realtime-2.1",
+      "checkedAt": "2026-12-23T08:28:07Z",
+      "checkedSourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ],
+      "contextWindow": "128K",
+      "contextWindowStatus": "canonical_verified",
+      "contextWindowTokens": 128000,
+      "defaultPriceSelectionRule": [
+        "current_effective_utc",
+        "verified",
+        "standard",
+        "text",
+        "default_context_class"
+      ],
+      "defaultSafe": true,
+      "deprecationDate": null,
+      "governanceClass": "VERIFIED_CANONICAL",
+      "governanceDetails": null,
+      "governanceReason": "canonical_verified_direct_public_projection",
+      "governanceSourceCandidateIds": [
+        "openai/gpt-realtime-2.1"
+      ],
+      "id": "gpt-realtime-2.1",
+      "identityType": "canonical_model",
+      "inputPrice": 4,
+      "lifecycleStatus": "active",
+      "model": "GPT-Realtime 2.1",
+      "officialSourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "outputPrice": 24,
+      "priceRecords": [
+        {
+          "calculationDefault": true,
+          "checkedAt": "2026-12-23T08:28:07Z",
+          "contextClass": "short",
+          "effectiveFrom": "2026-07-06",
+          "effectiveUntil": null,
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "pricingStatus": "current",
+          "processingMode": "standard",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-23T08:28:07Z"
+        }
+      ],
+      "pricingComponents": [
+        {
+          "amount": "0.4",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:cached_input:audio:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.5",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:cached_input:image:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "image",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.4",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "32",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:input:audio:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "5",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:input:image:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "image",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "4",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "64",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:output:audio:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "24",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:openai/gpt-realtime-2.1:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        }
+      ],
+      "pricingSourceType": "canonical_verified_price",
+      "provider": "openai",
+      "publicExposure": "public",
+      "redirectTargetInternalId": null,
+      "releaseSourceRef": "source:openai:developers-openai-com-api-docs-changelog",
+      "releaseSourceUrl": "https://developers.openai.com/api/docs/changelog",
+      "releaseStage": "stable",
+      "releasedAt": "2026-07-06",
+      "replacementInternalId": null,
+      "retirementDate": null,
+      "routingBehavior": "direct",
+      "routingDetails": {},
+      "selectedBatchPriceRecordId": null,
+      "selectedBillingPriceRecordId": "price:openai/gpt-realtime-2.1:standard:short:current",
+      "selectedPriceEffectiveFrom": "2026-07-06",
+      "selectedPriceEffectiveUntil": null,
+      "selectedPriceRecordId": "price:openai/gpt-realtime-2.1:standard:short:current",
+      "sourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ],
+      "sourceUrls": [
+        "https://developers.openai.com/api/docs/changelog",
+        "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "status": "latest",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-12-23T08:28:07Z",
+      "verifiedSourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ]
+    },
+    {
+      "accessAuthority": {
+        "baseRevision": "0569f24cec8af69da56b1ee1b73addd8aa62643c",
+        "factSha256": "47c911448a2ec5477905fbb98e516005fde5dbc26be7a46fd98433ef1fbd84d7",
+        "kind": "canonical",
+        "revisionScope": "base_revision_plus_fact_digest"
+      },
+      "accessCheckedAt": "2026-12-23T08:28:14Z",
+      "accessEvidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "gpt-realtime-2.1-mini",
+          "scope": "Exact model is listed for ordinary OpenAI Realtime API access.",
+          "sourceRef": "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+          "title": "gpt-realtime-2.1-mini official model access documentation",
+          "url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini"
+        }
+      ],
+      "accessStatus": "public",
+      "aliasTargetInternalId": null,
+      "availability": "active",
+      "batchInputPrice": null,
+      "batchOutputPrice": null,
+      "billingModelInternalId": null,
+      "bindingEvidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "gpt-realtime-2.1-mini",
+          "reason": "Exact documented API model ID on developers.openai.com.",
+          "sourceRef": "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+          "title": "gpt-realtime-2.1-mini official identity documentation",
+          "url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini"
+        }
+      ],
+      "bindingStatus": "approved",
+      "blockedFromDefaultReasons": [],
+      "cachedInputPrice": 0.06,
+      "canonicalInternalId": "openai/gpt-realtime-2.1-mini",
+      "checkedAt": "2026-12-23T08:28:14Z",
+      "checkedSourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ],
+      "contextWindow": "128K",
+      "contextWindowStatus": "canonical_verified",
+      "contextWindowTokens": 128000,
+      "defaultPriceSelectionRule": [
+        "current_effective_utc",
+        "verified",
+        "standard",
+        "text",
+        "default_context_class"
+      ],
+      "defaultSafe": true,
+      "deprecationDate": null,
+      "governanceClass": "VERIFIED_CANONICAL",
+      "governanceDetails": null,
+      "governanceReason": "canonical_verified_direct_public_projection",
+      "governanceSourceCandidateIds": [
+        "openai/gpt-realtime-2.1-mini"
+      ],
+      "id": "gpt-realtime-2.1-mini",
+      "identityType": "canonical_model",
+      "inputPrice": 0.6,
+      "lifecycleStatus": "active",
+      "model": "GPT-Realtime 2.1 mini",
+      "officialSourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "outputPrice": 2.4,
+      "priceRecords": [
+        {
+          "calculationDefault": true,
+          "checkedAt": "2026-12-23T08:28:14Z",
+          "contextClass": "short",
+          "effectiveFrom": "2026-07-06",
+          "effectiveUntil": null,
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "pricingStatus": "current",
+          "processingMode": "standard",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-23T08:28:14Z"
+        }
+      ],
+      "pricingComponents": [
+        {
+          "amount": "0.3",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:cached_input:audio:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.08",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:cached_input:image:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "image",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.06",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "10",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:input:audio:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.8",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:input:image:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "image",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "0.6",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "20",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:output:audio:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        },
+        {
+          "amount": "2.4",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-realtime-2.1-mini:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-07-06",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "text",
+          "pricingId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_1m_tokens",
+          "verificationStatus": "verified"
+        }
+      ],
+      "pricingSourceType": "canonical_verified_price",
+      "provider": "openai",
+      "publicExposure": "public",
+      "redirectTargetInternalId": null,
+      "releaseSourceRef": "source:openai:developers-openai-com-api-docs-changelog",
+      "releaseSourceUrl": "https://developers.openai.com/api/docs/changelog",
+      "releaseStage": "stable",
+      "releasedAt": "2026-07-06",
+      "replacementInternalId": null,
+      "retirementDate": null,
+      "routingBehavior": "direct",
+      "routingDetails": {},
+      "selectedBatchPriceRecordId": null,
+      "selectedBillingPriceRecordId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+      "selectedPriceEffectiveFrom": "2026-07-06",
+      "selectedPriceEffectiveUntil": null,
+      "selectedPriceRecordId": "price:openai/gpt-realtime-2.1-mini:standard:short:current",
+      "sourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ],
+      "sourceUrls": [
+        "https://developers.openai.com/api/docs/changelog",
+        "https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini",
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "status": "latest",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-12-23T08:28:14Z",
+      "verifiedSourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-realtime-2-1-mini",
         "source:openai:developers-openai-com-api-docs-pricing"
       ]
     },

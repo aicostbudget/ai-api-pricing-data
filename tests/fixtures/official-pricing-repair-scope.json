@@ -216,7 +216,9 @@
     "google-gemini/gemini-helium": "a280f417f2009bfa844a8bcb1ea674e9b58c2f72eb565a82505624aec5c8d9c3",
     "anthropic/claude-opus-5-6": "18374c9faccdf8e0389a3c6cf612ee200a5161f0b6508998a6151c2c9e6bc62c",
     "anthropic/claude-sonnet-5-6": "7e90e9a93af66aa45c57c692e97f02881e8c5dac2a350ca4e8a1706365a321c8",
-    "openai/gpt-live-1.2": "eca9c203ebd7da5f324a8b45f1fb98ee58256c5ca35c354a8a984227b2eefe47"
+    "openai/gpt-live-1.2": "eca9c203ebd7da5f324a8b45f1fb98ee58256c5ca35c354a8a984227b2eefe47",
+    "openai/gpt-realtime-2.1": "ff38dda511a79e0c62c7c6b6debeac31a14619345341901cd89ac23c40cacb9f",
+    "openai/gpt-realtime-2.1-mini": "758a489e5552c4a7974f12f8c6a61ed16e496c3ab3758479e14e6df48159c0ea"
   },
   "projection": {
     "anthropic/claude-haiku-5-5": "185e81048781ff61635f84083cd3f73116ca22846402c21e2b2245d4fd6a0182",
@@ -439,7 +441,9 @@
     "google-gemini/gemini-helium": "14ed0366537d640ae8cc52172f5d6022407f5ecf3d3e1005b6e8bf8ebeb9a4bc",
     "anthropic/claude-opus-5-6": "4ab7b30b8e9b7c8e77f2d214fbcf8ea0477066188101db708faf66cee73e1e55",
     "anthropic/claude-sonnet-5-6": "1136f473766a009f047320cf841fd60b2fdcaf5ef53d468cc86739d7a9500b4e",
-    "openai/gpt-live-1.2": "88b5ef534f0b7563927b3ccb0554e02309f7c5bec8237accbc2ad45a1293e6dc"
+    "openai/gpt-live-1.2": "88b5ef534f0b7563927b3ccb0554e02309f7c5bec8237accbc2ad45a1293e6dc",
+    "openai/gpt-realtime-2.1": "79387bcc3b8f774bdb5e6544bf95a2a626871d85f26786cc7b8280f64e4b02a3",
+    "openai/gpt-realtime-2.1-mini": "a01cc9263c540d0b0be025baa1548a0e3527584dfe6bf03cbffe3a4cb759c5f3"
   },
   "evidence_report": "official-pricing-repair-report.md",
   "events_sha256": "a04e3fbb1d4cb049f2d9cfcadfca3b6383fc1bcdc3df6ca0ee6cfddc38e706ed",
@@ -1568,5 +1572,22 @@
     "appended_events_sha256": "9780823766813188dca88e254ba663f40860a9e1eb85718a066a3edc871e6e00",
     "full_events_sha256": "da3968ff78cc419457913a5d2b96de08476c67848edd8981a0b048598b9b7390",
     "rationale": "2026-12-23 re-verification: OpenAI deprecations.md lists gpt-live-1 deprecated on 2026-12-01, shutdown 2027-06-01, replacement gpt-live-1.1 (evidence reports/price-evidence/openai/gpt-live-1/20261223T053700Z.json). Session rate remains $0.05/min active ($0.02/min standby)."
+  },
+  "gpt_realtime_21_20261223_event_extension": {
+    "base_release": "gpt_live_1_deprecation_20261223_event_extension",
+    "base_event_count": 121,
+    "appended_event_count": 2,
+    "full_event_count": 123,
+    "appended_event_ids": [
+      "openai:gpt-realtime-2.1:model_added:d71baa67c0c4",
+      "openai:gpt-realtime-2.1-mini:model_added:8868198102c9"
+    ],
+    "appended_dedupe_keys": [
+      "sha256:d71baa67c0c42840632e229d88da6f199b9495cfb81a999f0d770d6d3d0a7c0e",
+      "sha256:8868198102c90f9ed749ab1c6ae1a7c2a6a5f03c70379027d902e91c3bd3f38f"
+    ],
+    "appended_events_sha256": "c8522adccfaf4cd416b8e946dddfc962901f4ddd0de93de6523608f00454cb4c",
+    "full_events_sha256": "0e94cabc66efd2b2744d6fd1f97540941e85f0b5e9ba7dae020260a778b9c372",
+    "rationale": "2026-12-23 backfill onboarding of openai/gpt-realtime-2.1 and openai/gpt-realtime-2.1-mini (released 2026-07-06, effective_from=released_at=2026-07-06 so they do not mix into recent changes; evidence reports/price-evidence/openai/gpt-realtime-2.1/20261223T082807Z.json and gpt-realtime-2.1-mini/20261223T082814Z.json). Closes the 2027-01-06 OpenAI TTS retirement replacement gap."
   }
 }
