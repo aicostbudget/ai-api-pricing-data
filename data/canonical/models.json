@@ -47371,6 +47371,89 @@
     }
   },
   {
+    "provider_id": "openai",
+    "model_id": "gpt-live-1.2",
+    "display_name": "GPT-Live 1.2",
+    "model_family": "GPT-Live",
+    "model_category": "realtime_voice",
+    "status": "active",
+    "release_stage": "stable",
+    "input_modality": "audio",
+    "output_modality": "audio",
+    "pricing": {
+      "currency": "USD",
+      "unit": null,
+      "input": null,
+      "output": null,
+      "cached_input": null,
+      "cache_write": null,
+      "cache_write_1h": null,
+      "batch_input": null,
+      "batch_output": null
+    },
+    "price_records": [
+      {
+        "id": "price:openai/gpt-live-1.2:standard:short:current",
+        "processing_mode": "standard",
+        "context_class": "short",
+        "pricing_status": "current",
+        "calculation_default": true,
+        "prompt_token_threshold": null,
+        "effective_from": "2026-12-18",
+        "effective_until": null,
+        "currency": "USD",
+        "charges": [
+          {
+            "id": "price:openai/gpt-live-1.2:standard:short:current:session_duration:audio:per_minute",
+            "component": "session_duration",
+            "modality": "audio",
+            "unit": "per_minute",
+            "amount": "0.05"
+          }
+        ],
+        "region_policy": {
+          "pricing_geography": "global_base",
+          "endpoint_geographies": [
+            "global"
+          ],
+          "data_residencies": [
+            "global"
+          ],
+          "availability": {
+            "default": "available",
+            "rules": []
+          },
+          "price_adjustments": []
+        },
+        "source_refs": [
+          "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+          "https://developers.openai.com/api/docs/pricing",
+          "https://developers.openai.com/api/docs/changelog"
+        ],
+        "verification_status": "verified",
+        "checked_at": "2026-12-23T06:27:09Z",
+        "verified_at": "2026-12-23T06:27:09Z",
+        "billing_note": "The $0.05 per minute price applies to GPT-Live 1.2 active audio voice-session duration and is billed per second without rounding up to a whole minute. Backend model and tool usage are billed separately. While the caller shares live video, OpenAI bills $0.07 per minute ($0.05 audio plus $0.02 video); WebRTC Standby sessions while inference is paused are $0.02 per minute. Video and Standby rates are not modeled as separate processing modes or charges."
+      }
+    ],
+    "official_source_url": "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+    "official_source_urls": [
+      "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/changelog"
+    ],
+    "accessed_at": "2026-12-23T06:27:09Z",
+    "last_verified_at": "2026-12-23T06:27:09Z",
+    "effective_from": "2026-12-18",
+    "notes": "OpenAI released GPT-Live 1.2 on 2026-12-18 (Live API, v1/live/sessions) with live video input during a voice conversation (text and audio input/output; video input only). The $0.05 per minute price covers the active audio Live voice-session layer and is billed per second without rounding up to a whole minute. Backend model and tool usage are billed separately. While the caller shares video, OpenAI bills $0.07 per minute ($0.05 audio plus $0.02 video); WebRTC Standby sessions while inference is paused are $0.02 per minute. Video and Standby rates are not modeled as separate processing modes or charges. Null token-price fields mean not applicable, not free.",
+    "released_at": "2026-12-18",
+    "release_evidence": {
+      "source_type": "official_changelog",
+      "title": "OpenAI API changelog: GPT-Live-1.2 (Dec 18)",
+      "url": "https://developers.openai.com/api/docs/changelog"
+    }
+  },
+  {
     "provider_id": "google-gemini",
     "model_id": "genie-4",
     "display_name": "Genie 4",
