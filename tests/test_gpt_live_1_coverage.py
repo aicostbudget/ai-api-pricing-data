@@ -35,7 +35,12 @@ class GPTLive1CoverageTests(unittest.TestCase):
         row = self.canonical_matches[0]
         self.assertEqual(row["display_name"], "GPT-Live 1")
         self.assertEqual(row["model_category"], "realtime_voice")
-        self.assertEqual((row["status"], row["release_stage"]), ("active", "stable"))
+        self.assertEqual((row["status"], row["release_stage"]), ("deprecated", "stable"))
+        self.assertEqual(row["lifecycle"], {
+            "deprecation_date": "2026-12-01",
+            "retirement_date": "2027-06-01",
+            "replacement_model_id": "gpt-live-1.1",
+        })
         self.assertEqual(row["effective_from"], "2026-09-10")
         self.assertTrue(all(row["pricing"].get(field) is None for field in (
             "unit", "input", "output", "cached_input", "cache_write", "cache_write_1h", "batch_input", "batch_output"
@@ -59,6 +64,7 @@ class GPTLive1CoverageTests(unittest.TestCase):
         self.assertEqual({urlparse(url).hostname for url in urls}, {OFFICIAL_HOST})
         self.assertIn("https://developers.openai.com/api/docs/pricing", urls)
         self.assertIn("https://developers.openai.com/api/docs/changelog", urls)
+        self.assertIn("https://developers.openai.com/api/docs/deprecations", urls)
 
     def test_public_api_v2_hf_and_csv_preserve_native_billing(self):
         canonical = self.canonical_matches[0]

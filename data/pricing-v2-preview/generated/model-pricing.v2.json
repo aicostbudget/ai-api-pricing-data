@@ -9,7 +9,7 @@
     "review_required": "display only with warning; no default or recommendation placement",
     "unsafe": "exclude from default calculations and show warning only where explicitly allowed"
   },
-  "effectiveAt": "2026-12-22T15:52:47Z",
+  "effectiveAt": "2026-12-23T05:38:33Z",
   "effectiveTimezone": "UTC",
   "failureBehavior": {
     "atomicWrite": true,
@@ -18,7 +18,7 @@
     "partialJson": "not_written",
     "publicV1Mutation": "forbidden"
   },
-  "generatedAt": "2026-12-22T15:52:47Z",
+  "generatedAt": "2026-12-23T05:38:33Z",
   "generatedAtPolicy": "UTC artifact generation timestamp injected by the generation pipeline",
   "governancePolicy": {
     "classes": [
@@ -59715,12 +59715,12 @@
     },
     {
       "accessAuthority": {
-        "baseRevision": "d17c552d5315a83cd6a3cb53f7450e45f6029468",
-        "factSha256": "1e21089da9c90d91ce07b633d81a4dd98c96c894ac7bdd421f7ad3a27bab3510",
+        "baseRevision": "0b0c68245fa11a5b6bbb987bbaac4e38f7444d9b",
+        "factSha256": "c879217fec6dc8cfc6d0e55e3c8ea3f9c3905a7bacbdf55ee5dc4110f4ea24d6",
         "kind": "canonical",
         "revisionScope": "base_revision_plus_fact_digest"
       },
-      "accessCheckedAt": "2026-11-25T11:57:07Z",
+      "accessCheckedAt": "2026-12-23T05:35:56Z",
       "accessEvidence": [
         {
           "claimType": "official_access_public",
@@ -59751,7 +59751,7 @@
       "blockedFromDefaultReasons": [],
       "cachedInputPrice": null,
       "canonicalInternalId": "google-gemini/genie-4",
-      "checkedAt": "2026-11-25T11:57:07Z",
+      "checkedAt": "2026-12-23T05:35:56Z",
       "checkedSourceRefs": [
         "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
         "source:google-gemini:ai-google-dev-gemini-api-docs-models-genie-4",
@@ -59784,7 +59784,7 @@
       "priceRecords": [
         {
           "calculationDefault": true,
-          "checkedAt": "2026-11-25T11:57:07Z",
+          "checkedAt": "2026-12-23T05:35:56Z",
           "contextClass": "short",
           "effectiveFrom": "2026-11-19",
           "effectiveUntil": null,
@@ -59797,7 +59797,7 @@
             "source:google-gemini:ai-google-dev-gemini-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-11-25T11:57:07Z"
+          "verifiedAt": "2026-12-23T05:35:56Z"
         }
       ],
       "pricingComponents": [
@@ -59979,7 +59979,7 @@
       ],
       "status": "latest",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-11-25T11:57:07Z",
+      "verifiedAt": "2026-12-23T05:35:56Z",
       "verifiedSourceRefs": [
         "source:google-gemini:ai-google-dev-gemini-api-docs-changelog",
         "source:google-gemini:ai-google-dev-gemini-api-docs-models-genie-4",
@@ -113345,21 +113345,23 @@
       "accessEvidence": [],
       "accessStatus": "unknown",
       "aliasTargetInternalId": null,
-      "availability": "active",
+      "availability": "deprecated",
       "batchInputPrice": null,
       "batchOutputPrice": null,
       "billingModelInternalId": null,
-      "billingNote": "The $0.05 per minute price applies to GPT-Live 1 voice-session duration and is billed per second without rounding up to a whole minute. Backend model and tool usage are billed separately. From 2026-11-19 OpenAI also lists a lower Standby rate of $0.02 per minute for WebRTC sessions while inference is paused; Standby is not modeled as a separate processing mode or charge.",
+      "billingNote": "The $0.05 per minute price applies to GPT-Live 1 voice-session duration and is billed per second without rounding up to a whole minute. Backend model and tool usage are billed separately. From 2026-11-19 OpenAI also lists a lower Standby rate of $0.02 per minute for WebRTC sessions while inference is paused; Standby is not modeled as a separate processing mode or charge. Deprecated on 2026-12-01 and scheduled for shutdown on 2027-06-01; OpenAI recommends gpt-live-1.1.",
       "bindingEvidence": [],
       "bindingStatus": "unresolved",
       "blockedFromDefaultReasons": [
+        "deprecated_identity",
         "missing_verified_current_price"
       ],
       "cachedInputPrice": null,
       "canonicalInternalId": "openai/gpt-live-1",
-      "checkedAt": "2026-11-25T11:56:43Z",
+      "checkedAt": "2026-12-23T05:36:20Z",
       "checkedSourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-deprecations",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1",
         "source:openai:developers-openai-com-api-docs-pricing"
       ],
@@ -113373,7 +113375,7 @@
         "default_context_class"
       ],
       "defaultSafe": false,
-      "deprecationDate": null,
+      "deprecationDate": "2026-12-01",
       "governanceClass": "VERIFIED_CANONICAL",
       "governanceDetails": null,
       "governanceReason": "canonical_verified_non_token_public_projection",
@@ -113383,14 +113385,14 @@
       "id": "gpt-live-1",
       "identityType": "canonical_model",
       "inputPrice": null,
-      "lifecycleStatus": "active",
+      "lifecycleStatus": "deprecated",
       "model": "GPT-Live 1",
       "officialSourceUrl": "https://developers.openai.com/api/docs/pricing",
       "outputPrice": null,
       "priceRecords": [
         {
           "calculationDefault": true,
-          "checkedAt": "2026-11-25T11:56:43Z",
+          "checkedAt": "2026-12-23T05:36:20Z",
           "contextClass": "short",
           "effectiveFrom": "2026-09-10",
           "effectiveUntil": null,
@@ -113399,11 +113401,12 @@
           "processingMode": "standard",
           "sourceRefs": [
             "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-deprecations",
             "source:openai:developers-openai-com-api-docs-models-gpt-live-1",
             "source:openai:developers-openai-com-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-11-25T11:56:43Z"
+          "verifiedAt": "2026-12-23T05:36:20Z"
         }
       ],
       "pricingComponents": [
@@ -113438,6 +113441,7 @@
           "pricingId": "price:openai/gpt-live-1:standard:short:current",
           "sourceRefs": [
             "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-deprecations",
             "source:openai:developers-openai-com-api-docs-models-gpt-live-1",
             "source:openai:developers-openai-com-api-docs-pricing"
           ],
@@ -113453,8 +113457,8 @@
       "releaseSourceUrl": null,
       "releaseStage": "stable",
       "releasedAt": null,
-      "replacementInternalId": null,
-      "retirementDate": null,
+      "replacementInternalId": "openai/gpt-live-1.1",
+      "retirementDate": "2027-06-01",
       "routingBehavior": "direct",
       "routingDetails": {},
       "selectedBatchPriceRecordId": null,
@@ -113464,19 +113468,22 @@
       "selectedPriceRecordId": null,
       "sourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-deprecations",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1",
         "source:openai:developers-openai-com-api-docs-pricing"
       ],
       "sourceUrls": [
         "https://developers.openai.com/api/docs/changelog",
+        "https://developers.openai.com/api/docs/deprecations",
         "https://developers.openai.com/api/docs/models/gpt-live-1",
         "https://developers.openai.com/api/docs/pricing"
       ],
-      "status": "latest",
+      "status": "deprecated",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-11-25T11:56:43Z",
+      "verifiedAt": "2026-12-23T05:36:20Z",
       "verifiedSourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-deprecations",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1",
         "source:openai:developers-openai-com-api-docs-pricing"
       ]
@@ -113504,7 +113511,7 @@
       ],
       "cachedInputPrice": null,
       "canonicalInternalId": "openai/gpt-live-1.1",
-      "checkedAt": "2026-11-25T11:56:34Z",
+      "checkedAt": "2026-12-23T05:36:25Z",
       "checkedSourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1-1",
@@ -113537,7 +113544,7 @@
       "priceRecords": [
         {
           "calculationDefault": true,
-          "checkedAt": "2026-11-25T11:56:34Z",
+          "checkedAt": "2026-12-23T05:36:25Z",
           "contextClass": "short",
           "effectiveFrom": "2026-11-19",
           "effectiveUntil": null,
@@ -113550,7 +113557,7 @@
             "source:openai:developers-openai-com-api-docs-pricing"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": "2026-11-25T11:56:34Z"
+          "verifiedAt": "2026-12-23T05:36:25Z"
         }
       ],
       "pricingComponents": [
@@ -113621,7 +113628,7 @@
       ],
       "status": "latest",
       "verificationStatus": "verified",
-      "verifiedAt": "2026-11-25T11:56:34Z",
+      "verifiedAt": "2026-12-23T05:36:25Z",
       "verifiedSourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1-1",
