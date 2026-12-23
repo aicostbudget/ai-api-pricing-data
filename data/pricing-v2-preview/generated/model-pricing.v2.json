@@ -9,7 +9,7 @@
     "review_required": "display only with warning; no default or recommendation placement",
     "unsafe": "exclude from default calculations and show warning only where explicitly allowed"
   },
-  "effectiveAt": "2026-12-23T05:38:33Z",
+  "effectiveAt": "2026-12-23T06:28:23Z",
   "effectiveTimezone": "UTC",
   "failureBehavior": {
     "atomicWrite": true,
@@ -18,7 +18,7 @@
     "partialJson": "not_written",
     "publicV1Mutation": "forbidden"
   },
-  "generatedAt": "2026-12-23T05:38:33Z",
+  "generatedAt": "2026-12-23T06:28:23Z",
   "generatedAtPolicy": "UTC artifact generation timestamp injected by the generation pipeline",
   "governancePolicy": {
     "classes": [
@@ -113632,6 +113632,153 @@
       "verifiedSourceRefs": [
         "source:openai:developers-openai-com-api-docs-changelog",
         "source:openai:developers-openai-com-api-docs-models-gpt-live-1-1",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ]
+    },
+    {
+      "accessAuthority": {
+        "baseRevision": "0437cb7185b6487217f1e9158295d4426462bdeb",
+        "factSha256": "96ff893e6c3e833719098f61e87a8d7fe9a3b3899bddb56ee72dbc52e92ae756",
+        "kind": "canonical",
+        "revisionScope": "base_revision_plus_fact_digest"
+      },
+      "accessCheckedAt": null,
+      "accessEvidence": [],
+      "accessStatus": "unknown",
+      "aliasTargetInternalId": null,
+      "availability": "active",
+      "batchInputPrice": null,
+      "batchOutputPrice": null,
+      "billingModelInternalId": null,
+      "billingNote": "The $0.05 per minute price applies to GPT-Live 1.2 active audio voice-session duration and is billed per second without rounding up to a whole minute. Backend model and tool usage are billed separately. While the caller shares live video, OpenAI bills $0.07 per minute ($0.05 audio plus $0.02 video); WebRTC Standby sessions while inference is paused are $0.02 per minute. Video and Standby rates are not modeled as separate processing modes or charges.",
+      "bindingEvidence": [],
+      "bindingStatus": "unresolved",
+      "blockedFromDefaultReasons": [
+        "missing_verified_current_price"
+      ],
+      "cachedInputPrice": null,
+      "canonicalInternalId": "openai/gpt-live-1.2",
+      "checkedAt": "2026-12-23T06:27:09Z",
+      "checkedSourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-live-1-2",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ],
+      "contextWindow": null,
+      "contextWindowStatus": "unknown_not_guessed",
+      "defaultPriceSelectionRule": [
+        "current_effective_utc",
+        "verified",
+        "standard",
+        "text",
+        "default_context_class"
+      ],
+      "defaultSafe": false,
+      "deprecationDate": null,
+      "governanceClass": "VERIFIED_CANONICAL",
+      "governanceDetails": null,
+      "governanceReason": "canonical_verified_non_token_public_projection",
+      "governanceSourceCandidateIds": [
+        "openai/gpt-live-1.2"
+      ],
+      "id": "gpt-live-1.2",
+      "identityType": "canonical_model",
+      "inputPrice": null,
+      "lifecycleStatus": "active",
+      "model": "GPT-Live 1.2",
+      "officialSourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "outputPrice": null,
+      "priceRecords": [
+        {
+          "calculationDefault": true,
+          "checkedAt": "2026-12-23T06:27:09Z",
+          "contextClass": "short",
+          "effectiveFrom": "2026-12-18",
+          "effectiveUntil": null,
+          "pricingId": "price:openai/gpt-live-1.2:standard:short:current",
+          "pricingStatus": "current",
+          "processingMode": "standard",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-live-1-2",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-12-23T06:27:09Z"
+        }
+      ],
+      "pricingComponents": [
+        {
+          "amount": "0.05",
+          "calculationDefault": true,
+          "chargeId": "price:openai/gpt-live-1.2:standard:short:current:session_duration:audio:per_minute",
+          "component": "session_duration",
+          "condition": {
+            "availabilityRules": [],
+            "contextClass": "short",
+            "defaultAvailabilityStatus": "available",
+            "effectiveFrom": "2026-12-18",
+            "effectiveUntil": null,
+            "priceAdjustments": [],
+            "processingMode": "standard",
+            "promptTokenThreshold": null,
+            "regionPolicy": "global",
+            "regionSelector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "tierSelection": null
+          },
+          "currency": "USD",
+          "modality": "audio",
+          "pricingId": "price:openai/gpt-live-1.2:standard:short:current",
+          "sourceRefs": [
+            "source:openai:developers-openai-com-api-docs-changelog",
+            "source:openai:developers-openai-com-api-docs-models-gpt-live-1-2",
+            "source:openai:developers-openai-com-api-docs-pricing"
+          ],
+          "unit": "per_minute",
+          "verificationStatus": "verified"
+        }
+      ],
+      "pricingSourceType": "canonical_verified_structured_price",
+      "provider": "openai",
+      "publicExposure": "public",
+      "redirectTargetInternalId": null,
+      "releaseSourceRef": "source:openai:developers-openai-com-api-docs-changelog",
+      "releaseSourceUrl": "https://developers.openai.com/api/docs/changelog",
+      "releaseStage": "stable",
+      "releasedAt": "2026-12-18",
+      "replacementInternalId": null,
+      "retirementDate": null,
+      "routingBehavior": "direct",
+      "routingDetails": {},
+      "selectedBatchPriceRecordId": null,
+      "selectedBillingPriceRecordId": "price:openai/gpt-live-1.2:standard:short:current",
+      "selectedPriceEffectiveFrom": "2026-12-18",
+      "selectedPriceEffectiveUntil": null,
+      "selectedPriceRecordId": null,
+      "sourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-live-1-2",
+        "source:openai:developers-openai-com-api-docs-pricing"
+      ],
+      "sourceUrls": [
+        "https://developers.openai.com/api/docs/changelog",
+        "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "status": "latest",
+      "verificationStatus": "verified",
+      "verifiedAt": "2026-12-23T06:27:09Z",
+      "verifiedSourceRefs": [
+        "source:openai:developers-openai-com-api-docs-changelog",
+        "source:openai:developers-openai-com-api-docs-models-gpt-live-1-2",
         "source:openai:developers-openai-com-api-docs-pricing"
       ]
     },
