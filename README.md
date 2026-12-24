@@ -9,11 +9,20 @@ Current input, output, cached-input and batch prices for OpenAI, Anthropic Claud
 [![Code license: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE-CODE)
 [![Data license: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-green.svg)](LICENSE-DATA)
 
+### 10-Second Quickstart (No API Key)
+
 ```bash
+# Static JSON API (all models, official source URLs, verification dates)
 curl -L https://aicostbudget.github.io/ai-api-pricing-data/api/v1/prices.json
+
+# JavaScript / TypeScript SDK
+npm install ai-api-pricing
+
+# MCP Server for Claude Code, Cursor, and Windsurf
+npx -y ai-api-pricing-mcp
 ```
 
-**[Compare every model side by side →](https://aicostbudget.com/en/model-pricing-comparison?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_top_comparison)** · [Estimate your monthly bill](https://aicostbudget.com/en/ai-api-cost-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_top_calculator) · [See recent price changes](https://aicostbudget.com/en/model-price-monitor?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_top_price_monitor)
+**[Compare every model side by side →](https://aicostbudget.com/en/model-pricing-comparison)** · [Estimate your monthly bill](https://aicostbudget.com/en/ai-api-cost-calculator) · [See recent price changes](https://aicostbudget.com/en/model-price-monitor)
 
 ## Prices at a glance
 
@@ -40,7 +49,7 @@ USD per 1M tokens, standard list price. 226 models tracked, last verified **2026
 Batch, cached-input, cache-write, long-context and non-token prices are in the full data.
 <!-- price-table:end -->
 
-Click a provider for its full price list, or a model for its JSON record. If this saves you a scrape, a ⭐ helps other developers find it. To hear about price changes, subscribe to the [price-change Atom feed](https://aicostbudget.com/en/model-price-monitor/feed.xml?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_feed).
+Click a provider for its full price list, or a model for its JSON record. If this saves you a scrape, a ⭐ helps other developers find it. To hear about price changes, subscribe to the [price-change Atom feed](https://aicostbudget.com/en/model-price-monitor/feed.xml).
 
 ## Get the data
 
@@ -54,7 +63,7 @@ Click a provider for its full price list, or a model for its JSON record. If thi
 | JavaScript / TypeScript | `npm install ai-api-pricing`: prices, comparisons and token-cost estimates ([docs](packages/ai-api-pricing/README.md)) |
 | AI assistants (MCP) | `npx -y ai-api-pricing-mcp`: read-only tools for prices, monthly estimates, comparisons and price changes ([setup](packages/mcp-server/README.md)) |
 
-Documentation: [dataset page](https://aicostbudget.com/en/datasets/ai-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_dataset) · [model schema](schema/model.schema.json) · [pricing contract](docs/pricing-contract.md) · [methodology](METHODOLOGY.md) · [distribution projections](docs/distribution/projections.md)
+Documentation: [dataset page](https://aicostbudget.com/en/datasets/ai-api-pricing) · [model schema](schema/model.schema.json) · [pricing contract](docs/pricing-contract.md) · [methodology](METHODOLOGY.md) · [distribution projections](docs/distribution/projections.md)
 
 ## Code examples
 
@@ -88,44 +97,44 @@ main();
 
 ## Interactive Tools
 
-- [Calculate your API cost](https://aicostbudget.com/en/ai-api-cost-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_calculator)
-- [Estimate the tokens in a prompt](https://aicostbudget.com/en/token-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_token_calculator)
-- [Compare AI model prices](https://aicostbudget.com/en/model-pricing-comparison?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_comparison)
-- [Track AI model price changes](https://aicostbudget.com/en/model-price-monitor?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_price_monitor)
-- [Analyze retry cost](https://aicostbudget.com/en/llm-retry-cost-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_retry_cost_calculator)
-- [Compare model-switch cost](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_model_switch_cost_calculator)
-- [Compare cached input prices by model](https://aicostbudget.com/en/prompt-caching-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_prompt_caching_pricing)
-- [Estimate prompt caching savings](https://aicostbudget.com/en/prompt-caching-savings-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_prompt_caching_calculator)
-- [Find the cheapest LLM API for a use case](https://aicostbudget.com/en/cheapest-llm-api?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_cheapest_llm_api)
-- [Compare AI coding plans (Claude Code, Codex, Cursor, Copilot)](https://aicostbudget.com/en/ai-coding-plans?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_ai_coding_plans)
+- [Calculate your API cost](https://aicostbudget.com/en/ai-api-cost-calculator)
+- [Estimate the tokens in a prompt](https://aicostbudget.com/en/token-calculator)
+- [Compare AI model prices](https://aicostbudget.com/en/model-pricing-comparison)
+- [Track AI model price changes](https://aicostbudget.com/en/model-price-monitor)
+- [Analyze retry cost](https://aicostbudget.com/en/llm-retry-cost-calculator)
+- [Compare model-switch cost](https://aicostbudget.com/en/model-switch-cost-calculator)
+- [Compare cached input prices by model](https://aicostbudget.com/en/prompt-caching-pricing)
+- [Estimate prompt caching savings](https://aicostbudget.com/en/prompt-caching-savings-calculator)
+- [Find the cheapest LLM API for a use case](https://aicostbudget.com/en/cheapest-llm-api)
+- [Compare AI coding plans (Claude Code, Codex, Cursor, Copilot)](https://aicostbudget.com/en/ai-coding-plans)
 
 ## Pricing Beyond Chat Tokens
 
 Some APIs bill per character, per image or per page instead of per chat token. These website pages compare them:
 
-- [Embedding API pricing](https://aicostbudget.com/en/embedding-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_embedding_pricing) (per 1M tokens)
-- [TTS API pricing](https://aicostbudget.com/en/tts-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_tts_pricing) (per 1M characters)
-- [Image generation API pricing](https://aicostbudget.com/en/image-generation-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_image_pricing) (per image)
-- [OCR API pricing](https://aicostbudget.com/en/ocr-api-cost-calculator?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_ocr_pricing) (per 1,000 pages)
+- [Embedding API pricing](https://aicostbudget.com/en/embedding-api-pricing) (per 1M tokens)
+- [TTS API pricing](https://aicostbudget.com/en/tts-api-pricing) (per 1M characters)
+- [Image generation API pricing](https://aicostbudget.com/en/image-generation-api-pricing) (per image)
+- [OCR API pricing](https://aicostbudget.com/en/ocr-api-cost-calculator) (per 1,000 pages)
 
 ## Explore Pricing by Provider
 
 | Provider | Pricing page | Coverage |
 | --- | --- | --- |
-| OpenAI | [OpenAI API pricing](https://aicostbudget.com/en/providers/openai-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=openai) | GPT models, cached input, cache-write pricing, batch and alternative processing modes, and long-context tiers |
-| Anthropic | [Anthropic API pricing](https://aicostbudget.com/en/providers/anthropic-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=anthropic) | Claude models, prompt caching, cache-write pricing, and batch pricing |
-| Google Gemini | [Google Gemini API pricing](https://aicostbudget.com/en/providers/google-gemini-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=google_gemini) | Gemini models, multimodal pricing, TTS, batch pricing, and cached input |
-| xAI | [xAI API pricing](https://aicostbudget.com/en/providers/xai-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=xai) | Grok models, long-context tiers, processing-mode pricing, and speech/transcription pricing |
-| DeepSeek | [DeepSeek API pricing](https://aicostbudget.com/en/providers/deepseek-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=deepseek) | DeepSeek chat and reasoning models, including cached-input pricing where available |
-| Mistral AI | [Mistral AI API pricing](https://aicostbudget.com/en/providers/mistral-ai-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=mistral_ai) | Mistral model pricing with structured source and verification metadata |
-| Cohere | [Cohere API pricing](https://aicostbudget.com/en/providers/cohere-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=cohere) | Cohere model pricing and supported non-token services |
-| Moonshot AI | [Moonshot AI API pricing](https://aicostbudget.com/en/providers/moonshot-ai-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=moonshot_ai) | Kimi model pricing with automatic prefix-cache hit rates |
-| Alibaba Qwen | [Alibaba Qwen API pricing](https://aicostbudget.com/en/providers/alibaba-qwen-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=alibaba_qwen) | Qwen list prices for the International (Singapore) scope, including per-request 256K tiers |
-| Meta | [Meta Muse API pricing](https://aicostbudget.com/en/providers/meta-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=meta) | Muse Wonder and Muse Spark Standard-mode prices from Meta Model API |
-| Perplexity | [Perplexity Sonar API pricing](https://aicostbudget.com/en/providers/perplexity-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=perplexity) | Sonar token prices, plus the per-call web search and fetch fees billed on top |
-| Amazon Nova | [Amazon Nova API pricing](https://aicostbudget.com/en/providers/amazon-nova-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=amazon_nova) | Nova 2 Lite, Pro, Lite and Micro on Amazon Bedrock, with batch and cached input rates |
-| Z.ai (Zhipu) | [Z.ai GLM API pricing](https://aicostbudget.com/en/providers/zhipu-ai-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=zhipu_ai) | GLM-5.3, GLM-5 and GLM-4.7 international USD prices with cached input |
-| MiniMax | [MiniMax API pricing](https://aicostbudget.com/en/providers/minimax-api-pricing?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=minimax) | MiniMax M3 and M3.1 Flash international USD prices with long-context, Priority and cached input rates |
+| OpenAI | [OpenAI API pricing](https://aicostbudget.com/en/providers/openai-api-pricing) | GPT models, cached input, cache-write pricing, batch and alternative processing modes, and long-context tiers |
+| Anthropic | [Anthropic API pricing](https://aicostbudget.com/en/providers/anthropic-api-pricing) | Claude models, prompt caching, cache-write pricing, and batch pricing |
+| Google Gemini | [Google Gemini API pricing](https://aicostbudget.com/en/providers/google-gemini-api-pricing) | Gemini models, multimodal pricing, TTS, batch pricing, and cached input |
+| xAI | [xAI API pricing](https://aicostbudget.com/en/providers/xai-api-pricing) | Grok models, long-context tiers, processing-mode pricing, and speech/transcription pricing |
+| DeepSeek | [DeepSeek API pricing](https://aicostbudget.com/en/providers/deepseek-api-pricing) | DeepSeek chat and reasoning models, including cached-input pricing where available |
+| Mistral AI | [Mistral AI API pricing](https://aicostbudget.com/en/providers/mistral-ai-api-pricing) | Mistral model pricing with structured source and verification metadata |
+| Cohere | [Cohere API pricing](https://aicostbudget.com/en/providers/cohere-api-pricing) | Cohere model pricing and supported non-token services |
+| Moonshot AI | [Moonshot AI API pricing](https://aicostbudget.com/en/providers/moonshot-ai-api-pricing) | Kimi model pricing with automatic prefix-cache hit rates |
+| Alibaba Qwen | [Alibaba Qwen API pricing](https://aicostbudget.com/en/providers/alibaba-qwen-api-pricing) | Qwen list prices for the International (Singapore) scope, including per-request 256K tiers |
+| Meta | [Meta Muse API pricing](https://aicostbudget.com/en/providers/meta-api-pricing) | Muse Wonder and Muse Spark Standard-mode prices from Meta Model API |
+| Perplexity | [Perplexity Sonar API pricing](https://aicostbudget.com/en/providers/perplexity-api-pricing) | Sonar token prices, plus the per-call web search and fetch fees billed on top |
+| Amazon Nova | [Amazon Nova API pricing](https://aicostbudget.com/en/providers/amazon-nova-api-pricing) | Nova 2 Lite, Pro, Lite and Micro on Amazon Bedrock, with batch and cached input rates |
+| Z.ai (Zhipu) | [Z.ai GLM API pricing](https://aicostbudget.com/en/providers/zhipu-ai-api-pricing) | GLM-5.3, GLM-5 and GLM-4.7 international USD prices with cached input |
+| MiniMax | [MiniMax API pricing](https://aicostbudget.com/en/providers/minimax-api-pricing) | MiniMax M3 and M3.1 Flash international USD prices with long-context, Priority and cached input rates |
 
 ## Dataset Trust & Freshness
 
@@ -199,6 +208,17 @@ The CSV output uses the following fields:
 | `effective_from` | Date when the listed pricing became effective, if known. |
 | `notes` | Additional context or caveats for the record. |
 
+## Schema Comparison with LiteLLM and OpenRouter
+
+| Dimension | `aicostbudget/ai-api-pricing-data` | LiteLLM (`model_prices_and_context_window.json`) | OpenRouter (`/api/v1/models`) |
+| --- | --- | --- | --- |
+| Pricing scope | Direct official provider list prices (17 providers) | Community-maintained multi-provider map | Live reseller/gateway route prices (can differ from direct provider rates) |
+| Token billing unit | USD per **1M tokens** (`pricing.input`, `pricing.output`) | USD per **1 token** (`input_cost_per_token`; multiply by `1e6` for per-1M) | USD per **1 token** string (`pricing.prompt`; multiply by `1e6` for per-1M) |
+| Missing/unlisted price | Explicit `null` (never `0`) | Often omitted or `0` | `"0"` for free/unpriced routes |
+| Official source provenance | Mandatory `official_source_url` + `last_verified_at` per model | Not enforced per record | Not provided |
+| Prompt cache & batch | Structured `cached_input`, 5m/1h/12h `cache_write`, `batch_input`/`output`, long-context tiers | Flat fields (partial TTL coverage) | `input_cache_read` only; no Batch tiers |
+| Lifecycle & retirements | Strict `active` / `deprecated` / `retired` / `preview` CI gates | Manual community PRs | Route availability only |
+
 ## API Reference
 
 The static API is published through GitHub Pages:
@@ -215,7 +235,7 @@ The CSV output includes normalized pricing fields for provider, model, pricing u
 
 ## Historical Pricing
 
-To read the history instead of parsing it, see the [LLM API price history page](https://aicostbudget.com/en/llm-api-price-history?utm_source=github&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=readme_price_history).
+To read the history instead of parsing it, see the [LLM API price history page](https://aicostbudget.com/en/llm-api-price-history).
 
 Per-model history files are stored under:
 
