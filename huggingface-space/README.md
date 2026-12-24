@@ -35,6 +35,8 @@ Compare API prices per 1M tokens and estimate your monthly bill across OpenAI, A
 
 Prices load live from the [AI API Pricing Dataset](https://huggingface.co/datasets/aicostbudget-ai/ai-api-pricing) and the [LLM API Price History](https://huggingface.co/datasets/aicostbudget-ai/llm-api-price-history) on every visit, so the Space is current after each dataset release.
 
-For cost per successful task when switching models, use the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=hf_space&utm_content=readme).
+Need features beyond a static Space?
+- Get free email notifications for price drops and model retirements on [LLM Price Alerts](https://aicostbudget.com/en/llm-price-alerts?utm_source=huggingface&utm_medium=referral&utm_campaign=hf_space&utm_content=readme).
+- Factor in retries and task success rates, or export a shareable summary with the [AI Cost Decision Report](https://aicostbudget.com/en/ai-cost-decision-report?utm_source=huggingface&utm_medium=referral&utm_campaign=hf_space&utm_content=readme) and [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=hf_space&utm_content=readme).
 
 Prices change often. Verify against the provider's pricing page before production billing decisions. AICostBudget is independent and not affiliated with the listed providers.

@@ -48,7 +48,10 @@ AICostBudget publishes AI API prices from official provider sources, including O
 | Evidence | Each row links to an official source and shows when it was checked. The verification date can be blank. Unknown prices stay empty and are never treated as zero. |
 | License | CC BY 4.0 |
 
-**Estimate your own bill:** compare two models with your token counts and success rates in the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro), or see the [cheapest LLM APIs right now](https://aicostbudget.com/en/cheapest-llm-api?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro).
+**Go beyond the raw CSV on aicostbudget.com:**
+- **Free email alerts for price drops & retirements:** subscribe on [LLM Price Alerts](https://aicostbudget.com/en/llm-price-alerts?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro) instead of polling this repository.
+- **Shareable cost decision report & model switch math:** factor in retries and task success rates with the [AI Cost Decision Report](https://aicostbudget.com/en/ai-cost-decision-report?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro) or the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro).
+- **Live rankings:** see the [cheapest LLM APIs right now](https://aicostbudget.com/en/cheapest-llm-api?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro).
 
 - [Live dataset and documentation](https://aicostbudget.com/en/datasets/ai-api-pricing)
 - [Source repository](https://github.com/aicostbudget/ai-api-pricing-data)
@@ -107,6 +110,8 @@ Both packages read the GitHub Pages `/api/v1` compatibility projection described
 ## Compare pricing with your workload
 
 The [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_workload) compares API costs for two models based on your input and output tokens, monthly request volume, and assumed success rates. It estimates monthly spending, cost per successful task, and the break-even success rate for a model switch.
+
+Need a self-contained summary for an engineering RFC, PR, or budget review? Build and export an [AI Cost Decision Report](https://aicostbudget.com/en/ai-cost-decision-report?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_workload) locally in your browser (verifiable via CLI against this dataset).
 
 The results depend on your inputs and assumptions. The tool does not benchmark model quality, measure actual success rates, automate routing, or guarantee savings.
 

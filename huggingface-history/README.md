@@ -46,7 +46,12 @@ How LLM API prices change over time, starting 2026-07-05: dated price snapshots 
 | `price_snapshots` (default) | snapshot day × model | Price of a model on a given date; price trends; when a model entered the dataset |
 | `price_changes` | verified change event | Price cuts and increases, new models, deprecations, retirements, successor models |
 
-**Current prices** live in the main [AI API Pricing Dataset](https://huggingface.co/datasets/aicostbudget-ai/ai-api-pricing). To see what a price change means for your bill, compare two models in the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro) or follow changes on the [model price monitor](https://aicostbudget.com/en/model-price-monitor?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro). Browse recent changes in the [LLM API Pricing Calculator](https://huggingface.co/spaces/aicostbudget-ai/llm-api-pricing-calculator) Space, part of the [LLM API Pricing & Cost collection](https://huggingface.co/collections/aicostbudget-ai/llm-api-pricing-and-cost-6ae3690fbe696553bf43f16a).
+**Current prices** live in the main [AI API Pricing Dataset](https://huggingface.co/datasets/aicostbudget-ai/ai-api-pricing).
+
+**Use these changes on aicostbudget.com:**
+- **Don't miss the next price cut or retirement:** subscribe to free email notifications on [LLM Price Alerts](https://aicostbudget.com/en/llm-price-alerts?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro), or track changes on the [model price monitor](https://aicostbudget.com/en/model-price-monitor?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro).
+- **Quantify a switch for your team:** test what a price change means for your bill in the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro), or export a shareable [AI Cost Decision Report](https://aicostbudget.com/en/ai-cost-decision-report?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro).
+- **Browse interactively on HF:** open the [LLM API Pricing Calculator](https://huggingface.co/spaces/aicostbudget-ai/llm-api-pricing-calculator) Space, part of the [LLM API Pricing & Cost collection](https://huggingface.co/collections/aicostbudget-ai/llm-api-pricing-and-cost-6ae3690fbe696553bf43f16a).
 
 ## Quick start
 
