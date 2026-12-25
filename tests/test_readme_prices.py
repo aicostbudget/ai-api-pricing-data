@@ -16,6 +16,7 @@ class ReadmePriceTableTests(unittest.TestCase):
         dataset = json.loads((readme.ROOT / "api/v1/prices.json").read_text(encoding="utf-8"))
         text = (readme.ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(readme.updated_readme(text, dataset), text, "run python scripts/update_readme_prices.py")
+        self.assertNotIn("utm_", readme.render(dataset))
 
     def test_range_uses_active_token_priced_models_only(self):
         dataset = {"model_count": 5, "last_verified_at": "2026-10-30T08:35:21Z", "models": [
