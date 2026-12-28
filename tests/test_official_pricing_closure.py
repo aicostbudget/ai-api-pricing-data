@@ -720,6 +720,32 @@ def verify_checkpoint(checkpoint=CHECKPOINT,current_raw=None):
   assert current==blob,'current events differ from approved checkpoint'
  return blob,rows
 
+def charge_contract_digest(row):
+ # Operational dates and eligibility remain covered by the complete row digest.
+ components=copy.deepcopy(row['pricingComponents'])
+ for component in components:
+  for field in ('billingNote','calculationDefault','checkedAt','verifiedAt'):
+   component.pop(field,None)
+  component['condition'].pop('effectiveUntil',None)
+ return digest(components)
+
+def apply_published_projection_1228(test,old,current,approved):
+ # Pin the two reviewed releases independently of the working tree.
+ releases=SCOPE['published_projection_1228']
+ test.assertEqual(digest(releases),'c185100934b9a06c9eab978207662de79c8cc6ce9fb881bca968a40d07b4a597')
+ test.assertEqual(releases[0]['release'],releases[1]['base'])
+ prior={key(row):digest(row) for row in old}
+ prior.update(approved)
+ live={key(row):row for row in current}
+ test.assertEqual(len(live),len(current))
+ for release in releases:
+  for identity,expected in release['rows'].items():
+   with test.subTest(identity=identity):
+    test.assertEqual(prior[identity],expected['before'])
+    test.assertEqual(charge_contract_digest(live[identity]),expected['charges'])
+    test.assertEqual(digest(live[identity]),expected['after'])
+    approved[identity]=expected['after']
+
 def verify_rows(old,current,targets):
  old={key(row):row for row in old};current={key(row):row for row in current}
  assert set(current)==set(old)|set(targets),'unapproved identity universe'
@@ -1073,7 +1099,29 @@ class ClosureScopeTests(unittest.TestCase):
   apply_sol_list_price_1202(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   apply_sol_reverify_1228(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   apply_spark_13_contributor_1217(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
+  apply_published_projection_1228(self,old,current,approved)
+  # Only the mini lifecycle changed. Retain the prior row digest as a precondition.
+  mini_id='openai/gpt-4.1-mini'
+  mini_before=approved.get(mini_id,digest(next(row for row in old if key(row)==mini_id)))
+  self.assertEqual(mini_before,'a24e06f3af260b714361dc394f52262a58393278789ddf37907efff8995a20cc')
+  mini=next(row for row in current if key(row)==mini_id)
+  self.assertEqual(mini['lifecycleStatus'],'deprecated')
+  self.assertEqual(digest(dict(mini,lifecycleStatus='active')),mini_before)
+  approved[mini_id]=digest(mini)
   verify_rows(old,current,approved)
+  # Mutate detached rows so every check exercises the original full verifier.
+  for release in SCOPE['published_projection_1228']:
+   for identity in release['rows']:
+    i=next(i for i,row in enumerate(current) if key(row)==identity)
+    for field in ('verifiedAt','checkedAt','verifiedSourceRefs','checkedSourceRefs','defaultSafe','retirementDate'):
+     mutated=current.copy()
+     mutated[i]={**current[i],field:'tampered'}
+     with self.assertRaisesRegex(AssertionError,'unapproved change:'):verify_rows(old,mutated,approved)
+    for j in range(len(current[i]['pricingComponents'])):
+     mutated=current.copy()
+     mutated[i]=copy.deepcopy(current[i])
+     mutated[i]['pricingComponents'][j]['amount']='999'
+     with self.assertRaisesRegex(AssertionError,'unapproved change:'):verify_rows(old,mutated,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gpt-6-luna')['pricingComponents'][0]['amount']='999'
   with self.assertRaisesRegex(AssertionError,'unapproved change: openai/gpt-6-luna'):verify_rows(old,mutated,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gemini-2.5-flash-image')['retirementDate']='2027-03-16'

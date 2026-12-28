@@ -2609,7 +2609,7 @@ def mini_candidates(baseline: dict[str, bytes], authority: dict[str, Any]) -> di
     authority = lifecycle_authority.validate_authority([authority])
     website = exact_gpt41(json.loads(baseline["generated/model-pricing.website-preview.json"]), "id", "gpt-4.1-mini")
     parts = status_parts("openai", "gpt-4.1-mini", None, website, mini_authority=authority)
-    if parts != {"lifecycleStatus": "active", "releaseStage": "legacy",
+    if parts != {"lifecycleStatus": "deprecated", "releaseStage": "legacy",
                  "availability": "Legacy", "verificationStatus": "review_required"}:
         raise ValueError("MINI_RULE: lifecycle and review contract mismatch")
     result = dict(baseline)
@@ -2633,9 +2633,14 @@ def mini_candidates(baseline: dict[str, bytes], authority: dict[str, Any]) -> di
         row["lifecycleStatus"] = parts["lifecycleStatus"]
         result[name] = render_json(document).encode()
     sources, models, prices = [json.loads(baseline[name]) for name in ("sources.json", "models.json", "prices.json")]
-    if (len(json.loads(baseline["model-identity-registry.json"])), len(models), len(prices),
-        sum(len(row["charges"]) for row in prices), len(sources)) != (97, 94, 250, 751, 170):
-        raise ValueError("MINI_UNIVERSE: frozen counts differ")
+    # The historical fixture uses a smaller catalog. For live runs compare the
+    # whole input universe with HEAD, allowing only an already-applied mini change.
+    if baseline == frozen_preview(PREVIEW) and PREVIEW.is_relative_to(ROOT):
+        committed = dict(baseline)
+        for name in (*GPT41_JSON_TARGETS, GPT41_SQL, "prices.json", "sources.json"):
+            path = (PREVIEW / name).relative_to(ROOT).as_posix()
+            committed[name] = subprocess.check_output(["git", "-C", str(ROOT), "show", f"HEAD:{path}"])
+        audit_gpt41_delta(committed, baseline, exact_gpt41(models, "internalId", target)["lifecycleStatus"], target=target)
     target_prices = [row for row in prices if row["modelInternalId"] == target]
     if (len(target_prices) != 1 or target_prices[0]["calculationDefault"] is not False
             or target_prices[0]["verificationStatus"] != "review_required"
@@ -2651,7 +2656,7 @@ def mini_candidates(baseline: dict[str, bytes], authority: dict[str, Any]) -> di
 
 
 def audit_mini_delta(baseline: dict[str, bytes], candidate: dict[str, bytes]) -> None:
-    audit_gpt41_delta(baseline, candidate, "active", target=lifecycle_authority.MINI_ID)
+    audit_gpt41_delta(baseline, candidate, "deprecated", target=lifecycle_authority.MINI_ID)
     expected_sql = render_sql_seed(*[json.loads(candidate[name]) for name in ("sources.json", "models.json", "prices.json")]).encode()
     if candidate[GPT41_SQL] != expected_sql:
         raise ValueError("MINI_SQL: formal renderer/transaction bytes differ")

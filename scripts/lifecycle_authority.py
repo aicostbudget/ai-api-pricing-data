@@ -99,8 +99,8 @@ def validate_authority(records: Any, schema: dict[str, Any] | None = None) -> di
     expected = {"providerId": "openai", "modelId": "gpt-4.1-mini", "canonicalInternalId": MINI_ID,
                 "officialModelUrl": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
                 "officialDeprecationsUrl": "https://developers.openai.com/api/docs/deprecations",
-                "observedModelLabel": "Default", "documentedSnapshotIds": ["gpt-4.1-mini-2025-04-14"],
-                "deprecationEvidenceResult": "not_listed", "normalizedLifecycleStatus": "active"}
+                "observedModelLabel": "Deprecated", "documentedSnapshotIds": ["gpt-4.1-mini-2025-04-14"],
+                "deprecationEvidenceResult": "listed", "normalizedLifecycleStatus": "deprecated"}
     if any(record[key] != value for key, value in expected.items()):
         raise ValueError("LIFECYCLE_AUTHORITY: unapproved identity, source or normalization")
     return record

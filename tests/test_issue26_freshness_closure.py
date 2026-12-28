@@ -56,7 +56,7 @@ class FreshnessClosureTests(unittest.TestCase):
             self.assertFalse(row["defaultSafe"])
             self.assertIsNone(row["inputPrice"])
             self.assertIn("retired_identity", row["blockedFromDefaultReasons"])
-        self.assertEqual(self.projection["openai/gpt-4.1-mini"]["lifecycleStatus"], "active")
+        self.assertEqual(self.projection["openai/gpt-4.1-mini"]["lifecycleStatus"], "deprecated")
         self.assertEqual(self.projection["openai/gpt-4.1-mini"]["status"], "legacy")
         self.assertFalse(self.projection["openai/gpt-4.1-mini"]["defaultSafe"])
 

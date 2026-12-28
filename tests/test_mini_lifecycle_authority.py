@@ -17,14 +17,14 @@ class MiniLifecycleAuthorityTests(unittest.TestCase):
 
     def test_real_authority_drives_mini_lifecycle_without_promoting_review(self):
         authority = g.read_json(g.CANONICAL / "model-lifecycle-evidence.json")
-        self.assertEqual(authority[0]["normalizedLifecycleStatus"], "active")
+        self.assertEqual(authority[0]["normalizedLifecycleStatus"], "deprecated")
         public = next((row for row in g.read_json(g.CANONICAL / "models.json")
                        if (row["provider_id"], row["model_id"]) == ("openai", "gpt-4.1-mini")), None)
         self.assertIsNone(public)
         website = next(row for row in g.read_json(g.GENERATED / "model-pricing.website-preview.json")
                        if row["id"] == "gpt-4.1-mini")
         self.assertEqual(g.status_parts("openai", "gpt-4.1-mini", public, website), {
-            "lifecycleStatus": "active", "releaseStage": "legacy",
+            "lifecycleStatus": "deprecated", "releaseStage": "legacy",
             "availability": "Legacy", "verificationStatus": "review_required",
         })
 
@@ -58,7 +58,7 @@ class MiniLifecycleAuthorityTests(unittest.TestCase):
         with self.assertRaises(ValueError): authority.validate_authority([row])
 
     def test_duplicate_or_conflicting_records(self):
-        for rows in ([], [self.record(), self.record()], [self.record(), {**self.record(), "normalizedLifecycleStatus": "deprecated"}]):
+        for rows in ([], [self.record(), self.record()], [self.record(), {**self.record(), "normalizedLifecycleStatus": "active"}]):
             with self.subTest(rows=len(rows)), self.assertRaises(ValueError): authority.validate_authority(rows)
 
     def test_unapproved_sources(self):
@@ -81,15 +81,21 @@ class MiniLifecycleAuthorityTests(unittest.TestCase):
             with self.subTest(snapshots=snapshots), self.assertRaises(ValueError): authority.validate_authority([row])
 
     def test_invalid_normalized_status(self):
-        for status in ("verified", "public", "Default", "deprecated", None):
+        for status in ("verified", "public", "Default", "active", None):
             row = self.record(); row["normalizedLifecycleStatus"] = status
             with self.subTest(status=status), self.assertRaises(ValueError): authority.validate_authority([row])
 
-    def test_default_label_alone_does_not_establish_active(self):
+    def test_deprecation_requires_listing(self):
         row = self.record(); row.pop("deprecationEvidenceResult")
         with self.assertRaises(ValueError): authority.validate_authority([row])
-        row = self.record(); row["deprecationEvidenceResult"] = "listed"
+        row = self.record(); row["deprecationEvidenceResult"] = "not_listed"
         with self.assertRaises(ValueError): authority.validate_authority([row])
+
+    def test_stale_active_evidence_rejected(self):
+        row = self.record()
+        row.update(observedModelLabel="Default", deprecationEvidenceResult="not_listed", normalizedLifecycleStatus="active")
+        with self.assertRaises(ValueError):
+            authority.validate_authority([row])
 
     def test_forbidden_price_access_and_eligibility_fields(self):
         for key in ("inputPrice", "outputPrice", "cachedInputPrice", "batchPrice", "priceRecord", "defaultSafe", "calculationDefault", "accessStatus", "bindingStatus", "accountEntitlement", "shutdownDate"):
@@ -118,7 +124,7 @@ class TargetedMiniLifecycleTests(unittest.TestCase):
         cls.baseline = lifecycle_fixture(g)
         for name, (container, field) in g.GPT41_JSON_TARGETS.items():
             document = json.loads(cls.baseline[name])
-            g.exact_gpt41(document[container] if container else document, field, authority.MINI_ID)["lifecycleStatus"] = "deprecated"
+            g.exact_gpt41(document[container] if container else document, field, authority.MINI_ID)["lifecycleStatus"] = "active"
             cls.baseline[name] = g.render_json(document).encode()
         cls.baseline[g.GPT41_SQL] = render_sql_seed(*[json.loads(cls.baseline[name]) for name in ("sources.json", "models.json", "prices.json")]).encode()
         cls.candidate = g.mini_candidates(cls.baseline, cls.authority)
@@ -174,9 +180,9 @@ class TargetedMiniLifecycleTests(unittest.TestCase):
         for name, (container, field) in g.GPT41_JSON_TARGETS.items():
             before, after = json.loads(self.baseline[name]), json.loads(self.candidate[name])
             row = g.exact_gpt41(after[container] if container else after, field, authority.MINI_ID)
-            self.assertEqual(row["lifecycleStatus"], "active")
+            self.assertEqual(row["lifecycleStatus"], "deprecated")
             self.assertEqual((row["verificationStatus"], row["releaseStage"], row["accessStatus"], row["bindingStatus"]), ("review_required", "legacy", "unknown", "unresolved"))
-            row["lifecycleStatus"] = "deprecated"; self.assertEqual(after, before)
+            row["lifecycleStatus"] = "active"; self.assertEqual(after, before)
 
     def test_all_prices_charges_sources_and_freshness_bytes_unchanged(self):
         for name in self.baseline:
@@ -189,7 +195,7 @@ class TargetedMiniLifecycleTests(unittest.TestCase):
 
     def test_safety_defaults_and_family_preserved(self):
         models = json.loads(self.candidate["models.json"]); rich = json.loads(self.candidate["generated/model-pricing.v2.json"])["models"]
-        for mid, expected in (("gpt-4.1", "active"), ("gpt-4.1-mini", "active"), ("gpt-4.1-nano", "deprecated")):
+        for mid, expected in (("gpt-4.1", "active"), ("gpt-4.1-mini", "deprecated"), ("gpt-4.1-nano", "deprecated")):
             row = g.exact_gpt41(rich, "canonicalInternalId", "openai/" + mid)
             self.assertEqual(row["lifecycleStatus"], expected); self.assertFalse(row["defaultSafe"]); self.assertIsNone(row["selectedPriceRecordId"])
         self.assertIsNone(g.exact_gpt41(models, "internalId", authority.MINI_ID)["defaultPriceRecordId"])

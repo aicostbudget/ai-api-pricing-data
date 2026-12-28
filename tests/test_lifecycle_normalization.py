@@ -47,7 +47,7 @@ class LifecycleNormalizationTests(unittest.TestCase):
 
     def test_real_mini_preserves_independent_review_lifecycle(self):
         self.assertEqual(status_parts("openai", "gpt-4.1-mini", None, {"status": "legacy"}), {
-            "lifecycleStatus": "active", "releaseStage": "legacy",
+            "lifecycleStatus": "deprecated", "releaseStage": "legacy",
             "availability": "Legacy", "verificationStatus": "review_required",
         })
 
