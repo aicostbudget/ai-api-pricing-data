@@ -281,6 +281,11 @@ class HuggingFaceExportTests(unittest.TestCase):
                 fallback_count += 1
                 self.assertIn("legacy fallback", record["notes"], key)
                 self.assertNotIn("excluded_default_candidate", projected["blockedFromDefaultReasons"], key)
+            elif projected["canonicalInternalId"] == "openai/chatgpt-chat-latest":
+                self.assertFalse(projected["defaultSafe"])
+                self.assertIn("binding_unresolved", projected["blockedFromDefaultReasons"])
+                self.assertIn("API identity has not been verified", record["notes"])
+                self.assertEqual(len(record["pricing_components"]), 3)
             elif any(
                 item.get("condition", {}).get("usage_tier") is not None
                 for item in record["pricing_components"]

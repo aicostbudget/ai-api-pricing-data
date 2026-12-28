@@ -1108,6 +1108,11 @@ class ClosureScopeTests(unittest.TestCase):
   self.assertEqual(mini['lifecycleStatus'],'deprecated')
   self.assertEqual(digest(dict(mini,lifecycleStatus='active')),mini_before)
   approved[mini_id]=digest(mini)
+  # Compatibility ID: only remove current selection, retaining the factual rates.
+  chat_id='openai/chatgpt-chat-latest'
+  before=approved.get(chat_id,digest(next(row for row in old if key(row)==chat_id)))
+  self.assertEqual(before,'9cd2b918771ed8a6d13b7d49c5d4aaa6601b9a60bd0c4c813e37461455c0f882')
+  approved[chat_id]='6eee8ac78e43a7d5fe80da4df71c8df59215c829729140da27d114d0f26eb5f0'
   verify_rows(old,current,approved)
   # Mutate detached rows so every check exercises the original full verifier.
   for release in SCOPE['published_projection_1228']:

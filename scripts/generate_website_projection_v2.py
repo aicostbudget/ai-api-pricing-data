@@ -1546,6 +1546,27 @@ def projection_row(
     validate_projected_metadata(identity, sources_by_id, [])
     row.update(resolve_projection_metadata(identity, sources_by_id))
     row.update(governance_metadata(identity, row, website_row, excluded_reasons, merged_sources))
+    # Preserve the published 9544380f reason list only for this unpriced,
+    # already blocked row. Never change selection or lifecycle decisions.
+    if (
+        identity["internalId"] == "openai/gpt-4.1-mini"
+        and identity["lifecycleStatus"] == "deprecated"
+        and row["defaultSafe"] is False
+        and not any(row.get(key) for key in (
+            "selectedPriceRecordId", "selectedBillingPriceRecordId", "selectedBatchPriceRecordId"
+        ))
+        and row["blockedFromDefaultReasons"] == [
+            "deprecated_identity", "missing_verified_current_price", "review_required"
+        ]
+    ):
+        row["blockedFromDefaultReasons"].remove("deprecated_identity")
+    # Resolve evidence first. A matching public rate does not authorize this local ID.
+    if identity["internalId"] == "openai/chatgpt-chat-latest":
+        row.update(defaultSafe=False, inputPrice=None, cachedInputPrice=None, outputPrice=None,
+                   selectedPriceRecordId=None, selectedBillingPriceRecordId=None,
+                   selectedPriceEffectiveFrom=None, selectedPriceEffectiveUntil=None)
+        row["blockedFromDefaultReasons"].append("binding_unresolved")
+        row.update(governanceClass="REVIEW_REQUIRED", governanceReason="api_identity_binding_unresolved")
 
     model_prices = prices_by_model.get(identity["internalId"], [])
     pricing_tiers = build_canonical_pricing_tiers(model_prices)

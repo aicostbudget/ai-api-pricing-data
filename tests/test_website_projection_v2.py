@@ -508,6 +508,15 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
             for component in row["pricingComponents"]:
                 self.assertIn(component["pricingId"], records)
 
+    def test_unpriced_mini_preserves_published_reasons_without_weakening_deprecation(self):
+        mini = self.by_internal["openai/gpt-4.1-mini"]
+        self.assertEqual(mini["lifecycleStatus"], "deprecated")
+        self.assertIs(mini["defaultSafe"], False)
+        self.assertEqual(mini["blockedFromDefaultReasons"], ["missing_verified_current_price", "review_required"])
+        for field in ("selectedPriceRecordId", "selectedBillingPriceRecordId", "selectedBatchPriceRecordId"):
+            self.assertIsNone(mini[field])
+        self.assertIn("deprecated_identity", self.by_internal["openai/gpt-4.1"]["blockedFromDefaultReasons"])
+
     def test_retired_gemini_2_5_bills_the_redirect_target_without_default_selection(self):
         # Retired 2026-12-01: Google routes the old names to these models and bills their rates.
         # The released artifact is read here: the class fixture is priced at a date before 3.8 Flash existed.

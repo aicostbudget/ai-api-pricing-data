@@ -3212,6 +3212,9 @@ def main() -> None:
     price_by_model: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     def add_price(model_internal_id: str, record: dict[str, Any]) -> None:
+        # The local compatibility ID has no approved API identity binding.
+        if model_internal_id == "openai/chatgpt-chat-latest":
+            record["calculationDefault"] = False
         prices.append(record)
         price_by_model[model_internal_id].append(record)
 

@@ -167,6 +167,8 @@ def public_note(row: dict[str, Any], original: str | None, legacy: dict[str, Any
         return original
     charges = row.get("pricingComponents") or []
     reasons = set(row.get("blockedFromDefaultReasons", []))
+    if row["canonicalInternalId"] == "openai/chatgpt-chat-latest" and "binding_unresolved" in reasons:
+        return "This model's API identity has not been verified. Select another model to calculate current costs."
     target = row.get("billingModelInternalId")
     redirect = (
         row["lifecycleStatus"] == "retired" and row.get("pricingSourceType") == "redirected_verified_billing"
@@ -612,7 +614,9 @@ def build_public_records(
                 "verification_status": row["verificationStatus"],
                 "last_verified_at": date_only(row.get("verifiedAt")),
                 "checked_at": date_only(row.get("checkedAt")),
-                "effective_from": row.get("selectedPriceEffectiveFrom"),
+                "effective_from": (components[0]["condition"]["effective_from"]
+                                   if row["canonicalInternalId"] == "openai/chatgpt-chat-latest" and components
+                                   else row.get("selectedPriceEffectiveFrom")),
                 "effective_until": row.get("selectedPriceEffectiveUntil"),
                 "notes": public_note(row, warning, legacy),
                 "pricing_tier_count": len(tiers),

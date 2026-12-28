@@ -10881,15 +10881,18 @@
     "afterVerificationStatus": "verified",
     "beforeEvidenceCompleteness": "complete",
     "beforeVerificationStatus": "verified",
-    "blocker": [],
-    "businessCriticality": "production_default_candidate",
+    "blocker": [
+      "not_production_default_candidate",
+      "unresolved_pricing_conflict"
+    ],
+    "businessCriticality": "production_secondary",
     "currentEffective": true,
     "currentPrices": {
       "cached_input": "0.5",
       "input": "5",
       "output": "30"
     },
-    "defaultSafe": true,
+    "defaultSafe": false,
     "modelInternalId": "openai/chatgpt-chat-latest",
     "officialEvidence": [
       "https://developers.openai.com/api/docs/pricing"
@@ -10898,7 +10901,7 @@
     "pricingId": "price:openai/chatgpt-chat-latest:standard:short:website-preview",
     "priorityClass": "not_partial",
     "provider": "openai",
-    "reason": "Default-safe gate passed.",
+    "reason": "Default-safe gate blocked by: not_production_default_candidate, unresolved_pricing_conflict",
     "sourceRefs": [
       "source:openai:developers-openai-com-api-docs-pricing"
     ],

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PREVIEW = ROOT / "data" / "pricing-v2-preview"
 PROJECTION = PREVIEW / "generated" / "model-pricing.v2.json"
 WEBSITE_FIXTURE = ROOT / "tests" / "fixtures" / "website-model-pricing.json"
+UNBOUND_CHAT = "openai/chatgpt-chat-latest"
 PUBLIC_NUMERIC_FIELDS = (
     "input_price_per_1m_tokens",
     "cached_input_price_per_1m_tokens",
@@ -277,13 +278,56 @@ class PricingGovernanceTests(unittest.TestCase):
 
     def test_verified_projection_requires_official_evidence(self):
         rows = [row for row in self.projection.values() if row["governanceClass"] == "VERIFIED_PROJECTION"]
-        self.assertEqual(len(rows), 4, "VERIFIED_PROJECTION_COUNT_MISMATCH")
+        self.assertEqual(len(rows), 3, "VERIFIED_PROJECTION_COUNT_MISMATCH")
         for row in rows:
             internal_id = row["canonicalInternalId"]
             self.assertEqual(row["verificationStatus"], "verified", f"PROMOTION_WITHOUT_VERIFICATION: {internal_id}")
             self.assertTrue(row["selectedPriceRecordId"], f"PROMOTION_WITHOUT_PRICE_RECORD: {internal_id}")
             self.assertTrue(row["verifiedAt"], f"PROMOTION_WITHOUT_TIMESTAMP: {internal_id}")
             self.assertTrue(all(url.startswith("https://") for url in row["sourceUrls"]), f"PROMOTION_WITHOUT_OFFICIAL_SOURCE: {internal_id}")
+
+    def assert_unbound_chat(self, row):
+        self.assertEqual(row["canonicalInternalId"], UNBOUND_CHAT)
+        self.assertEqual(row["governanceClass"], "REVIEW_REQUIRED")
+        self.assertEqual(row["governanceReason"], "api_identity_binding_unresolved")
+        self.assertEqual(row["blockedFromDefaultReasons"], ["binding_unresolved"])
+        self.assertIs(row["defaultSafe"], False)
+        for field in ("selectedPriceRecordId", "selectedBillingPriceRecordId", "selectedBatchPriceRecordId"):
+            self.assertIsNone(row[field])
+        self.assertEqual(row["verificationStatus"], "verified")
+        self.assertEqual(row["verifiedAt"], "2026-07-07T00:00:00Z")
+        self.assertEqual(row["checkedAt"], row["verifiedAt"])
+        self.assertEqual(row["sourceUrls"], ["https://developers.openai.com/api/docs/pricing"])
+        self.assertEqual(row["publicExposure"], "public")
+        self.assertEqual(row["pricingSourceType"], "verified_website_seed_price")
+        self.assertEqual(row["lifecycleStatus"], "active")
+        self.assertEqual(len(row["priceRecords"]), 1)
+        self.assertCountEqual(
+            [(c["component"], c["amount"]) for c in row["pricingComponents"]],
+            [("input", "5"), ("cached_input", "0.5"), ("output", "30")],
+        )
+        for item in row["priceRecords"] + row["pricingComponents"]:
+            self.assertIs(item["calculationDefault"], False)
+
+    def test_unbound_chat_rejects_reselection_and_evidence_drift(self):
+        row = self.projection[UNBOUND_CHAT]
+        self.assert_unbound_chat(row)
+        for field, value in {
+            "selectedPriceRecordId": "unexpected", "selectedBillingPriceRecordId": "unexpected",
+            "selectedBatchPriceRecordId": "unexpected", "defaultSafe": True,
+            "blockedFromDefaultReasons": [], "governanceClass": "VERIFIED_PROJECTION",
+            "governanceReason": "", "verifiedAt": None, "checkedAt": None, "sourceUrls": [],
+            "verificationStatus": "review_required", "publicExposure": "excluded",
+            "lifecycleStatus": "retired", "pricingComponents": [],
+        }.items():
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                self.assert_unbound_chat({**row, field: value})
+        for field in ("priceRecords", "pricingComponents"):
+            for index, item in enumerate(row[field]):
+                changed = list(row[field])
+                changed[index] = dict(item, calculationDefault=True)
+                with self.subTest(field=field, index=index), self.assertRaises(AssertionError):
+                    self.assert_unbound_chat({**row, field: changed})
 
     def test_p3_promotes_only_the_approved_canonical_and_projection_models(self):
         promoted = {
@@ -311,10 +355,15 @@ class PricingGovernanceTests(unittest.TestCase):
                 for internal_id, row in self.projection.items()
                 if row["governanceClass"] == "VERIFIED_PROJECTION"
             },
-            protected_projection,
+            protected_projection - {UNBOUND_CHAT},
         )
         self.assertTrue(all(self.projection[internal_id]["publicExposure"] == "public" for internal_id in promoted))
         self.assertTrue(protected_projection.isdisjoint(self.canonical))
+        self.assertEqual(
+            {key for key, row in self.projection.items() if row["governanceReason"] == "api_identity_binding_unresolved"},
+            {UNBOUND_CHAT},
+        )
+        self.assert_unbound_chat(self.projection[UNBOUND_CHAT])
         retired = self.projection["anthropic/claude-opus-4.1"]
         self.assertEqual(retired["lifecycleStatus"], "retired")
         self.assertEqual(retired["governanceClass"], "HISTORICAL_REFERENCE")
