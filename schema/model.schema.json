@@ -5,6 +5,9 @@
   "type": "object",
   "required": ["provider_id", "model_id", "display_name", "model_family", "status", "pricing", "official_source_url", "accessed_at", "last_verified_at", "effective_from", "notes"],
   "allOf": [{"if": {"required": ["access_status"], "properties": {"access_status": {"not": {"const": "unknown"}}}}, "then": {"required": ["access_evidence", "access_checked_at"], "properties": {"access_evidence": {"minItems": 1}, "access_checked_at": {"type": "string", "format": "date-time"}}}}, {"if": {"required": ["access_status"], "properties": {"access_status": {"const": "unknown"}}}, "then": {"properties": {"access_evidence": {"maxItems": 0}, "access_checked_at": {"type": "null"}}}}, {"if": {"required": ["binding_status"], "properties": {"binding_status": {"const": "approved"}}}, "then": {"required": ["binding_evidence"], "properties": {"binding_evidence": {"minItems": 1}}}}],
+  "if": {"required": ["released_at"], "properties": {"released_at": {"type": "string"}}},
+  "then": {"required": ["release_evidence"], "properties": {"release_evidence": {"type": "object"}}},
+  "else": {"properties": {"release_evidence": {"type": "null"}}},
   "properties": {
     "access_status": {"type": "string", "enum": ["public", "existing_users_only", "invite_only", "restricted", "unknown"]},
     "access_evidence": {"type": "array", "items": {"type": "object", "required": ["url", "title", "claim_type", "official_model_id", "scope"], "additionalProperties": false, "properties": {"url": {"type": "string", "format": "uri"}, "title": {"type": "string", "minLength": 1}, "claim_type": {"type": "string", "minLength": 1}, "official_model_id": {"type": "string", "minLength": 1}, "scope": {"type": "string", "minLength": 1}}}},
@@ -21,7 +24,7 @@
     "release_stage": {"type": "string", "enum": ["stable", "preview", "legacy", "specialized", "unknown"]},
     "released_at": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "First official public availability of the exact canonical model/version, including public preview before GA; never a price or verification date."},
     "release_evidence": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["url", "title", "source_type"],
       "properties": {
@@ -149,7 +152,7 @@
         "pricing_status": {"type": "string", "enum": ["current", "future", "historical"]},
         "calculation_default": {"type": "boolean"},
         "prompt_token_threshold": {"type": ["integer", "null"], "minimum": 0},
-        "tier_selection": {"$ref": "#/$defs/canonicalTierSelection"},
+        "tier_selection": {"anyOf": [{"$ref": "#/$defs/canonicalTierSelection"}, {"type": "null"}]},
         "usage_tier": {"$ref": "#/$defs/canonicalUsageTier"},
         "effective_from": {"anyOf": [{"type": "null"}, {"type": "string", "format": "date"}, {"type": "string", "format": "date-time", "pattern": "Z$"}]},
         "effective_until": {"anyOf": [{"type": "null"}, {"type": "string", "format": "date"}, {"type": "string", "format": "date-time", "pattern": "Z$"}]},
@@ -165,8 +168,9 @@
       },
       "allOf": [
         {
-          "if": {"required": ["tier_selection"]},
-          "then": {"properties": {"prompt_token_threshold": {"type": "integer", "minimum": 0}}}
+          "if": {"required": ["tier_selection"], "properties": {"tier_selection": {"type": "object"}}},
+          "then": {"properties": {"prompt_token_threshold": {"type": "integer", "minimum": 0}}},
+          "else": {"properties": {"prompt_token_threshold": {"type": "null"}}}
         }
       ]
     },

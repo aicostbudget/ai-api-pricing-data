@@ -432,8 +432,38 @@ def validate_models(now: datetime | None = None) -> None:
 
 
 
+def dataset_validator():
+    try:
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+    except ImportError as exc:
+        fail(f"{exc}; run python -m pip install -r requirements-validation.txt")
+
+    checker = Draft202012Validator.FORMAT_CHECKER
+    missing = {"date", "date-time", "uri"}.difference(checker.checkers)
+    if missing:
+        fail(f"missing format checks {sorted(missing)}; run python -m pip install -r requirements-validation.txt")
+
+    registry = Registry()
+    schemas = {}
+    for name in ("provider", "model", "dataset"):
+        schema = json.loads((ROOT / "schema" / f"{name}.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        schemas[name] = schema
+        registry = registry.with_resource(schema["$id"], Resource.from_contents(schema))
+    return Draft202012Validator(schemas["dataset"], registry=registry, format_checker=checker)
+
+
+def validate_instance(validator, payload: dict, path: Path) -> None:
+    error = next(validator.iter_errors(payload), None)
+    if error is not None:
+        fail(f"{path} {error.json_path}: {error.message}")
+
+
 def validate_outputs() -> None:
     actual = json.loads((DATA / "prices.json").read_text(encoding="utf-8"))
+    validator = dataset_validator()
+    validate_instance(validator, actual, DATA / "prices.json")
     generated_at = parse_ts(actual["generated_at"])
     latest_verified_at = max(parse_ts(model["last_verified_at"]) for model in load_models())
     if generated_at < latest_verified_at:
@@ -459,7 +489,8 @@ def validate_outputs() -> None:
     ]:
         if not required.exists():
             fail(f"missing API output {required}")
-    json.loads((API / "prices.json").read_text(encoding="utf-8"))
+    api_prices = API / "prices.json"
+    validate_instance(validator, json.loads(api_prices.read_text(encoding="utf-8")), api_prices)
     json.loads((API / "meta.json").read_text(encoding="utf-8"))
     try:
         validate_huggingface_artifacts()

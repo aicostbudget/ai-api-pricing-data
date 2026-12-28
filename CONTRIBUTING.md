@@ -30,6 +30,7 @@ Not accepted as final sources:
 ## Development
 
 ```bash
+python -m pip install -r requirements-validation.txt
 python scripts/build.py
 python scripts/validate.py
 python -m pytest

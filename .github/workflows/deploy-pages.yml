@@ -76,7 +76,9 @@ jobs:
         if: ${{ !inputs.recovery_mode }}
         run: python scripts/public_release_identity.py check-rebuild
       - name: Validate public API
-        run: python scripts/validate.py
+        run: |
+          python -m pip install -r requirements-validation.txt
+          python scripts/validate.py
       - name: Prepare allowlisted Pages artifact
         run: python scripts/prepare_pages_artifact.py pages-dist --release-sha "${{ inputs.recovery_mode && inputs.recovery_source_sha || steps.identity.outputs.release_sha }}"
       - uses: actions/configure-pages@v6
