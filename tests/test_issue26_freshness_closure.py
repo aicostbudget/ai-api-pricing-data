@@ -33,10 +33,10 @@ class FreshnessClosureTests(unittest.TestCase):
 
     def test_supplementary_source_verification_follows_the_capture_that_read_it(self):
         # openai.com/index/gpt-6-astra/ failed to load in the 2026-09 run and kept its original verification;
-        # the 2026-12-02 re-verification captured it with HTTP 200, so it now carries that stamp.
+        # subsequent re-verifications (2026-12-02 and later) captured it with HTTP 200, so it carries that stamp.
         sources = read("data/pricing-v2-preview/sources.json")
         read_ok = next(r for r in sources if r["url"] == "https://openai.com/index/gpt-6-astra/")
-        self.assertEqual(read_ok["verifiedAt"], "2026-12-02T03:51:06Z")
+        assert_evidence_backed_timestamp(self, "openai/gpt-6-astra", read_ok["verifiedAt"], "2026-12-02T03:51:06Z")
 
     def test_published_kimi_price_and_original_ocr_amount_are_preserved(self):
         kimi = self.models["moonshot-ai/kimi-k2.6"]

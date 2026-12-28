@@ -39,6 +39,7 @@ GEMINI_1201_PRICE_EXTENSION=SCOPE['gemini_4_argon_carbon_2026_12_01_price_extens
 REVERIFY_1202_REDIRECT=SCOPE['reverify_2026_12_02_redirect_extension']
 OPENAI_PRICE_1202_EXTENSION=SCOPE['openai_price_update_2026_12_02_extension']
 SOL_LIST_PRICE_1202=SCOPE['gpt_5_6_sol_list_price_2026_12_02_extension']
+SOL_REVERIFY_1228=SCOPE['gpt_5_6_sol_reverify_2026_12_28_extension']
 SPARK_13_CONTRIBUTOR_1217=SCOPE['meta_spark_13_contributor_removal_20261217_extension']
 COVERAGE_AUDIT_EXTENSION=SCOPE['coverage_audit_20261207_extension']
 EVENTS_PATH='data/price-change-events/events.jsonl'
@@ -754,7 +755,9 @@ def apply_extension_digests(tc,approved,current,rows_of,side,ext):
   tc.assertEqual(digest(now[identity]),ext[side+'_after_sha256'][identity],identity)
   approved[identity]=ext[side+'_after_sha256'][identity]
 def apply_sol_list_price_1202(tc,approved,current,path,rows_of,side):
- apply_extension_digests(tc,approved,current,rows_of,side,SOL_LIST_PRICE_1202)
+ apply_extension_digests(tc,approved,before_extension_rows(current,path,rows_of,SOL_REVERIFY_1228),rows_of,side,SOL_LIST_PRICE_1202)
+def apply_sol_reverify_1228(tc,approved,current,path,rows_of,side):
+ apply_extension_digests(tc,approved,current,rows_of,side,SOL_REVERIFY_1228)
 def apply_spark_13_contributor_1217(tc,approved,current,path,rows_of,side):
  apply_extension_digests(tc,approved,current,rows_of,side,SPARK_13_CONTRIBUTOR_1217)
 def verify_nano_banana_3_release_event_bytes(raw):
@@ -1018,6 +1021,7 @@ class ClosureScopeTests(unittest.TestCase):
    approved[identity_retired]=retirement['canonical_after_sha256'][identity_retired]
   apply_reverify_1105(self,approved,before_sol_list_price(current,'data/canonical/models.json',lambda d:d),'data/canonical/models.json',lambda d:d)
   apply_sol_list_price_1202(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
+  apply_sol_reverify_1228(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   apply_spark_13_contributor_1217(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['model_id']=='gpt-6-sol')['pricing']['input']=999
@@ -1056,6 +1060,10 @@ class ClosureScopeTests(unittest.TestCase):
   identity_pro='google-gemini/gemini-2.5-pro'
   self.assertEqual(approved[identity_pro],redirect_1220['projection_before_sha256'][identity_pro])
   approved[identity_pro]=redirect_1220['projection_after_sha256'][identity_pro]
+  redirect_1228=SCOPE['reverify_2026_12_28_redirect_extension']
+  for identity_redirect in redirect_1228['identities']:
+   self.assertEqual(approved[identity_redirect],redirect_1228['projection_before_sha256'][identity_redirect])
+   approved[identity_redirect]=redirect_1228['projection_after_sha256'][identity_redirect]
   redirect_g25f_1222=SCOPE['gemini_35_flash_lite_batch_cache_1222_redirect_extension']
   self.assertEqual(redirect_g25f_1222['base_release'],'gemini_25_retirement_2026_12_01_extension')
   identity_g25f='google-gemini/gemini-2.5-flash'
@@ -1063,6 +1071,7 @@ class ClosureScopeTests(unittest.TestCase):
   approved[identity_g25f]=redirect_g25f_1222['projection_after_sha256'][identity_g25f]
   apply_reverify_1105(self,approved,before_sol_list_price(current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models']),'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'])
   apply_sol_list_price_1202(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
+  apply_sol_reverify_1228(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   apply_spark_13_contributor_1217(self,approved,current,'data/pricing-v2-preview/generated/model-pricing.v2.json',lambda d:d['models'],'projection')
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['id']=='gpt-6-luna')['pricingComponents'][0]['amount']='999'
