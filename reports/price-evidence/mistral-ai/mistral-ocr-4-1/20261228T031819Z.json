@@ -1,0 +1,78 @@
+{
+  "model": "mistral-ai/mistral-ocr-4-1",
+  "captured_at": "20261228T031819Z",
+  "expect": [],
+  "pages": [
+    {
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "http_status": 200,
+      "text_sha256": "1f4f2da4911c83c74e9277b78f8eae33e511a55c29fca29c336fda4f2633ab24",
+      "passages": [
+        "Generalist models Text and multimodal models for broad reasoning, coding, tool use, and agentic tasks. USD ( $",
+        "$ ) EUR ( €",
+        "€ ) Prices /M Tokens Standard Batch",
+        "OCR Models Models for document understanding, text extraction, and structured OCR outputs. USD ( $",
+        "Audio models Models for speech transcription, realtime transcription, and speech generation. USD ( $",
+        "$ 0.0035 /Min - -",
+        "$ 0.008 /Min - -",
+        "$ 0.004 /Min - -",
+        "$ 13 /M Chars - -",
+        "$ 0.004 /Min - $",
+        "Embedding models Models that turn text or code into vectors for retrieval and similarity search. USD ( $"
+      ],
+      "missing_expected": []
+    },
+    {
+      "url": "https://docs.mistral.ai/models/ocr-4-1",
+      "http_status": 200,
+      "text_sha256": "2bcf209f8e06cbada949d6c862d49a424f1668118b177230c02b306b6690acfe",
+      "passages": [
+        "price i USD ( $",
+        "$ ) EUR ( €"
+      ],
+      "missing_expected": []
+    },
+    {
+      "url": "https://docs.mistral.ai/resources/changelogs",
+      "http_status": 200,
+      "text_sha256": "d0a48a2c0d2995590ee4f3d79fc1c54bf3608eb904b6213e4bf74d5874ebe9ac",
+      "passages": [],
+      "missing_expected": []
+    },
+    {
+      "url": "https://docs.mistral.ai/api/endpoint/ocr",
+      "http_status": 200,
+      "text_sha256": "afce016532949844e05b746619184dca428948f6d8a98ba5b05926054b63a20d",
+      "passages": [
+        "#### Abstract \\n Real-world machine learning deployments are characterized by mismatches between the source (training) and target (test) distributions that may cause performance drops. In this work, we investigate methods for predicting the target domain accuracy using only labeled source data and unlabeled target data. We propose Average Thresholded Confidence (ATC), a practical method that learns a threshold on the model's confidence, predicting accuracy as the fraction of unlabeled examples f"
+      ],
+      "missing_expected": []
+    },
+    {
+      "url": "https://docs.mistral.ai/resources/known-limitations",
+      "http_status": 200,
+      "text_sha256": "33938b5bdd42995659e5e79ce4385ffae7123501d0fe11d4f28fdba3a4234094",
+      "passages": [
+        "429 Too Many Requests . Requests per second and tokens per minute",
+        "Requests per second and tokens per minute are enforced independently. Limits apply per organization.",
+        "Function calling Copy section link Maximum number of tools per request: 128 .",
+        "Maximum image size: 20 MB per image. Supported formats: PNG, JPG, JPEG, GIF, WEBP. Maximum images per request depends on the model and total token budget.",
+        "per image. Supported formats: PNG, JPG, JPEG, GIF, WEBP. Maximum images per request depends on the model and total token budget. Images are resized internally; very small images may lose detail. Audio transcription",
+        "Mistral OCR rate limits Copy section link Mistral OCR has two rate limits that apply together: pages per minute and requests per minute. A request fails with HTTP 429 when it exceeds either one. To check your current limits, refer to Rate limits . Each request uses pages from this budget. The following table shows how Mistral OCR counts the pages of each file type:",
+        "Value x-ratelimit-limit-ocr-pages-minute Number of pages allowed per minute x-ratelimit-remaining-ocr-pages-minute Number of pages left in the current one-minute window"
+      ],
+      "missing_expected": []
+    }
+  ],
+  "changes_since_previous": [
+    {
+      "url": "https://docs.mistral.ai/resources/known-limitations",
+      "added": [
+        "Mistral OCR rate limits Copy section link Mistral OCR has two rate limits that apply together: pages per minute and requests per minute. A request fails with HTTP 429 when it exceeds either one. To check your current limits, refer to Rate limits . Each request uses pages from this budget. The following table shows how Mistral OCR counts the pages of each file type:",
+        "Value x-ratelimit-limit-ocr-pages-minute Number of pages allowed per minute x-ratelimit-remaining-ocr-pages-minute Number of pages left in the current one-minute window"
+      ],
+      "removed": []
+    }
+  ],
+  "previous_capture": "20261202T035106Z"
+}
