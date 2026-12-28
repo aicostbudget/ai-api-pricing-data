@@ -360,7 +360,7 @@ class HuggingFaceExportTests(unittest.TestCase):
         self.assertNotIn("grok-3", non_verified_ids)
         self.assertEqual(
             {record["verification_status"] for record in non_verified},
-            {"verified", "review_required", "partially_verified"},
+            {"review_required", "partially_verified"},
         )
 
     def test_grok_4_3_tiers_match_public_website_projection(self):

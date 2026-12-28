@@ -1090,6 +1090,66 @@ def row_effective_at(
     return existing_effective_at
 
 
+# These input-only models have evidence but no selectable text or structured default.
+EMBEDDING_EVIDENCE_IDS = frozenset({
+    "cohere/embed-v5.0-fast",
+    "cohere/embed-v5.0-pro",
+    "google-gemini/gemini-embedding-001",
+    "google-gemini/gemini-embedding-2",
+    "mistral-ai/codestral-embed-2505",
+    "mistral-ai/mistral-embed-2312",
+    "openai/text-embedding-3-large",
+    "openai/text-embedding-3-small",
+    "openai/text-embedding-ada-002",
+})
+
+
+def embedding_evidence(model_id, records, components, canonical, refs, sources, effective_at):
+    """Require one observation shared by every published mode, without selecting a price."""
+    def reject():
+        raise ValueError(f"inconsistent embedding evidence: {model_id}")
+
+    if not canonical or not records or not components:
+        reject()
+    source_records = {r["id"]: r for r in canonical.get("price_records", [])
+                      if r["pricing_status"] != "historical"}
+    if set(source_records) != {r["pricingId"] for r in records}:
+        reject()
+    if any(c["unit"] != "per_1m_tokens" or c["component"] not in {"input", "cached_input"}
+           for c in components):
+        reject()
+    expected = {(r["id"], c["id"], c["component"], c["modality"], c["unit"], r["currency"], parse_decimal(str(c["amount"])))
+                for r in source_records.values() for c in r["charges"]}
+    actual = {(c["pricingId"], c["chargeId"], c["component"], c["modality"], c["unit"], c["currency"], parse_decimal(str(c["amount"])))
+              for c in components}
+    if expected != actual or len(actual) != len(components):
+        reject()
+    observations = set()
+    for record in records:
+        source = source_records[record["pricingId"]]
+        links = tuple(sorted(record["sourceRefs"]))
+        if (record["pricingStatus"] != "current" or source["pricing_status"] != "current"
+                or not current_effective(record, effective_at)
+                or record["processingMode"] not in {"standard", "batch"}
+                or record["effectiveFrom"] != source["effective_from"]
+                or record["effectiveUntil"] != source["effective_until"]
+                or record["verificationStatus"] != "verified" or source["verification_status"] != "verified"
+                or record["processingMode"] != source["processing_mode"]
+                or not links or not set(links).issubset(refs)
+                or {sources[ref]["url"] for ref in links} != set(source["source_refs"])
+                or not record.get("verifiedAt") or not record.get("checkedAt")
+                or record["verifiedAt"] != source["verified_at"]
+                or record["checkedAt"] != source["checked_at"]):
+            reject()
+        observations.add((record["verifiedAt"], record["checkedAt"], links))
+    if len(observations) != 1:
+        reject()
+    verified, checked, links = observations.pop()
+    if verified != canonical["last_verified_at"] or checked != canonical["accessed_at"]:
+        reject()
+    return verified, checked, list(links)
+
+
 def projection_row(
     identity: dict[str, Any],
     model_by_id: dict[str, dict[str, Any]],
@@ -1355,6 +1415,21 @@ def projection_row(
         if existing_row.get("checkedAt") and (not checked_at or existing_row["checkedAt"] > checked_at):
             checked_at = existing_row["checkedAt"]
             checked_source_refs = sorted(ref for ref in existing_row.get("checkedSourceRefs", []) if ref in refs)
+    # Strict V2-only audits intentionally supply no public evidence map.
+    if (public_verification_by_internal_id and identity["internalId"] in EMBEDDING_EVIDENCE_IDS
+            and identity["identityType"] == "canonical_model"
+            and identity["lifecycleStatus"] == "active"
+            and identity["verificationStatus"] == "verified"
+            and not identity.get("billingModelInternalId") and not identity.get("aliasTargetInternalId")
+            and not default_safe and not authoritative_price and not selected_batch_price):
+        verified_at, checked_at, verified_source_refs = embedding_evidence(
+            identity["internalId"], price_records, pricing_components, public_verification, refs, sources_by_id, effective_at,
+        )
+        for field, stamp in (("verifiedAt", verified_at), ("checkedAt", checked_at)):
+            prior = (existing_row or {}).get(field)
+            if prior and parse_effective_at(prior) > parse_effective_at(stamp):
+                raise ValueError(f"embedding evidence would regress {field}: {identity['internalId']}")
+        checked_source_refs = list(verified_source_refs)
     context_window_tokens = (model or {}).get("contextWindowTokens")
     cache_eligibility = project_cache_eligibility(model, sources_by_id)
     conditional_usage_allowances = project_conditional_usage_allowances(model, sources_by_id)
