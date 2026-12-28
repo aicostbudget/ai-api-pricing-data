@@ -353,7 +353,15 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
         self.assertEqual(len(grok46["pricingTiers"]), 2)
         self.assertNotIn("redirectedBilling", grok46)
         self.assertEqual(self.by_internal["xai/grok-4.5"]["lifecycleStatus"], "active")
-        self.assertEqual(self.by_internal["xai/grok-build-0.1"]["status"], "active")
+        build = self.by_internal["xai/grok-build-0.1"]
+        self.assertEqual((build["status"], build["lifecycleStatus"], build["retirementDate"]), ("retired", "retired", "2026-11-19"))
+        self.assertFalse(build["defaultSafe"])
+        self.assertIsNone(build["selectedBillingPriceRecordId"])
+        self.assertIsNone(build["selectedPriceRecordId"])
+        self.assertEqual(build["governanceClass"], "HISTORICAL_REFERENCE")
+        self.assertEqual(len(build["pricingTiers"]), 2)
+        self.assertEqual(len(build["pricingComponents"]), 6)
+        self.assertTrue(all(not p["calculationDefault"] and p["pricingStatus"] == "historical" for p in build["priceRecords"]))
 
     def test_redirected_billing_is_owned_by_declared_redirect_identities(self):
         owners = [

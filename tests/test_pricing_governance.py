@@ -158,12 +158,18 @@ class PricingGovernanceTests(unittest.TestCase):
         self.assertEqual(
             {row["canonicalInternalId"] for row in rows},
             {"anthropic/claude-opus-4.1", "anthropic/claude-sonnet-4", "openai/gpt-4.1", "openai/gpt-4.1-mini", "openai/gpt-4.1-nano"}
-            | verified_retirements,
+            | verified_retirements | {"xai/grok-build-0.1"},
             "FALLBACK_SET_MISMATCH: expected audited compatibility and retired historical rows",
         )
         for row in rows:
             internal_id = row["canonicalInternalId"]
             public = self.hf[f"{row['provider']}/{row['id']}"]
+            if internal_id == "xai/grok-build-0.1":
+                self.assertEqual(public["status"], "retired")
+                self.assertEqual(public["last_verified_at"], "2026-09-02")
+                self.assertEqual(len(public["pricing_tiers"]), 2)
+                self.assertEqual(len(public["pricing_components"]), 6)
+                continue
             if internal_id in verified_retirements:
                 self.assertEqual((row["lifecycleStatus"], row["verificationStatus"]), ("retired", "verified"))
                 self.assertFalse(row["defaultSafe"])
@@ -271,7 +277,7 @@ class PricingGovernanceTests(unittest.TestCase):
 
     def test_verified_projection_requires_official_evidence(self):
         rows = [row for row in self.projection.values() if row["governanceClass"] == "VERIFIED_PROJECTION"]
-        self.assertEqual(len(rows), 5, "VERIFIED_PROJECTION_COUNT_MISMATCH")
+        self.assertEqual(len(rows), 4, "VERIFIED_PROJECTION_COUNT_MISMATCH")
         for row in rows:
             internal_id = row["canonicalInternalId"]
             self.assertEqual(row["verificationStatus"], "verified", f"PROMOTION_WITHOUT_VERIFICATION: {internal_id}")
@@ -293,7 +299,6 @@ class PricingGovernanceTests(unittest.TestCase):
             "google-gemini/gemini-3-flash-preview",
             "google-gemini/gemini-3.1-pro-preview",
             "openai/chatgpt-chat-latest",
-            "xai/grok-build-0.1",
         }
         self.assertTrue(promoted.issubset(self.canonical))
         self.assertEqual(

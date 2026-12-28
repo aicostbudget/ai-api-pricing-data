@@ -1547,9 +1547,20 @@ def projection_row(
     row.update(resolve_projection_metadata(identity, sources_by_id))
     row.update(governance_metadata(identity, row, website_row, excluded_reasons, merged_sources))
 
-    pricing_tiers = build_canonical_pricing_tiers(
-        prices_by_model.get(identity["internalId"], [])
-    )
+    model_prices = prices_by_model.get(identity["internalId"], [])
+    pricing_tiers = build_canonical_pricing_tiers(model_prices)
+    # Archived Website tiers are display evidence, never a current price selection.
+    if display_historical and identity["internalId"] == "xai/grok-build-0.1":
+        archived = [p for p in model_prices if p.get("tierSelection") and p["processingMode"] == "standard"]
+        if len(archived) != 2 or not all(
+            p["pricingStatus"] == "historical" and not p["calculationDefault"]
+            and p["verificationStatus"] == "verified" for p in archived
+        ):
+            raise ValueError(f"Incomplete archived tiers for {identity['internalId']}")
+        pricing_tiers = [project_canonical_tier(p) for p in sorted(archived, key=lambda p: p["pricingId"])]
+        row.update(verificationStatus="verified", verifiedAt=archived[0]["verifiedAt"], checkedAt=archived[0]["checkedAt"],
+                   verifiedSourceRefs=sorted(archived[0]["sourceRefs"]), checkedSourceRefs=sorted(archived[0]["sourceRefs"]),
+                   selectedPriceEffectiveFrom=archived[0]["effectiveFrom"], selectedPriceEffectiveUntil=identity["retirementDate"])
     if pricing_tiers:
         row["pricingTiers"] = pricing_tiers
 

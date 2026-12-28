@@ -1869,7 +1869,7 @@ def validate_website_pricing_tiers(website: dict[str, Any]) -> list[dict[str, An
 
         for field, expected in (
             ("processing_mode", "standard"),
-            ("pricing_status", "current"),
+            ("pricing_status", "historical" if model_id == "grok-build-0.1" and website.get("status") == "retired" else "current"),
             ("threshold_token_basis", "total_prompt_tokens"),
             ("currency", "USD"),
             ("unit", "1M tokens"),
@@ -2366,18 +2366,25 @@ def build_website_tier_price_records(
     tiers = validate_website_pricing_tiers(website)
     if tiers is None:
         return None
-    return [
-        build_tier_price_record(
+    records = []
+    for tier in tiers:
+        # Keep the original IDs in archived references, including all charge IDs.
+        archived = tier["pricing_status"] == "historical"
+        record = build_tier_price_record(
             model_internal_id,
-            tier,
+            {**tier, "pricing_status": "current"} if archived else tier,
             effective_from=website.get("lastUpdated"),
             source_refs=source_refs,
             billing_note=website.get("priceNote", ""),
             verification=verification,
             source_dataset_ids={"publicDatasetIds": [], "websiteIds": [website["id"]]},
         )
-        for tier in tiers
-    ]
+        if archived:
+            record.update(pricingStatus="historical", calculationDefault=False,
+                          effectiveUntil=website["retirementDate"],
+                          verifiedAt=website["lastVerifiedAt"], checkedAt=website["lastCheckedAt"])
+        records.append(record)
+    return records
 
 
 def price_lookup(record: dict[str, Any]) -> dict[str, str | None]:

@@ -590,6 +590,11 @@ def build_public_records(
 
         if legacy is None:
             continue
+        tiers = []
+        if row["lifecycleStatus"] == "retired" and not row.get("billingModelInternalId"):
+            tiers = public_pricing_tiers(row, date_only(row.get("verifiedAt")), date_only(row.get("checkedAt")))
+        warning = (f"Retired on {row['retirementDate']}. These legacy fallback prices are for historical reference only and must not be treated as V2 verified pricing."
+                   if tiers else fallback_warning(row))
         records.append(
             {
                 "provider_id": row["provider"],
@@ -609,9 +614,9 @@ def build_public_records(
                 "checked_at": date_only(row.get("checkedAt")),
                 "effective_from": row.get("selectedPriceEffectiveFrom"),
                 "effective_until": row.get("selectedPriceEffectiveUntil"),
-                "notes": public_note(row, fallback_warning(row), legacy),
-                "pricing_tier_count": 0,
-                "pricing_tiers": [],
+                "notes": public_note(row, warning, legacy),
+                "pricing_tier_count": len(tiers),
+                "pricing_tiers": tiers,
                 "time_pricing": row.get("timePricing"),
                 "pricing_components": components,
                 **billing,

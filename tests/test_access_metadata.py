@@ -125,7 +125,7 @@ class AccessMetadataTests(unittest.TestCase):
             row = rows["anthropic/" + mid]; self.assertEqual(row["accessStatus"], "restricted"); self.assertEqual(row["lifecycleStatus"], "active")
         for mid in ["gemini-2.5-flash", "gemini-2.5-pro"]:
             row = rows["google-gemini/" + mid]; self.assertEqual(row["accessStatus"], "existing_users_only"); self.assertIn("previously actively used this exact model", row["accessEvidence"][0]["scope"]); self.assertEqual(row["lifecycleStatus"], "retired")
-        self.assertEqual(rows["xai/grok-build-0.1"]["accessStatus"], "public")
+        self.assertEqual(rows["xai/grok-build-0.1"]["accessStatus"], "unknown")
         self.assertEqual(rows["google-gemini/gemini-3-flash-preview"]["accessStatus"], "public")
         self.assertEqual(rows["google-gemini/gemini-3-flash-preview"]["releaseStage"], "preview")
 
@@ -161,7 +161,7 @@ class AccessMetadataTests(unittest.TestCase):
         registry = {r["internalId"]:r for r in json.loads((ROOT / "api/v1/meta.json").read_text())["modelAccess"]}
         for internal_id in ["anthropic/claude-mythos-5","google-gemini/gemini-3-flash-preview","google-gemini/gemini-3.1-pro-preview","openai/chatgpt-chat-latest","xai/grok-build-0.1"]:
             self.assertEqual(registry[internal_id]["accessAuthority"]["kind"],"website_only_seed")
-            self.assertTrue(registry[internal_id]["accessEvidence"])
+            self.assertEqual(bool(registry[internal_id]["accessEvidence"]), internal_id != "xai/grok-build-0.1")
 
 
     def test_generator_alias_inheritance_requires_explicit_reviewed_scope(self):

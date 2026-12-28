@@ -18616,22 +18616,28 @@
     "afterVerificationStatus": "verified",
     "beforeEvidenceCompleteness": "complete",
     "beforeVerificationStatus": "verified",
-    "blocker": [],
-    "businessCriticality": "production_default_candidate",
-    "currentEffective": true,
+    "blocker": [
+      "criticality_historical",
+      "lifecycle_retired",
+      "not_current_effective",
+      "not_production_default_candidate",
+      "unresolved_pricing_conflict"
+    ],
+    "businessCriticality": "historical",
+    "currentEffective": false,
     "currentPrices": {
       "cached_input": "0.2",
       "input": "1",
       "output": "2"
     },
-    "defaultSafe": true,
+    "defaultSafe": false,
     "modelInternalId": "xai/grok-build-0.1",
     "officialEvidence": [],
     "phase25VerifiedAt": null,
     "pricingId": "price:xai/grok-build-0.1:standard:short:current",
     "priorityClass": "not_partial",
     "provider": "xai",
-    "reason": "Default-safe gate passed.",
+    "reason": "Default-safe gate blocked by: criticality_historical, lifecycle_retired, not_current_effective, not_production_default_candidate, unresolved_pricing_conflict",
     "sourceRefs": [
       "source:xai:docs-x-ai-developers-pricing-text-api"
     ],
@@ -18643,10 +18649,14 @@
     "beforeEvidenceCompleteness": "complete",
     "beforeVerificationStatus": "verified",
     "blocker": [
-      "not_production_default_candidate"
+      "criticality_historical",
+      "lifecycle_retired",
+      "not_current_effective",
+      "not_production_default_candidate",
+      "unresolved_pricing_conflict"
     ],
-    "businessCriticality": "production_secondary",
-    "currentEffective": true,
+    "businessCriticality": "historical",
+    "currentEffective": false,
     "currentPrices": {
       "cached_input": "0.4",
       "input": "2",
@@ -18659,7 +18669,7 @@
     "pricingId": "price:xai/grok-build-0.1:standard:long:current",
     "priorityClass": "not_partial",
     "provider": "xai",
-    "reason": "Default-safe gate blocked by: not_production_default_candidate",
+    "reason": "Default-safe gate blocked by: criticality_historical, lifecycle_retired, not_current_effective, not_production_default_candidate, unresolved_pricing_conflict",
     "sourceRefs": [
       "source:xai:docs-x-ai-developers-pricing-text-api"
     ],

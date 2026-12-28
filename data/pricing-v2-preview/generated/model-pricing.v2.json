@@ -123149,32 +123149,15 @@
     {
       "accessAuthority": {
         "baseRevision": "64adba20735ee089044da8bdfaa274cbe505375a",
-        "factSha256": "181f3db02464ffacfc4c53b933910068a543d91b4284d3da4ffed9e7d334462b",
+        "factSha256": "8bf496419b2986988c69c611a7a78cd895e65324a098674f7feda69d144f16f7",
         "kind": "website_only_seed",
         "revisionScope": "base_revision_plus_fact_digest"
       },
-      "accessCheckedAt": "2026-10-07T04:26:40Z",
-      "accessEvidence": [
-        {
-          "claimType": "official_access_public",
-          "officialModelId": "grok-build-0.1",
-          "scope": "Exact API model has a positive ordinary Tier 0 rate limit; Grok Build is currently public beta, not historical early access.",
-          "sourceRef": "source:xai:docs-x-ai-developers-rate-limits",
-          "title": "grok-build-0.1 official model access documentation",
-          "url": "https://docs.x.ai/developers/rate-limits"
-        },
-        {
-          "claimType": "official_access_public",
-          "officialModelId": "grok-build-0.1",
-          "scope": "Exact API model has a positive ordinary Tier 0 rate limit; Grok Build is currently public beta, not historical early access.",
-          "sourceRef": "source:xai:docs-x-ai-developers-models-grok-build-0-1",
-          "title": "xai ordinary API access requirements",
-          "url": "https://docs.x.ai/developers/models/grok-build-0.1"
-        }
-      ],
-      "accessStatus": "public",
+      "accessCheckedAt": null,
+      "accessEvidence": [],
+      "accessStatus": "unknown",
       "aliasTargetInternalId": null,
-      "availability": "Coding",
+      "availability": "Retired",
       "batchInputPrice": null,
       "batchOutputPrice": null,
       "billingModelInternalId": null,
@@ -123189,8 +123172,11 @@
         }
       ],
       "bindingStatus": "approved",
-      "blockedFromDefaultReasons": [],
-      "cachedInputPrice": 0.2,
+      "blockedFromDefaultReasons": [
+        "missing_verified_current_price",
+        "retired_identity"
+      ],
+      "cachedInputPrice": null,
       "canonicalInternalId": "xai/grok-build-0.1",
       "checkedAt": "2026-09-02T05:13:28Z",
       "checkedSourceRefs": [
@@ -123205,63 +123191,65 @@
         "text",
         "default_context_class"
       ],
-      "defaultSafe": true,
+      "defaultSafe": false,
       "deprecationDate": null,
-      "governanceClass": "VERIFIED_PROJECTION",
+      "governanceClass": "HISTORICAL_REFERENCE",
       "governanceDetails": null,
-      "governanceReason": "official_evidence_verified_projection_pending_canonical_review",
+      "governanceReason": "retired_identity_retained_with_legacy_historical_price",
       "governanceSourceCandidateIds": [
         "xai/grok-build-0.1"
       ],
       "id": "grok-build-0.1",
       "identityType": "canonical_model",
-      "inputPrice": 1,
-      "lifecycleStatus": "active",
+      "inputPrice": null,
+      "lifecycleStatus": "retired",
       "model": "Grok Build 0.1",
       "officialSourceUrl": "https://docs.x.ai/developers/pricing#text-api",
-      "outputPrice": 2,
+      "outputPrice": null,
       "priceRecords": [
         {
           "calculationDefault": false,
-          "checkedAt": null,
+          "checkedAt": "2026-09-02T05:13:28Z",
           "contextClass": "long",
           "effectiveFrom": "2026-07-03",
-          "effectiveUntil": null,
+          "effectiveUntil": "2026-11-19",
           "pricingId": "price:xai/grok-build-0.1:standard:long:current",
-          "pricingStatus": "current",
+          "pricingStatus": "historical",
           "processingMode": "standard",
           "sourceRefs": [
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": null
+          "verifiedAt": "2026-09-02T05:13:28Z"
         },
         {
-          "calculationDefault": true,
-          "checkedAt": null,
+          "calculationDefault": false,
+          "checkedAt": "2026-09-02T05:13:28Z",
           "contextClass": "short",
           "effectiveFrom": "2026-07-03",
-          "effectiveUntil": null,
+          "effectiveUntil": "2026-11-19",
           "pricingId": "price:xai/grok-build-0.1:standard:short:current",
-          "pricingStatus": "current",
+          "pricingStatus": "historical",
           "processingMode": "standard",
           "sourceRefs": [
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "verificationStatus": "verified",
-          "verifiedAt": null
+          "verifiedAt": "2026-09-02T05:13:28Z"
         }
       ],
       "pricingComponents": [
         {
           "amount": "0.4",
+          "billingNote": "Retired on November 19, 2026. Historical rates only. https://docs.grok.com/developers/release-notes",
           "calculationDefault": false,
           "chargeId": "price:xai/grok-build-0.1:standard:long:current:cached_input:text:per_1m_tokens",
+          "checkedAt": "2026-09-02T05:13:28Z",
           "component": "cached_input",
           "condition": {
             "contextClass": "long",
             "effectiveFrom": "2026-07-03",
-            "effectiveUntil": null,
+            "effectiveUntil": "2026-11-19",
             "processingMode": "standard",
             "promptTokenThreshold": 200000,
             "regionPolicy": "global",
@@ -123279,17 +123267,20 @@
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "unit": "per_1m_tokens",
-          "verificationStatus": "verified"
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-09-02T05:13:28Z"
         },
         {
           "amount": "2",
+          "billingNote": "Retired on November 19, 2026. Historical rates only. https://docs.grok.com/developers/release-notes",
           "calculationDefault": false,
           "chargeId": "price:xai/grok-build-0.1:standard:long:current:input:text:per_1m_tokens",
+          "checkedAt": "2026-09-02T05:13:28Z",
           "component": "input",
           "condition": {
             "contextClass": "long",
             "effectiveFrom": "2026-07-03",
-            "effectiveUntil": null,
+            "effectiveUntil": "2026-11-19",
             "processingMode": "standard",
             "promptTokenThreshold": 200000,
             "regionPolicy": "global",
@@ -123307,17 +123298,20 @@
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "unit": "per_1m_tokens",
-          "verificationStatus": "verified"
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-09-02T05:13:28Z"
         },
         {
           "amount": "4",
+          "billingNote": "Retired on November 19, 2026. Historical rates only. https://docs.grok.com/developers/release-notes",
           "calculationDefault": false,
           "chargeId": "price:xai/grok-build-0.1:standard:long:current:output:text:per_1m_tokens",
+          "checkedAt": "2026-09-02T05:13:28Z",
           "component": "output",
           "condition": {
             "contextClass": "long",
             "effectiveFrom": "2026-07-03",
-            "effectiveUntil": null,
+            "effectiveUntil": "2026-11-19",
             "processingMode": "standard",
             "promptTokenThreshold": 200000,
             "regionPolicy": "global",
@@ -123335,17 +123329,20 @@
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "unit": "per_1m_tokens",
-          "verificationStatus": "verified"
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-09-02T05:13:28Z"
         },
         {
           "amount": "0.2",
-          "calculationDefault": true,
+          "billingNote": "Retired on November 19, 2026. Historical rates only. https://docs.grok.com/developers/release-notes",
+          "calculationDefault": false,
           "chargeId": "price:xai/grok-build-0.1:standard:short:current:cached_input:text:per_1m_tokens",
+          "checkedAt": "2026-09-02T05:13:28Z",
           "component": "cached_input",
           "condition": {
             "contextClass": "short",
             "effectiveFrom": "2026-07-03",
-            "effectiveUntil": null,
+            "effectiveUntil": "2026-11-19",
             "processingMode": "standard",
             "promptTokenThreshold": 200000,
             "regionPolicy": "global",
@@ -123363,17 +123360,20 @@
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "unit": "per_1m_tokens",
-          "verificationStatus": "verified"
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-09-02T05:13:28Z"
         },
         {
           "amount": "1",
-          "calculationDefault": true,
+          "billingNote": "Retired on November 19, 2026. Historical rates only. https://docs.grok.com/developers/release-notes",
+          "calculationDefault": false,
           "chargeId": "price:xai/grok-build-0.1:standard:short:current:input:text:per_1m_tokens",
+          "checkedAt": "2026-09-02T05:13:28Z",
           "component": "input",
           "condition": {
             "contextClass": "short",
             "effectiveFrom": "2026-07-03",
-            "effectiveUntil": null,
+            "effectiveUntil": "2026-11-19",
             "processingMode": "standard",
             "promptTokenThreshold": 200000,
             "regionPolicy": "global",
@@ -123391,17 +123391,20 @@
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "unit": "per_1m_tokens",
-          "verificationStatus": "verified"
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-09-02T05:13:28Z"
         },
         {
           "amount": "2",
-          "calculationDefault": true,
+          "billingNote": "Retired on November 19, 2026. Historical rates only. https://docs.grok.com/developers/release-notes",
+          "calculationDefault": false,
           "chargeId": "price:xai/grok-build-0.1:standard:short:current:output:text:per_1m_tokens",
+          "checkedAt": "2026-09-02T05:13:28Z",
           "component": "output",
           "condition": {
             "contextClass": "short",
             "effectiveFrom": "2026-07-03",
-            "effectiveUntil": null,
+            "effectiveUntil": "2026-11-19",
             "processingMode": "standard",
             "promptTokenThreshold": 200000,
             "regionPolicy": "global",
@@ -123419,10 +123422,11 @@
             "source:xai:docs-x-ai-developers-pricing-text-api"
           ],
           "unit": "per_1m_tokens",
-          "verificationStatus": "verified"
+          "verificationStatus": "verified",
+          "verifiedAt": "2026-09-02T05:13:28Z"
         }
       ],
-      "pricingSourceType": "verified_website_seed_price",
+      "pricingSourceType": "legacy_historical_fallback",
       "pricingTiers": [
         {
           "cachedInputPrice": 0.4,
@@ -123449,7 +123453,7 @@
         {
           "cachedInputPrice": 0.2,
           "cachedPromptTokensIncluded": true,
-          "calculationDefault": true,
+          "calculationDefault": false,
           "comparison": "less_than",
           "contextClass": "short",
           "currency": "USD",
@@ -123474,24 +123478,24 @@
       "redirectTargetInternalId": null,
       "releaseSourceRef": null,
       "releaseSourceUrl": null,
-      "releaseStage": "stable",
+      "releaseStage": "legacy",
       "releasedAt": null,
       "replacementInternalId": null,
-      "retirementDate": null,
+      "retirementDate": "2026-11-19",
       "routingBehavior": "direct",
       "routingDetails": {},
       "selectedBatchPriceRecordId": null,
-      "selectedBillingPriceRecordId": "price:xai/grok-build-0.1:standard:short:current",
+      "selectedBillingPriceRecordId": null,
       "selectedPriceEffectiveFrom": "2026-07-03",
-      "selectedPriceEffectiveUntil": null,
-      "selectedPriceRecordId": "price:xai/grok-build-0.1:standard:short:current",
+      "selectedPriceEffectiveUntil": "2026-11-19",
+      "selectedPriceRecordId": null,
       "sourceRefs": [
         "source:xai:docs-x-ai-developers-pricing-text-api"
       ],
       "sourceUrls": [
         "https://docs.x.ai/developers/pricing#text-api"
       ],
-      "status": "active",
+      "status": "retired",
       "verificationStatus": "verified",
       "verifiedAt": "2026-09-02T05:13:28Z",
       "verifiedSourceRefs": [
