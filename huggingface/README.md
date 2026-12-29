@@ -38,11 +38,11 @@ configs:
 
 # LLM API Pricing Dataset
 
-AICostBudget publishes AI API prices from official provider sources, including OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Cohere, Moonshot AI, Alibaba Qwen, and Meta. The dataset covers token rates and charges per page, character, image, and other units. See `meta.json` for the record count, provider count, and generation time of this export.
+AICostBudget publishes AI API prices from official provider sources across 17 providers and cloud billing scopes, including OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Cohere, Moonshot AI, Alibaba Qwen, and Meta. This Hugging Face distribution exports the public Website Pricing V2 projection (180+ public pricing records; 184 rows as of 2026-12-29), while the upstream canonical repository tracks 220+ models (227 canonical models and 89 official sources as of 2026-12-29, including active, preview, deprecated, and retired entries). The dataset covers token rates and charges per page, character, image, and other units. See `meta.json` for the exact record count, provider count, and generation time of the current export.
 
 | | |
 | --- | --- |
-| Rows | One row per public pricing record, including deprecated and retired models |
+| Rows | One row per public pricing record (184 rows as of 2026-12-29; see `meta.json`), including deprecated and retired models. Upstream canonical repo tracks 227 models across 17 providers. |
 | Prices | Input, cached input, and output per 1M tokens in USD, plus non-token units such as pages, characters, and images |
 | Beyond list prices | Cache, batch, long-context tiers, multimodal, and time-of-day pricing in `prices.json` / `prices.csv` |
 | Evidence | Each row links to an official source and shows when it was checked. The verification date can be blank. Unknown prices stay empty and are never treated as zero. |
