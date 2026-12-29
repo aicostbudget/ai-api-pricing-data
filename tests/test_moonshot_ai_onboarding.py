@@ -40,7 +40,7 @@ class MoonshotAIOnboardingTests(unittest.TestCase):
         provider = self.providers["moonshot-ai"]
         self.assertEqual(provider["display_name"], "Moonshot AI")
         self.assertTrue(provider["pricing_url"].startswith("https://platform.kimi.ai/"))
-        expected = {"kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "kimi-k3", "kimi-k2.7-code", "kimi-k2.6"}
+        expected = {"kimi-k3.2-flash", "kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "kimi-k3", "kimi-k2.7-code", "kimi-k2.6"}
         self.assertEqual(
             {model_id for provider_id, model_id in self.canonical if provider_id == "moonshot-ai"},
             expected,

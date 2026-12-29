@@ -25056,6 +25056,84 @@
     "verifiedAt": "2026-12-22T14:23:55Z"
   },
   {
+    "availabilityRules": [],
+    "billingNote": "Standard Kimi API pricing. Cache-miss input is $0.30 per 1M tokens; 5-minute and 1-hour cache writes are $0.30 and $0.60; cached input is $0.006 (98% discount). K3.2 Flash always reasons (reasoning_effort low/medium/high/xhigh/max, default max), and reasoning content uses the normal billable output-token rate ($1.20 per 1M tokens) with no separate surcharge published. Pricing is flat across the 1M-token context with no context-length tiers.",
+    "calculationDefault": true,
+    "charges": [
+      {
+        "amount": "0.3",
+        "chargeId": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:input:text:per_1m_tokens",
+        "component": "input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.3",
+        "chargeId": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cache_write_5m:text:per_1m_tokens",
+        "component": "cache_write_5m",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.6",
+        "chargeId": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cache_write_1h:text:per_1m_tokens",
+        "component": "cache_write_1h",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "0.006",
+        "chargeId": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cached_input:text:per_1m_tokens",
+        "component": "cached_input",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      },
+      {
+        "amount": "1.2",
+        "chargeId": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:output:text:per_1m_tokens",
+        "component": "output",
+        "modality": "text",
+        "unit": "per_1m_tokens"
+      }
+    ],
+    "checkedAt": "2026-12-29T02:43:35Z",
+    "contextClass": "short",
+    "currency": "USD",
+    "defaultAvailabilityStatus": "available",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "modelInternalId": "moonshot-ai/kimi-k3.2-flash",
+    "priceAdjustments": [],
+    "pricingId": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+    "pricingStatus": "current",
+    "processingMode": "standard",
+    "promptTokenThreshold": null,
+    "regionPolicy": "global",
+    "regionSelector": {
+      "dataResidencies": [
+        "global"
+      ],
+      "endpointGeographies": [
+        "global"
+      ],
+      "pricingGeography": "global_base"
+    },
+    "sourceDatasetIds": {
+      "publicDatasetIds": [
+        "kimi-k3.2-flash"
+      ],
+      "websiteIds": []
+    },
+    "sourceRefs": [
+      "source:moonshot-ai:platform-kimi-ai-docs-guide-context-caching",
+      "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+      "source:moonshot-ai:platform-kimi-ai-docs-pricing-chat",
+      "source:moonshot-ai:www-kimi-ai-resources-kimi-k3-2-flash-pricing"
+    ],
+    "verificationStatus": "verified",
+    "verifiedAt": "2026-12-29T02:43:35Z"
+  },
+  {
     "billingNote": "Use this for ChatGPT-style chat-latest estimates only. Production API model IDs may differ.",
     "calculationDefault": false,
     "charges": [

@@ -837,6 +837,22 @@ def verify_gpt_63_astra_release_event_bytes(raw):
  return normalized,lines,rows
 
 
+def verify_kimi_k32_flash_event_bytes(raw):
+ normalized,lines,rows=event_lines_rows(raw)
+ ext=SCOPE['kimi_k32_flash_20261229_event_extension']
+ assert ext['base_release']=='gpt_realtime_21_20261223_event_extension'
+ assert hashlib.sha256(normalized).hexdigest()==ext['full_events_sha256']
+ [added]=[(line,row) for line,row in zip(lines,rows) if row['event_id']==ext['appended_event_id']]
+ line,row=added
+ assert hashlib.sha256(line).hexdigest()==ext['appended_event_sha256']
+ assert (row['provider_id'],row['model_id'],row['change_type'])==('moonshot-ai','kimi-k3.2-flash','model_added')
+ assert row['detected_at']=='2026-12-29'
+ assert row['new_prices']=={'input':0.3,'cached_input':0.006,'output':1.2}
+ _,_,base=verify_gpt_realtime_21_event_bytes(b''.join(item for item in lines if item!=line))
+ assert len(base)==ext['base_event_count']
+ return normalized,lines,rows
+
+
 def verify_gpt_realtime_21_event_bytes(raw):
  normalized,lines,rows=event_lines_rows(raw)
  ext=SCOPE['gpt_realtime_21_20261223_event_extension']
@@ -1135,7 +1151,7 @@ class ClosureScopeTests(unittest.TestCase):
   with self.assertRaisesRegex(AssertionError,'unapproved change: '+mistral['identity']):verify_rows(old,mutated,approved)
  def test_all_current_events_exact_and_correction_is_not_provider_event(self):
   verify_checkpoint(CHECKPOINT)
-  _,_,events=verify_gpt_realtime_21_event_bytes((ROOT/EVENTS_PATH).read_bytes())
+  _,_,events=verify_kimi_k32_flash_event_bytes((ROOT/EVENTS_PATH).read_bytes())
   self.assertFalse(any(e['model_id']=='gemini-2.5-flash-image' and e['detected_at']=='2026-10-09' for e in events))
  def test_event_digest_pinned_to_approved_commit(self):
   self.assertEqual(SCOPE['events_source_commit'],'1c7ec3eca94f0bfdc99b7ae18616bdce38be8833')
@@ -1145,7 +1161,9 @@ class ClosureScopeTests(unittest.TestCase):
  def test_e1_checkpoint_identity_scope_and_increment(self):
   self.assertEqual(len(SCOPE['event_checkpoints']),1);blob,rows=verify_checkpoint();self.assertEqual(len(blob.splitlines()),37);self.assertEqual(len(rows),37)
  def test_argon_release_is_the_38_event_base_of_the_mistral_release(self):
-  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_gpt_realtime_21_event_bytes(current)
+  current=(ROOT/EVENTS_PATH).read_bytes();_,lines,rows=verify_kimi_k32_flash_event_bytes(current)
+  kimi_id=SCOPE['kimi_k32_flash_20261229_event_extension']['appended_event_id']
+  _,lines,rows=verify_gpt_realtime_21_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id']!=kimi_id))
   rt21_ids=set(SCOPE['gpt_realtime_21_20261223_event_extension']['appended_event_ids'])
   _,lines,rows=verify_gpt_live_1_deprecation_event_bytes(b''.join(line for line,row in zip(lines,rows) if row['event_id'] not in rt21_ids))
   live1_ids=set(SCOPE['gpt_live_1_deprecation_20261223_event_extension']['appended_event_ids'])
@@ -1226,7 +1244,7 @@ class ClosureScopeTests(unittest.TestCase):
  def test_event_lf_and_crlf_have_same_approved_digest(self):
   historical=approved_event_bytes();self.assertEqual(verify_event_bytes(historical),historical);self.assertEqual(verify_event_bytes(historical.replace(b'\n',b'\r\n')),historical)
   current=checkpoint_event_bytes();self.assertEqual(verify_current_event_bytes(current)[0],current);self.assertEqual(verify_current_event_bytes(current.replace(b'\n',b'\r\n'))[0],current)
-  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_gpt_realtime_21_event_bytes(release)[0],release);self.assertEqual(verify_gpt_realtime_21_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
+  release=normalize_event_newlines((ROOT/EVENTS_PATH).read_bytes());self.assertEqual(verify_kimi_k32_flash_event_bytes(release)[0],release);self.assertEqual(verify_kimi_k32_flash_event_bytes(release.replace(b'\n',b'\r\n'))[0],release)
  def test_event_field_mutations_rejected(self):
   historical=approved_event_bytes();rows=[json.loads(line) for line in historical.splitlines()];self.assertEqual(encode(rows),historical)
   def fields(value,path=()):

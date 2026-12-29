@@ -1,0 +1,142 @@
+{
+  "access_checked_at": "2026-12-29T02:43:35Z",
+  "access_evidence": [
+    {
+      "claim_type": "official_access_public",
+      "official_model_id": "kimi-k3.2-flash",
+      "scope": "Exact hosted API model under ordinary Kimi platform API key/account requirements.",
+      "title": "kimi-k3.2-flash official model access documentation",
+      "url": "https://platform.kimi.ai/docs/models"
+    },
+    {
+      "claim_type": "official_access_public",
+      "official_model_id": "kimi-k3.2-flash",
+      "scope": "Exact hosted API model under ordinary Kimi platform API key/account requirements.",
+      "title": "Kimi K3.2 Flash official quickstart access requirements",
+      "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart"
+    }
+  ],
+  "access_status": "public",
+  "accessed_at": "2026-12-29T02:43:35Z",
+  "binding_evidence": [
+    {
+      "claim_type": "official_identity_binding",
+      "official_model_id": "kimi-k3.2-flash",
+      "reason": "Exact documented API ID on official Kimi API Platform model list and quickstart.",
+      "title": "kimi-k3.2-flash official identity documentation",
+      "url": "https://platform.kimi.ai/docs/models"
+    }
+  ],
+  "binding_status": "approved",
+  "context_window_tokens": 1048576,
+  "display_name": "Kimi K3.2 Flash",
+  "effective_from": null,
+  "last_verified_at": "2026-12-29T02:43:35Z",
+  "model_category": "multimodal reasoning",
+  "model_family": "Kimi",
+  "model_id": "kimi-k3.2-flash",
+  "notes": "Official API model ID kimi-k3.2-flash, Moonshot AI's first Flash model in the Kimi K3 series with a 1,048,576-token context window and native image and video inputs. Always-on thinking mode with reasoning_effort levels low, medium, high, xhigh, and max (default max). Cache writes cost $0.30 per 1M tokens for the default 5-minute TTL and $0.60 for the 1-hour TTL; cache hits cost $0.006. Batch API is currently documented only for kimi-k3.1-pro and kimi-k3; unknown values are not represented as zero.",
+  "official_source_url": "https://platform.kimi.ai/docs/pricing/chat",
+  "official_source_urls": [
+    "https://platform.kimi.ai/docs/models",
+    "https://platform.kimi.ai/docs/pricing/chat",
+    "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+    "https://platform.kimi.ai/docs/guide/context-caching",
+    "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing"
+  ],
+  "price_records": [
+    {
+      "billing_note": "Standard Kimi API pricing. Cache-miss input is $0.30 per 1M tokens; 5-minute and 1-hour cache writes are $0.30 and $0.60; cached input is $0.006 (98% discount). K3.2 Flash always reasons (reasoning_effort low/medium/high/xhigh/max, default max), and reasoning content uses the normal billable output-token rate ($1.20 per 1M tokens) with no separate surcharge published. Pricing is flat across the 1M-token context with no context-length tiers.",
+      "calculation_default": true,
+      "charges": [
+        {
+          "amount": "0.3",
+          "component": "input",
+          "id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.3",
+          "component": "cache_write_5m",
+          "id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cache_write_5m:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.6",
+          "component": "cache_write_1h",
+          "id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cache_write_1h:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "0.006",
+          "component": "cached_input",
+          "id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cached_input:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        },
+        {
+          "amount": "1.2",
+          "component": "output",
+          "id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:output:text:per_1m_tokens",
+          "modality": "text",
+          "unit": "per_1m_tokens"
+        }
+      ],
+      "checked_at": "2026-12-29T02:43:35Z",
+      "context_class": "short",
+      "currency": "USD",
+      "effective_from": null,
+      "effective_until": null,
+      "id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+      "pricing_status": "current",
+      "processing_mode": "standard",
+      "prompt_token_threshold": null,
+      "region_policy": {
+        "availability": {
+          "default": "available",
+          "rules": []
+        },
+        "data_residencies": [
+          "global"
+        ],
+        "endpoint_geographies": [
+          "global"
+        ],
+        "price_adjustments": [],
+        "pricing_geography": "global_base"
+      },
+      "source_refs": [
+        "https://platform.kimi.ai/docs/pricing/chat",
+        "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+        "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing",
+        "https://platform.kimi.ai/docs/guide/context-caching"
+      ],
+      "verification_status": "verified",
+      "verified_at": "2026-12-29T02:43:35Z"
+    }
+  ],
+  "pricing": {
+    "batch_input": null,
+    "batch_output": null,
+    "cache_write": 0.3,
+    "cache_write_1h": 0.6,
+    "cached_input": 0.006,
+    "currency": "USD",
+    "input": 0.3,
+    "output": 1.2,
+    "unit": "1M tokens"
+  },
+  "project_context_window": true,
+  "provider_id": "moonshot-ai",
+  "release_evidence": {
+    "source_type": "official_changelog",
+    "title": "Platform Changelog - Kimi K3.2 Flash launched",
+    "url": "https://platform.kimi.ai/docs/platform-changelog"
+  },
+  "release_stage": "stable",
+  "released_at": "2026-12-22",
+  "status": "active"
+}

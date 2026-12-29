@@ -510,6 +510,7 @@ class HuggingFaceExportTests(unittest.TestCase):
             self.assertEqual({item["component"]: item["amount"] for item in batch_writes}, expected, model_id)
             kimi_batch_writes.extend(batch_writes)
         kimi_k31_expected = {
+            "kimi-k3.2-flash": {"cache_write_5m": "0.3", "cache_write_1h": "0.6"},
             "kimi-k3.1-pro": {"cache_write_5m": "2", "cache_write_1h": "4"},
             "kimi-k3.1-pro-highspeed": {"cache_write_5m": "4", "cache_write_1h": "8"},
         }

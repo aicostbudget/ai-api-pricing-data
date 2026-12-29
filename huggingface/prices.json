@@ -4,11 +4,11 @@
     "version": "1.0.0",
     "schema_version": "1.11.0",
     "page_url": "https://aicostbudget.com/en/datasets/ai-api-pricing",
-    "last_updated": "2026-12-28T03:18:19Z",
-    "last_verified_at": "2026-12-28T03:18:19Z",
-    "generated_at": "2026-12-28T03:39:37Z",
+    "last_updated": "2026-12-29T02:43:35Z",
+    "last_verified_at": "2026-12-29T02:43:35Z",
+    "generated_at": "2026-12-29T02:45:14Z",
     "provider_count": 17,
-    "record_count": 183,
+    "record_count": 184,
     "official_source_count": 49,
     "currency": "USD",
     "pricing_unit": "Multiple billing units",
@@ -39879,6 +39879,289 @@
           "reason": "Exact documented API ID or exact provider/version spelling; no entitlement inherited from billing target.",
           "sourceRef": "source:moonshot-ai:platform-kimi-ai-docs-models",
           "title": "kimi-k3.1-pro-highspeed official identity documentation",
+          "url": "https://platform.kimi.ai/docs/models"
+        }
+      ],
+      "conditional_usage_allowances": [],
+      "model_selection": null
+    },
+    {
+      "provider_id": "moonshot-ai",
+      "provider": "Moonshot AI",
+      "model_id": "kimi-k3.2-flash",
+      "model": "Kimi K3.2 Flash",
+      "input_price_per_1m_tokens": 0.3,
+      "cached_input_price_per_1m_tokens": 0.006,
+      "output_price_per_1m_tokens": 1.2,
+      "currency": "USD",
+      "pricing_unit": "1M tokens",
+      "status": "latest",
+      "availability": "active",
+      "official_source_url": "https://platform.kimi.ai/docs/pricing/chat",
+      "verification_status": "verified",
+      "last_verified_at": "2026-12-29",
+      "checked_at": "2026-12-29",
+      "effective_from": null,
+      "effective_until": null,
+      "notes": "",
+      "pricing_tier_count": 0,
+      "pricing_tiers": [],
+      "time_pricing": null,
+      "pricing_components": [
+        {
+          "pricing_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+          "charge_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cache_write_1h:text:per_1m_tokens",
+          "component": "cache_write_1h",
+          "amount": "0.6",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": null,
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-context-caching",
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+            "source:moonshot-ai:platform-kimi-ai-docs-pricing-chat",
+            "source:moonshot-ai:www-kimi-ai-resources-kimi-k3-2-flash-pricing"
+          ],
+          "source_urls": [
+            "https://platform.kimi.ai/docs/guide/context-caching",
+            "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+            "https://platform.kimi.ai/docs/pricing/chat",
+            "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+          "charge_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cache_write_5m:text:per_1m_tokens",
+          "component": "cache_write_5m",
+          "amount": "0.3",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": null,
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-context-caching",
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+            "source:moonshot-ai:platform-kimi-ai-docs-pricing-chat",
+            "source:moonshot-ai:www-kimi-ai-resources-kimi-k3-2-flash-pricing"
+          ],
+          "source_urls": [
+            "https://platform.kimi.ai/docs/guide/context-caching",
+            "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+            "https://platform.kimi.ai/docs/pricing/chat",
+            "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+          "charge_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:cached_input:text:per_1m_tokens",
+          "component": "cached_input",
+          "amount": "0.006",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": null,
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-context-caching",
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+            "source:moonshot-ai:platform-kimi-ai-docs-pricing-chat",
+            "source:moonshot-ai:www-kimi-ai-resources-kimi-k3-2-flash-pricing"
+          ],
+          "source_urls": [
+            "https://platform.kimi.ai/docs/guide/context-caching",
+            "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+            "https://platform.kimi.ai/docs/pricing/chat",
+            "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+          "charge_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:input:text:per_1m_tokens",
+          "component": "input",
+          "amount": "0.3",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": null,
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-context-caching",
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+            "source:moonshot-ai:platform-kimi-ai-docs-pricing-chat",
+            "source:moonshot-ai:www-kimi-ai-resources-kimi-k3-2-flash-pricing"
+          ],
+          "source_urls": [
+            "https://platform.kimi.ai/docs/guide/context-caching",
+            "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+            "https://platform.kimi.ai/docs/pricing/chat",
+            "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing"
+          ],
+          "verification_status": "verified"
+        },
+        {
+          "pricing_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current",
+          "charge_id": "price:moonshot-ai/kimi-k3.2-flash:standard:short:current:output:text:per_1m_tokens",
+          "component": "output",
+          "amount": "1.2",
+          "unit": "per_1m_tokens",
+          "currency": "USD",
+          "modality": "text",
+          "condition": {
+            "processing_mode": "standard",
+            "context_class": "short",
+            "prompt_token_threshold": null,
+            "tier_selection": null,
+            "region_policy": "global",
+            "effective_from": null,
+            "effective_until": null,
+            "region_selector": {
+              "dataResidencies": [
+                "global"
+              ],
+              "endpointGeographies": [
+                "global"
+              ],
+              "pricingGeography": "global_base"
+            },
+            "default_availability_status": "available",
+            "availability_rules": [],
+            "price_adjustments": []
+          },
+          "calculation_default": true,
+          "source_refs": [
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-context-caching",
+            "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+            "source:moonshot-ai:platform-kimi-ai-docs-pricing-chat",
+            "source:moonshot-ai:www-kimi-ai-resources-kimi-k3-2-flash-pricing"
+          ],
+          "source_urls": [
+            "https://platform.kimi.ai/docs/guide/context-caching",
+            "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+            "https://platform.kimi.ai/docs/pricing/chat",
+            "https://www.kimi.ai/resources/kimi-k3-2-flash-pricing"
+          ],
+          "verification_status": "verified"
+        }
+      ],
+      "unit_price": null,
+      "billing_unit": null,
+      "billing_quantity": null,
+      "pricing_dimension": null,
+      "released_at": "2026-12-22",
+      "access_status": "public",
+      "access_checked_at": "2026-12-29T02:43:35Z",
+      "access_evidence": [
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "kimi-k3.2-flash",
+          "scope": "Exact hosted API model under ordinary Kimi platform API key/account requirements.",
+          "sourceRef": "source:moonshot-ai:platform-kimi-ai-docs-models",
+          "title": "kimi-k3.2-flash official model access documentation",
+          "url": "https://platform.kimi.ai/docs/models"
+        },
+        {
+          "claimType": "official_access_public",
+          "officialModelId": "kimi-k3.2-flash",
+          "scope": "Exact hosted API model under ordinary Kimi platform API key/account requirements.",
+          "sourceRef": "source:moonshot-ai:platform-kimi-ai-docs-guide-kimi-k3-2-flash-quickstart",
+          "title": "Kimi K3.2 Flash official quickstart access requirements",
+          "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart"
+        }
+      ],
+      "binding_status": "approved",
+      "binding_evidence": [
+        {
+          "claimType": "official_identity_binding",
+          "officialModelId": "kimi-k3.2-flash",
+          "reason": "Exact documented API ID on official Kimi API Platform model list and quickstart.",
+          "sourceRef": "source:moonshot-ai:platform-kimi-ai-docs-models",
+          "title": "kimi-k3.2-flash official identity documentation",
           "url": "https://platform.kimi.ai/docs/models"
         }
       ],
