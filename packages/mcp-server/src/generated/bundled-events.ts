@@ -137,6 +137,39 @@ export const bundledPriceChangeEvents: unknown[] = [
     "change_type": "model_added",
     "currency": "USD",
     "date_basis": "first_observed",
+    "dedupe_key": "sha256:28c338fb8bf5eea529ea00e198b04046f8b72d138c7acd01b231a43789ee777f",
+    "detected_at": "2026-12-07",
+    "effective_from": null,
+    "event_id": "alibaba-qwen:qwen4-35b-a3b:model_added:28c338fb8bf5",
+    "model_id": "qwen4-35b-a3b",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.003,
+      "input": 0.06,
+      "output": 0.36
+    },
+    "new_status": "active",
+    "notes": "Official API model ID qwen4-35b-a3b (open-source 35B sparse MoE model, ~3B activated per step). 1,000,000-token context window; maximum input 991K tokens (983K in thinking mode); maximum output 128K tokens (256K in thinking mode). Text, image and video input, text output. One untiered rate covers thinking and non-thinking modes up to 1M input tokens. Explicit and implicit cache hits cost $0.003 per 1M tokens; explicit cache creation costs $0.075 (5-minute TTL) or $0.12 (1-hour TTL). Batch inference is not supported in the International (Singapore) scope; it is supported only for the China (Beijing) deployment, whose prices are not used here. Prices are USD list prices for the International (Singapore) scope; the Global scopes (Hong Kong, Frankfurt, Virginia, Tokyo) and China (Beijing) publish lower rates ($0.057 input, $0.339 output). The official page states release in December 2026 without an exact calendar date, so released_at stays null.",
+    "official_source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "alibaba-qwen",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-07/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-03/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "announcement_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "first_observed",
     "dedupe_key": "sha256:6fa3b49e4e330b2833d2eb551c8d134b9b9f2fa67ac51acbbe1ed6fcb3e86288",
     "detected_at": "2026-11-18",
     "effective_from": null,
@@ -611,6 +644,39 @@ export const bundledPriceChangeEvents: unknown[] = [
     "verified_at": "2026-09-23"
   },
   {
+    "announcement_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:5da5fcf5c380aef408d8ce2f05bba5ac3521f08d6293a086eeb79e852c6da0d4",
+    "detected_at": "2026-12-22",
+    "effective_from": "2026-12-21",
+    "event_id": "anthropic:claude-opus-5-6:model_added:5da5fcf5c380",
+    "model_id": "claude-opus-5-6",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.2,
+      "input": 4,
+      "output": 20
+    },
+    "new_status": "active",
+    "notes": "Available on the Claude API. Requires 30-day data retention unless the organization is eligible for zero data retention. Global Claude API rates. Adaptive thinking is always on with medium effort by default. Batch input and output are half the Standard rates. The minimum cacheable prefix is 512 tokens.",
+    "official_source_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "anthropic",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-22/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-21/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-22"
+  },
+  {
     "announcement_url": "https://www.anthropic.com/claude-haiku-5-5",
     "change_type": "component_price_update",
     "component_changes": [
@@ -686,6 +752,75 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-09-29/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-09-30"
+  },
+  {
+    "announcement_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:b97546a50781c0d745edbc4bbd8b2efd3839f395f4d87990b0cd642bc04aaf23",
+    "detected_at": "2026-12-22",
+    "effective_from": "2026-12-21",
+    "event_id": "anthropic:claude-sonnet-5-6:model_added:b97546a50781",
+    "model_id": "claude-sonnet-5-6",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.1,
+      "input": 2,
+      "output": 10
+    },
+    "new_status": "active",
+    "notes": "Available on the Claude API. Global Claude API rates. Adaptive thinking is always on with medium effort by default. Batch input and output are half the Standard rates. The minimum cacheable prefix is 512 tokens.",
+    "official_source_url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "anthropic",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-22/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-21/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-22"
+  },
+  {
+    "announcement_url": "https://docs.cohere.com/v2/changelog/parse-v5-1",
+    "change_type": "lifecycle_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:40eecab446233d34a1cc8453e4c2afcaafde578e6f173bc50d289825fb3d748c",
+    "detected_at": "2026-12-18",
+    "effective_from": "2027-02-15",
+    "event_id": "cohere:parse-v5.0:lifecycle_update:40eecab44623",
+    "model_id": "parse-v5.0",
+    "new_lifecycle": {
+      "deprecation_date": "2027-02-15",
+      "replacement_model_id": "parse-v5.1"
+    },
+    "new_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "new_status": "active",
+    "notes": "Cohere API requests to parse-v5.0 cost $1.50 per 1,000 pages and return a deprecation notice starting December 16, 2026. Deprecation is scheduled for February 15, 2027. Switch to parse-v5.1 with the same inputs and outputs.",
+    "official_source_url": "https://docs.cohere.com/v2/docs/deprecations",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": "active",
+    "provider_id": "cohere",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-18-2/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-18/prices.json",
+    "unit": null,
+    "verified_at": "2026-12-18"
   },
   {
     "announcement_url": "https://api-docs.deepseek.com/updates/",
@@ -1577,6 +1712,86 @@ export const bundledPriceChangeEvents: unknown[] = [
     "verified_at": "2026-09-24"
   },
   {
+    "announcement_url": null,
+    "change_type": "price_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:462ba83996ff0d3ffecad248877a22e0bdc5e611ec5dc40ed2ef49358b309cc7",
+    "detected_at": "2026-12-01",
+    "effective_from": "2026-12-01",
+    "event_id": "google-gemini:gemini-4-argon:price_update:462ba83996ff",
+    "model_id": "gemini-4-argon",
+    "new_prices": {
+      "cached_input": 0.2,
+      "input": 4,
+      "output": 20
+    },
+    "notes": "The provider announced these rates in advance; they took effect on 2026-12-01 as scheduled.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "old_prices": {
+      "cached_input": 0.1,
+      "input": 2,
+      "output": 10
+    },
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-01/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-11-25/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-01"
+  },
+  {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/changelog",
+    "change_type": "lifecycle_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:af6b5bb9f5969d8a255588cd5d6dd3d5b7a6178855c142ad6df3b7ecf4862452",
+    "detected_at": "2026-12-07",
+    "effective_from": "2026-12-15",
+    "event_id": "google-gemini:gemini-4-argon:lifecycle_update:af6b5bb9f596",
+    "model_id": "gemini-4-argon",
+    "new_lifecycle": {
+      "deprecation_date": "2026-12-01",
+      "replacement_model_id": "gemini-4-carbon",
+      "retirement_date": "2026-12-15",
+      "scheduled_transition": {
+        "billing_configuration": {
+          "model": "gemini-4-carbon"
+        },
+        "billing_model_id": "gemini-4-carbon",
+        "billing_source": "redirect_target",
+        "effective_from": "2026-12-15",
+        "kind": "retirement_redirect",
+        "redirect_target_model_id": "gemini-4-carbon",
+        "source_slug_remains_resolvable": true,
+        "target_configuration": {
+          "model": "gemini-4-carbon"
+        }
+      }
+    },
+    "new_prices": {
+      "cached_input": 0.2,
+      "input": 4,
+      "output": 20
+    },
+    "new_status": "deprecated",
+    "notes": "Generally available and stable since 2026-10-13. The 1,048,576-token unified context window supports a default synchronous maximum output of 65,536 tokens and Long Decode up to the full context limit. Only implicit caching is supported; explicit caching is not supported, and cache hits are priced 95% below input. Thinking tokens are billed as output. No Free Tier is available. Grounding is priced separately and is excluded from token prices. Introductory prices applied through 2026-11-30; since 2026-12-01 the Standard rates are $4 input, $0.20 cached input and $20 output per 1M tokens. Deprecated on 2026-12-01 (Gemini API only; Vertex AI gemini-4-argon remains active GA with retirement October 13, 2027 or later): effective 2026-12-15, gemini-4-argon is removed from Google AI Studio selection and API requests automatically route to gemini-4-carbon at Carbon rates ($4 input, $0.20 cached input, $20 output per 1M tokens). Durable implicit caching (since 2026-12-04): prefixes of at least 4,096 tokens evicted from RAM (up to 24h TTL) may be stored in encrypted SSD durable storage for up to 12 hours from creation at no extra storage fee and earn the same 95% cache-read discount (disabled for approved ZDR projects; active on Interactions API store=False); multi-turn requests recompute a trailing 2,050-token window at standard input rates.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": 0.2,
+      "input": 4,
+      "output": 20
+    },
+    "old_status": "active",
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-07/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-03/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-07"
+  },
+  {
     "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
     "change_type": "model_added",
     "currency": "USD",
@@ -1701,6 +1916,35 @@ export const bundledPriceChangeEvents: unknown[] = [
     "verified_at": "2026-11-13"
   },
   {
+    "announcement_url": null,
+    "change_type": "price_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:e29ab6eed4c6ff8c952602f246d94fbd5357557eb36372cd9c6a2b96f2cc7950",
+    "detected_at": "2026-12-01",
+    "effective_from": "2026-12-01",
+    "event_id": "google-gemini:gemini-4-carbon:price_update:e29ab6eed4c6",
+    "model_id": "gemini-4-carbon",
+    "new_prices": {
+      "cached_input": 0.2,
+      "input": 4,
+      "output": 20
+    },
+    "notes": "The provider announced these rates in advance; they took effect on 2026-12-01 as scheduled.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "old_prices": {
+      "cached_input": 0.1,
+      "input": 2,
+      "output": 10
+    },
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-01/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-11-25/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-01"
+  },
+  {
     "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen",
     "change_type": "model_added",
     "currency": "USD",
@@ -1734,6 +1978,105 @@ export const bundledPriceChangeEvents: unknown[] = [
     "verified_at": "2026-11-13"
   },
   {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-live",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:32a5e43eea1061f298db6eb7710c52d24e04849e0994b8063a5e7a729f0933b4",
+    "detected_at": "2026-12-07",
+    "effective_from": "2026-12-02",
+    "event_id": "google-gemini:gemini-4-live:model_added:32a5e43eea10",
+    "model_id": "gemini-4-live",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": null,
+      "input": 0.75,
+      "output": 4.5
+    },
+    "new_status": "active",
+    "notes": "Released 2026-12-02 on the Gemini Live API, unifying gemini-3.8-live (fast mode) and gemini-3.8-live-extended-thinking (configurable background reasoning via thinking_level) on one endpoint with 131,072 input / 65,536 output token limits. Pricing is modality-aware and transcription is optional; context caching, Batch API, Flex, and Priority are not supported.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-07/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-03/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-neon",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:618e8a25fb9d8fc36b155ce4c420d7d88f2d0a5e4f893e539bc718b623618128",
+    "detected_at": "2026-11-20",
+    "effective_from": "2026-11-18",
+    "event_id": "google-gemini:gemini-4-neon:model_added:618e8a25fb9d",
+    "model_id": "gemini-4-neon",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.15,
+      "input": 3,
+      "output": 15
+    },
+    "new_status": "active",
+    "notes": "Available on the Gemini API paid tier only; not available on the Free tier. Thinking levels are low, medium, high (default), and xhigh. The 1,048,576-token context is unified, with 65,536 maximum synchronous output tokens by default and Long Decode up to 1,048,576. Implicit caching only. Thinking tokens are billed as output.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-11-20/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-11-18/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-11-20"
+  },
+  {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-helium.md",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:9db34fce7bcb35ef63fde5e55569127eaeed9bf9bfb25c073f32d126239e98d4",
+    "detected_at": "2026-12-19",
+    "effective_from": "2026-12-18",
+    "event_id": "google-gemini:gemini-helium:model_added:9db34fce7bcb",
+    "model_id": "gemini-helium",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.075,
+      "input": 1.5,
+      "output": 7.5
+    },
+    "new_status": "active",
+    "notes": "Free tier: Standard and Priority token usage listed as free of charge, subject to quota. Batch and Flex unavailable. Paid tier: Standard, Batch, Flex and Priority. Unified 1,048,576-token context shared by input and output. Default output limit 65,536 per request. Implicit caching only, minimum 4,096 tokens, no storage fee. Thinking tokens count as output. Tool charges are separate.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing.md",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-19/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-18-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-19"
+  },
+  {
     "announcement_url": "https://ai.google.dev/gemini-api/docs/pricing",
     "change_type": "model_added",
     "currency": "USD",
@@ -1765,6 +2108,39 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-10-08/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-10-09"
+  },
+  {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "first_observed",
+    "dedupe_key": "sha256:f6b9853b8482297cce880e5918de1d36cac9387111f268c7a098aa0205672f90",
+    "detected_at": "2026-12-10",
+    "effective_from": null,
+    "event_id": "google-gemini:gemini-nano-banana-3:model_added:f6b9853b8482",
+    "model_id": "gemini-nano-banana-3",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": null,
+      "input": 1.5,
+      "output": 7.5
+    },
+    "new_status": "active",
+    "notes": "Output image token budgets: 1K 1120, 2K 1680, 4K 3780, 8K 11340 per image. Generated raster layers are metered as individual output images at their rendered resolution. Layered SVG uses normal rates for generated image layers and text/markup. Developer API publishes Standard and Batch only; context caching is unsupported. SVG layering has no separate rate.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-10/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-09/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-10"
   },
   {
     "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash",
@@ -1818,6 +2194,75 @@ export const bundledPriceChangeEvents: unknown[] = [
     "verified_at": "2026-11-08"
   },
   {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/changelog",
+    "change_type": "lifecycle_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:6d19d85dafced8e382e5b0da4e08ee8ca2d0eb9d1a31f07b122847d4be94d303",
+    "detected_at": "2026-12-03",
+    "effective_from": "2026-12-03",
+    "event_id": "google-gemini:gemini-omni-1.1-flash:lifecycle_update:6d19d85dafce",
+    "model_id": "gemini-omni-1.1-flash",
+    "new_lifecycle": {
+      "replacement_model_id": "gemini-omni-1.2-flash",
+      "retirement_date": "2026-12-03",
+      "retirement_notice_date": "2026-11-05",
+      "scheduled_transition": {
+        "billing_configuration": {
+          "model": "gemini-omni-1.2-flash"
+        },
+        "billing_model_id": "gemini-omni-1.2-flash",
+        "billing_source": "redirect_target",
+        "effective_from": "2026-12-03",
+        "kind": "retirement_redirect",
+        "redirect_target_model_id": "gemini-omni-1.2-flash",
+        "source_slug_remains_resolvable": true,
+        "target_configuration": {
+          "model": "gemini-omni-1.2-flash"
+        }
+      }
+    },
+    "new_prices": {
+      "cached_input": null,
+      "input": 1.5,
+      "output": 9
+    },
+    "new_status": "retired",
+    "notes": "Generally available 2026-08-27. Previous-generation video generation and editing model: text, image and video input, video output, clips 3 to 10 seconds at 360p, 720p, 1080p or 4K. Paid tier only. Video output is $17.50 per 1M tokens, about $0.10 per second of 720p video (5,792 tokens per second). Google announced on 2026-11-05 that from 2026-12-03 API requests to gemini-omni-1.1-flash automatically route to gemini-omni-1.2-flash and are billed at Gemini Omni 1.2 Flash rates.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+    "old_lifecycle": {
+      "replacement_model_id": "gemini-omni-1.2-flash",
+      "retirement_date": "2026-12-03",
+      "retirement_notice_date": "2026-11-05",
+      "scheduled_transition": {
+        "billing_configuration": {
+          "model": "gemini-omni-1.2-flash"
+        },
+        "billing_model_id": "gemini-omni-1.2-flash",
+        "billing_source": "redirect_target",
+        "effective_from": "2026-12-03",
+        "kind": "retirement_redirect",
+        "redirect_target_model_id": "gemini-omni-1.2-flash",
+        "source_slug_remains_resolvable": true,
+        "target_configuration": {
+          "model": "gemini-omni-1.2-flash"
+        }
+      }
+    },
+    "old_prices": {
+      "cached_input": null,
+      "input": 1.5,
+      "output": 9
+    },
+    "old_status": "deprecated",
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-03/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-02-3/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-03"
+  },
+  {
     "announcement_url": "https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash",
     "change_type": "model_added",
     "currency": "USD",
@@ -1851,6 +2296,39 @@ export const bundledPriceChangeEvents: unknown[] = [
     "verified_at": "2026-11-08"
   },
   {
+    "announcement_url": "https://ai.google.dev/gemini-api/docs/models/genie-4",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:66bdfe15f79a580e1457efaf5035786e271a6ff8554b62832df4162ce010dad1",
+    "detected_at": "2026-11-25",
+    "effective_from": "2026-11-19",
+    "event_id": "google-gemini:genie-4:model_added:66bdfe15f79a",
+    "model_id": "genie-4",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": null,
+      "input": 1.5,
+      "output": 9
+    },
+    "new_status": "active",
+    "notes": "Generally available 2026-11-19 on the Interactions API (not the Live API) for real-time interactive world generation: a world is seeded from text, a 16:9 reference image or both and steered live; the output is a streaming 1280x720, 24 fps video with synchronized 48 kHz stereo audio. A session lasts up to 120 seconds; serving regions are the United States, Western Europe and Japan. Paid tier only; no Free tier, Batch, Flex, Priority or context caching. Video output (audio included) is $17.50 per 1M tokens at 240 tokens per frame (5,760 tokens per second), which Google puts at about $0.10 per second.",
+    "official_source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "google-gemini",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-11-25/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-11-23/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-11-25"
+  },
+  {
     "announcement_url": "https://dev.meta.ai/docs/muse-ember",
     "change_type": "model_added",
     "currency": "USD",
@@ -1882,6 +2360,97 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-11-13-2/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-11-13"
+  },
+  {
+    "announcement_url": "https://dev.meta.ai/docs/muse-ember.md",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:0f064a53c8c1922deea9d7c4008effc59c3d083df17e9386f614fed667aa01d8",
+    "detected_at": "2026-12-11",
+    "effective_from": "2026-12-08",
+    "event_id": "meta:muse-ember-1.1:model_added:0f064a53c8c1",
+    "model_id": "muse-ember-1.1",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0,
+      "input": 0,
+      "output": 0
+    },
+    "new_status": "active",
+    "notes": "Meta lists free Standard access through December 15, 2026 at 11:59 p.m. Pacific time (December 16, 2026 at 07:59 UTC), subject to 150 RPM and 3,000,000 TPM during the promotion. After the promotion, Meta lists flat Standard rates of $0.07 input, $0.002 cached input and $0.35 output per million tokens. Standard mode only. Supports text, image, video, audio and PDF input, text output, and Responses, Chat Completions and Messages.",
+    "official_source_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "meta",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-11/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-10/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "announcement_url": "https://research.meta.ai/blog/muse-ember-1-1",
+    "change_type": "scheduled_price_change",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:5497a41e3cf9337b8e59339370dae37862ee790da4694c9c2b38a1de52e837f8",
+    "detected_at": "2026-12-11",
+    "effective_from": "2026-12-16T07:59:00Z",
+    "event_id": "meta:muse-ember-1.1:scheduled_price_change:5497a41e3cf9",
+    "model_id": "muse-ember-1.1",
+    "new_prices": {
+      "cached_input": 0.002,
+      "input": 0.07,
+      "output": 0.35
+    },
+    "notes": "The official pricing source lists new standard rates for Muse Ember 1.1 effective 2026-12-16T07:59:00Z; the current rates apply until then. This announces a future price; it is not an applied price change.",
+    "official_source_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+    "old_prices": {
+      "cached_input": 0,
+      "input": 0,
+      "output": 0
+    },
+    "provider_id": "meta",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-11/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-10/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-11"
+  },
+  {
+    "announcement_url": null,
+    "change_type": "price_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:a0d67a6c41eb905f94c26ee10599bcc4ae1937208329e0d189bf65e70a6d921e",
+    "detected_at": "2026-12-16",
+    "effective_from": "2026-12-16T07:59:00Z",
+    "event_id": "meta:muse-ember-1.1:price_update:a0d67a6c41eb",
+    "model_id": "muse-ember-1.1",
+    "new_prices": {
+      "cached_input": 0.002,
+      "input": 0.07,
+      "output": 0.35
+    },
+    "notes": "The provider announced these rates in advance; they took effect on 2026-12-16T07:59:00Z as scheduled.",
+    "official_source_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+    "old_prices": {
+      "cached_input": 0,
+      "input": 0,
+      "output": 0
+    },
+    "provider_id": "meta",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-16/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-15-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-16"
   },
   {
     "announcement_url": "https://dev.meta.ai/docs/models.md",
@@ -2080,6 +2649,138 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-11-08/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-11-09"
+  },
+  {
+    "announcement_url": "https://platform.minimax.io/docs/guides/text-generation.md",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:59a0006921ef2cbdee95d09effbb671e5410fc539e0a5be4378a03648a0dd46c",
+    "detected_at": "2026-12-07",
+    "effective_from": "2026-12-03",
+    "event_id": "minimax:minimax-m4:model_added:59a0006921ef",
+    "model_id": "minimax-m4",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.05,
+      "input": 0.8,
+      "output": 3.1
+    },
+    "new_status": "active",
+    "notes": "Official API model ID MiniMax-M4. Released 2026-12-03 as a 2.74T-parameter (66B active) natively multimodal open-weight flagship with a 1,000,000-token context window. Thinking is enabled by default with configurable effort (low, medium, high, xhigh, max; defaults to max; disabling returns 400). Prompt caching is automatic with $0.05 per 1M token cache reads and no cache write charge. MiniMax publishes no Batch, Priority or long-context tier rate for it.",
+    "official_source_url": "https://platform.minimax.io/docs/pricing/overview.md",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "minimax",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-07/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-03/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-07"
+  },
+  {
+    "announcement_url": "https://platform.minimax.io/docs/guides/text-generation.md",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "first_observed",
+    "dedupe_key": "sha256:9189a82bef3fb1d0f458085b4d0fe02d7df87cca719e2023935eca95feebeb88",
+    "detected_at": "2026-12-16",
+    "effective_from": null,
+    "event_id": "minimax:minimax-m4-highspeed:model_added:9189a82bef3f",
+    "model_id": "minimax-m4-highspeed",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.1,
+      "input": 1.6,
+      "output": 6.2
+    },
+    "new_status": "active",
+    "notes": "Official API model ID MiniMax-M4-Highspeed. High-speed variant of MiniMax-M4 with the same performance, ~2-3x output speed, and a 1,000,000-token context window; pay-as-you-go only. Thinking is enabled by default with configurable effort (low, medium, high, xhigh, max; defaults to max; disabling returns 400). Prompt caching is automatic with $0.10 per 1M token cache reads and no cache write charge. MiniMax publishes no Batch, Priority, or long-context tier rate for it.",
+    "official_source_url": "https://platform.minimax.io/docs/pricing/overview.md",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "minimax",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-16/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-15-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-16"
+  },
+  {
+    "announcement_url": "https://mistral.ai/news/mistral-5/",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:8d0699f295b87808c50c9c3daff9fa94da865e971e8d1207f0321f99d2d7f540",
+    "detected_at": "2026-12-18",
+    "effective_from": "2026-12-17",
+    "event_id": "mistral-ai:mistral-5-flash:model_added:8d0699f295b8",
+    "model_id": "mistral-5-flash",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.025,
+      "input": 0.21,
+      "output": 0.6
+    },
+    "new_status": "preview",
+    "notes": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+    "official_source_url": "https://docs.mistral.ai/models/mistral-5-flash",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "mistral-ai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-18/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-17-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-18"
+  },
+  {
+    "announcement_url": "https://mistral.ai/news/mistral-5/",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:6e2204c3d722d1f126d24a2098927fe7eefd27341b91859722fed2f131f4f0c5",
+    "detected_at": "2026-12-18",
+    "effective_from": "2026-12-17",
+    "event_id": "mistral-ai:mistral-5-nano:model_added:6e2204c3d722",
+    "model_id": "mistral-5-nano",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.0125,
+      "input": 0.105,
+      "output": 0.3
+    },
+    "new_status": "preview",
+    "notes": "Public Preview on the Mistral API. Global USD text rates. The model card lists a 1M context window and 256K maximum output. Batch input and output apply the documented 50% discount. Regional pricing and Priority are outside these rates.",
+    "official_source_url": "https://docs.mistral.ai/models/mistral-5-nano",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "mistral-ai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-18/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-17-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-18"
   },
   {
     "announcement_url": null,
@@ -2332,6 +3033,39 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-10-23/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-10-24"
+  },
+  {
+    "announcement_url": "https://platform.kimi.ai/docs/models",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "first_observed",
+    "dedupe_key": "sha256:1476283ffa47a07619fb47ff48e06b0609581d096d54cb441924c964d4cb8bed",
+    "detected_at": "2026-12-29",
+    "effective_from": null,
+    "event_id": "moonshot-ai:kimi-k3.2-flash:model_added:1476283ffa47",
+    "model_id": "kimi-k3.2-flash",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.006,
+      "input": 0.3,
+      "output": 1.2
+    },
+    "new_status": "active",
+    "notes": "Official API model ID kimi-k3.2-flash, Moonshot AI's first Flash model in the Kimi K3 series with a 1,048,576-token context window and native image and video inputs. Always-on thinking mode with reasoning_effort levels low, medium, high, xhigh, and max (default max). Cache writes cost $0.30 per 1M tokens for the default 5-minute TTL and $0.60 for the 1-hour TTL; cache hits cost $0.006. Batch API is currently documented only for kimi-k3.1-pro and kimi-k3; unknown values are not represented as zero.",
+    "official_source_url": "https://platform.kimi.ai/docs/pricing/chat",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "moonshot-ai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-29/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-28/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-29"
   },
   {
     "announcement_url": null,
@@ -2776,6 +3510,35 @@ export const bundledPriceChangeEvents: unknown[] = [
     "change_type": "price_update",
     "currency": "USD",
     "date_basis": "first_observed",
+    "dedupe_key": "sha256:b0bc8747389aceaafd4b1f414fbd33722215d150b317966b89128157eecb1bf1",
+    "detected_at": "2026-12-02",
+    "effective_from": null,
+    "event_id": "openai:gpt-5.6-sol:price_update:b0bc8747389a",
+    "model_id": "gpt-5.6-sol",
+    "new_prices": {
+      "cached_input": 0.5,
+      "input": 5,
+      "output": 30
+    },
+    "notes": "Effective date was not published by the provider in the source used for this event.",
+    "official_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+    "old_prices": {
+      "cached_input": 0.4,
+      "input": 4,
+      "output": 20
+    },
+    "provider_id": "openai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-02-3/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-02-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-02"
+  },
+  {
+    "announcement_url": null,
+    "change_type": "price_update",
+    "currency": "USD",
+    "date_basis": "first_observed",
     "dedupe_key": "sha256:f80813c0000ee17c796d545eda612401427aadb6ede5f9320bf3cf216c383b9b",
     "detected_at": "2026-08-22",
     "effective_from": null,
@@ -2983,6 +3746,35 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-11-06-2/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-11-06"
+  },
+  {
+    "announcement_url": null,
+    "change_type": "price_update",
+    "currency": "USD",
+    "date_basis": "first_observed",
+    "dedupe_key": "sha256:5e4427aa51229aef803d40f7cfb0fe946654fb36f878df9915068fd892247f06",
+    "detected_at": "2026-12-02",
+    "effective_from": null,
+    "event_id": "openai:gpt-6-rosalind:price_update:5e4427aa5122",
+    "model_id": "gpt-6-rosalind",
+    "new_prices": {
+      "cached_input": 1,
+      "input": 10,
+      "output": 50
+    },
+    "notes": "Effective date was not published by the provider in the source used for this event.",
+    "official_source_url": "https://developers.openai.com/api/docs/pricing",
+    "old_prices": {
+      "cached_input": 1.5,
+      "input": 15,
+      "output": 75
+    },
+    "provider_id": "openai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-02-3/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-02-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-02"
   },
   {
     "announcement_url": "https://developers.openai.com/api/docs/pricing",
@@ -3233,6 +4025,142 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-11-13-3/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-11-18"
+  },
+  {
+    "announcement_url": "https://developers.openai.com/api/docs/pricing",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:a3003ec998eb9e8d59d0055bd66ab4c4f6239a9766c1727cd36374a4bda2ebbc",
+    "detected_at": "2026-12-12",
+    "effective_from": "2026-12-11",
+    "event_id": "openai:gpt-6.3-astra:model_added:a3003ec998eb",
+    "model_id": "gpt-6.3-astra",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.4,
+      "input": 8,
+      "output": 40
+    },
+    "new_status": "active",
+    "notes": "OpenAI direct API. The context window is 1,050,000 tokens, with a maximum of 922,000 input tokens and 128,000 output tokens. Above 272,000 input tokens, the long-context rates apply to the entire request. Batch is 0.5x and Fast is 2x the Standard rate for the selected context tier. Fast supports US and EU data residency. Flex and Ultrafast are unsupported. OpenAI lists a 10% regional and a 10% FedRAMP premium, with a combined premium of 10% when both apply to GPT-6.3 Astra. Private Inference alpha adds 40% to Standard token rates. Eligible Responses API background requests get 30% and 40% off Standard model token rates for the two-hour and eight-hour windows, respectively. Audio in Responses uses about 600 context tokens per minute and is billed as 1,200 input tokens per minute after the audio multiplier. Video understanding bills the image frames and audio actually processed, including repeated reads, with no separate video-read fee.",
+    "official_source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "openai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-12-2/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-12/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-12"
+  },
+  {
+    "announcement_url": "https://developers.openai.com/api/docs/changelog",
+    "change_type": "lifecycle_update",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:4de905c0e21e216c8066c36602d9c2646e127d4a2ddd256289cea53729435253",
+    "detected_at": "2026-12-23",
+    "effective_from": "2026-12-01",
+    "event_id": "openai:gpt-live-1:lifecycle_update:4de905c0e21e",
+    "model_id": "gpt-live-1",
+    "new_lifecycle": {
+      "deprecation_date": "2026-12-01",
+      "replacement_model_id": "gpt-live-1.1",
+      "retirement_date": "2027-06-01"
+    },
+    "new_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "new_status": "deprecated",
+    "notes": "OpenAI released GPT-Live 1 as generally available in the API on 2026-09-10. The $0.05 per minute price covers the Live voice-session layer and is billed per second without rounding up to a whole minute. Backend model and tool usage are billed separately. From 2026-11-19 OpenAI also lists a lower Standby rate of $0.02 per minute for WebRTC sessions while inference is paused; Standby is not modeled as a separate processing mode or charge. Null token-price fields mean not applicable, not free. Deprecated on 2026-12-01 and scheduled for shutdown on 2027-06-01; OpenAI recommends gpt-live-1.1.",
+    "official_source_url": "https://developers.openai.com/api/docs/deprecations",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": "active",
+    "provider_id": "openai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-23/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-22-3/prices.json",
+    "unit": null,
+    "verified_at": "2026-12-23"
+  },
+  {
+    "announcement_url": "https://developers.openai.com/api/docs/pricing",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:d71baa67c0c42840632e229d88da6f199b9495cfb81a999f0d770d6d3d0a7c0e",
+    "detected_at": "2026-12-23",
+    "effective_from": "2026-07-06",
+    "event_id": "openai:gpt-realtime-2.1:model_added:d71baa67c0c4",
+    "model_id": "gpt-realtime-2.1",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.4,
+      "input": 4,
+      "output": 24
+    },
+    "new_status": "active",
+    "notes": "OpenAI released GPT-Realtime 2.1 on 2026-07-06 (Realtime API, v1/realtime; updated realtime reasoning model with improved alphanumeric recognition, silence/noise handling, and interruption behavior; recommended replacement for deprecated gpt-realtime-2). 128,000-token context window, 32,000 max output tokens, reasoning token support. Per 1M tokens: Text $4 input / $0.4 cached input / $24 output; Audio $32 input / $0.4 cached input / $64 output; Image $5 input / $0.5 cached input (image input only; video not supported). V1 top-level pricing fields store Text token rates; full Text, Audio and Image charges are recorded in price_records.",
+    "official_source_url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "openai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-23-3/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-23-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-23"
+  },
+  {
+    "announcement_url": "https://developers.openai.com/api/docs/pricing",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "provider_announced",
+    "dedupe_key": "sha256:8868198102c90f9ed749ab1c6ae1a7c2a6a5f03c70379027d902e91c3bd3f38f",
+    "detected_at": "2026-12-23",
+    "effective_from": "2026-07-06",
+    "event_id": "openai:gpt-realtime-2.1-mini:model_added:8868198102c9",
+    "model_id": "gpt-realtime-2.1-mini",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.06,
+      "input": 0.6,
+      "output": 2.4
+    },
+    "new_status": "active",
+    "notes": "OpenAI released GPT-Realtime 2.1 mini on 2026-07-06 (Realtime API, v1/realtime; faster, lower-cost distilled realtime reasoning model; recommended replacement for OpenAI TTS models retiring 2027-01-06). 128,000-token context window, 32,000 max output tokens, reasoning token support. Per 1M tokens: Text $0.6 input / $0.06 cached input / $2.4 output; Audio $10 input / $0.3 cached input / $20 output; Image $0.8 input / $0.08 cached input (image input only; video not supported). V1 top-level pricing fields store Text token rates; full Text, Audio and Image charges are recorded in price_records.",
+    "official_source_url": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "openai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-23-3/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-23-2/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-23"
   },
   {
     "announcement_url": "https://developers.openai.com/api/docs/pricing",
@@ -3776,5 +4704,38 @@ export const bundledPriceChangeEvents: unknown[] = [
     "source_snapshot_before": "data/snapshots/2026-11-04/prices.json",
     "unit": "1M tokens",
     "verified_at": "2026-11-04"
+  },
+  {
+    "announcement_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+    "change_type": "model_added",
+    "currency": "USD",
+    "date_basis": "first_observed",
+    "dedupe_key": "sha256:1b868c92f3cf19af7beed62bc0e1034fabf6e930e9e3a1e415374b90da34dcff",
+    "detected_at": "2026-12-03",
+    "effective_from": null,
+    "event_id": "zhipu-ai:glm-5.4:model_added:1b868c92f3cf",
+    "model_id": "glm-5.4",
+    "new_lifecycle": null,
+    "new_prices": {
+      "cached_input": 0.26,
+      "input": 1.4,
+      "output": 4.4
+    },
+    "new_status": "active",
+    "notes": "Official API ID glm-5.4. Video, image, text and file input; text output. Official model guide states 1M context and 128K maximum output. Standard API documented independently from Coding Plan. API runtime not tested. No proven API price effective date, Batch price or retirement date; unknown values are not zero.",
+    "official_source_url": "https://docs.z.ai/guides/overview/pricing.md",
+    "old_lifecycle": null,
+    "old_prices": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "old_status": null,
+    "provider_id": "zhipu-ai",
+    "schema_version": "1.0",
+    "source_snapshot_after": "data/snapshots/2026-12-03/prices.json",
+    "source_snapshot_before": "data/snapshots/2026-12-02-3/prices.json",
+    "unit": "1M tokens",
+    "verified_at": "2026-12-03"
   }
 ];

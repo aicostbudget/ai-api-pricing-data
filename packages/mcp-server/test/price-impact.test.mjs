@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createPricingMcpServer } from "../dist/server.js";
 import { computePriceImpact, monthlyCost } from "../dist/impact.js";
 
-const fixture = JSON.parse(await readFile(new URL("../../ai-api-pricing/test/fixtures/prices.json", import.meta.url), "utf8"));
+import { fixture } from "../../ai-api-pricing/test/fixtures/current.mjs";
 const sitemap = `<?xml version="1.0"?><urlset><url><loc>https://aicostbudget.com/en/models/gpt-4-1-pricing</loc></url></urlset>`;
 
 const price = (input, cached_input, output) => ({ input, cached_input, output });

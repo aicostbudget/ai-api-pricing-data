@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "ai-api-pricing-mcp",
   "display_name": "AICostBudget AI API Pricing",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Read-only AI API pricing lookup, comparison, cost-estimation, and price-change tools with source links.",
   "long_description": "Provides six read-only tools to look up model prices, list and filter models, estimate monthly token costs, compare model costs, inspect price-change events, and see what each recorded price change does to a monthly workload. Every successful pricing result includes the official provider source URL and verification date. No API key is required and no telemetry is collected. Runtime network access is limited to the GitHub Pages pricing dataset JSON, the price-change events file, and aicostbudget.com/sitemap.xml; bundled fallback data is used when those endpoints are unavailable.",
   "author": {
@@ -42,7 +42,7 @@
     },
     {
       "name": "list_models",
-      "description": "List source-linked models, optionally filtering by provider and maximum token prices."
+      "description": "List source-linked models, optionally filtering by provider and maximum base token prices. Check request tiers before estimating."
     },
     {
       "name": "estimate_monthly_cost",

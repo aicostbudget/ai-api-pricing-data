@@ -39,7 +39,8 @@ const cacheIsFresh = pageCache &&
   Array.isArray(pageCache.urls) &&
   Date.now() - Date.parse(pageCache.fetchedAt) < CACHE_TTL_MS;
 
-if (!cacheIsFresh) {
+if (process.argv.includes("--offline") && !pageCache?.urls?.length) throw new Error("Missing offline model page cache");
+if (!cacheIsFresh && !process.argv.includes("--offline")) {
   try {
     const response = await fetch(SITEMAP_URL, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   MissingPriceError,
@@ -10,7 +9,7 @@ import {
   loadPrices,
 } from "../dist/esm/index.js";
 
-const fixture = JSON.parse(await readFile(new URL("./fixtures/prices.json", import.meta.url), "utf8"));
+import { fixture } from "./fixtures/current.mjs";
 const liveFetch = async () => new Response(JSON.stringify(fixture), { status: 200, headers: { "content-type": "application/json" } });
 
 test("normalizes a live fixture with source and provenance", async () => {
@@ -75,7 +74,7 @@ test("tier selection uses thresholds and prices the whole request", async () => 
 
 test("refuses a missing required cache or batch price", async () => {
   await assert.rejects(
-    estimateCost({ modelId: "aya-expanse-32b", inputTokens: 10, cachedInputTokens: 1, outputTokens: 1, fetchImpl: liveFetch }),
+    estimateCost({ modelId: "missing-cache-example", inputTokens: 10, cachedInputTokens: 1, outputTokens: 1, fetchImpl: liveFetch }),
     MissingPriceError,
   );
   await assert.rejects(

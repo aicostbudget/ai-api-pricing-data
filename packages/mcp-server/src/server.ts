@@ -1,8 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as z from "zod/v4";
 import {
-  compareModels,
-  estimateCost,
+  loadPricingSession,
   loadPrices,
   UnsupportedPricingError,
   type DataSource,
@@ -137,10 +136,10 @@ function suggestions(models: ModelPrice[], query: string): ModelPrice[] {
   }).slice(0, 5);
 }
 
-function resolveModel(catalog: PriceCatalog, query: string): { model?: ModelPrice; candidates: ModelPrice[] } {
+function resolveModel(catalog: PriceCatalog, query: string, lookupOnly = false): { model?: ModelPrice; candidates: ModelPrice[] } {
   const needle = normalizeSearch(query);
-  const exact = catalog.models.filter((model) =>
-    normalizeSearch(model.modelId) === needle || normalizeSearch(model.displayName) === needle);
+  const exact = catalog.models.filter(model => [model.modelId, model.displayName].some(value =>
+    lookupOnly ? normalizeSearch(value) === needle : value.toLowerCase() === query.trim().toLowerCase()));
   if (exact.length === 1) return { model: exact[0], candidates: exact };
   if (exact.length > 1) return { candidates: exact };
   const partial = catalog.models.filter((model) => {
@@ -148,7 +147,7 @@ function resolveModel(catalog: PriceCatalog, query: string): { model?: ModelPric
     const name = normalizeSearch(model.displayName);
     return id.includes(needle) || name.includes(needle) || needle.includes(id);
   });
-  if (partial.length === 1) return { model: partial[0], candidates: partial };
+  if (lookupOnly && partial.length === 1) return { model: partial[0], candidates: partial };
   return { candidates: partial.length > 0 ? partial.slice(0, 10) : suggestions(catalog.models, query) };
 }
 
@@ -169,7 +168,7 @@ function parseEvents(jsonl: string): RawRecord[] {
 }
 
 export function createPricingMcpServer(options: PricingMcpServerOptions = {}): McpServer {
-  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.2.0" });
+  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.0" });
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   let sitemapCache: { expiresAt: number; urls: Set<string> } | undefined;
 
@@ -215,7 +214,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     annotations,
   }, async ({ model }) => {
     const prices = await catalog();
-    const resolved = resolveModel(prices, model);
+    const resolved = resolveModel(prices, model, true);
     if (!resolved.model) {
       const names = resolved.candidates.map((candidate) => candidate.modelId);
       const newest = resolved.candidates.map((candidate) => candidate.lastVerifiedAt).sort().at(-1) ?? prices.lastVerifiedAt;
@@ -233,12 +232,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       verified_at: resolved.model.lastVerifiedAt,
       aicostbudget_url: page,
     };
-    return textResult(`${resolved.model.displayName} (${resolved.model.modelId})\n${JSON.stringify(resolved.model.pricing, null, 2)}`, envelope, prices.fallbackReason);
+    return textResult(`${resolved.model.displayName} (${resolved.model.modelId})\n${JSON.stringify({ ...resolved.model.pricing, pricingTiers: resolved.model.pricingTiers, pricingIssue: resolved.model.pricingIssue, status: resolved.model.status, accessStatus: resolved.model.accessStatus }, null, 2)}`, envelope, prices.fallbackReason);
   });
 
   server.registerTool("list_models", {
     title: "List models",
-    description: "List source-linked models, optionally filtering by provider and maximum token prices.",
+    description: "List source-linked models, optionally filtering by provider and maximum base token prices. Check request tiers before estimating.",
     inputSchema: {
       provider: z.string().min(1).optional(),
       max_input_price: z.number().nonnegative().optional(),
@@ -273,11 +272,13 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       requests_per_month: z.number().int().nonnegative(),
       cached_input_ratio: z.number().min(0).max(1).optional(),
       use_batch: z.boolean().optional(),
+      access_assumption: z.literal("restricted").optional().describe("Single-model budget only. Assumes verified access; does not grant or verify access."),
     },
     outputSchema,
     annotations,
   }, async (args) => {
-    const prices = await catalog();
+    const session = await loadPricingSession({ source: options.pricingSource, fetchImpl });
+    const prices = session.catalog;
     const resolved = resolveModel(prices, args.model);
     if (!resolved.model) {
       return errorResult(`Ambiguous or unknown model '${args.model}'. Did you mean: ${resolved.candidates.map((model) => model.modelId).join(", ")}?`, {
@@ -286,15 +287,14 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       });
     }
     try {
-      const totalInput = args.input_tokens_per_request * args.requests_per_month;
-      const estimate = await estimateCost({
-        modelId: resolved.model.modelId,
-        inputTokens: totalInput,
-        cachedInputTokens: Math.round(totalInput * (args.cached_input_ratio ?? 0)),
-        outputTokens: args.output_tokens_per_request * args.requests_per_month,
+      const estimate = session.estimate({
+        modelId: args.access_assumption ? args.model : resolved.model.modelId,
+        accessAssumption: args.access_assumption,
+        inputTokens: args.input_tokens_per_request,
+        outputTokens: args.output_tokens_per_request,
+        requests: args.requests_per_month,
+        cachedInputRatio: args.cached_input_ratio,
         batch: args.use_batch,
-        source: prices.source,
-        fetchImpl,
       });
       const envelope: ToolEnvelope = {
         data: { estimate, requests_per_month: args.requests_per_month },
@@ -305,7 +305,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         aicostbudget_url: await modelPage(estimate.modelId),
       };
       return textResult(
-        `Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
+        `${estimate.accessAssumption ? "Conditional budget assuming restricted access (not verified). " : ""}Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
         envelope,
         estimate.source === "bundled" ? prices.fallbackReason : undefined,
       );
@@ -326,11 +326,14 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       input_tokens_per_request: z.number().int().nonnegative(),
       output_tokens_per_request: z.number().int().nonnegative(),
       requests_per_month: z.number().int().nonnegative(),
+      cached_input_ratio: z.number().min(0).max(1).optional(),
+      use_batch: z.boolean().optional(),
     },
     outputSchema,
     annotations,
   }, async (args) => {
-    const prices = await catalog();
+    const session = await loadPricingSession({ source: options.pricingSource, fetchImpl });
+    const prices = session.catalog;
     const resolved = args.models.map((query) => ({ query, result: resolveModel(prices, query) }));
     const ambiguous = resolved.find((item) => !item.result.model);
     if (ambiguous) {
@@ -341,11 +344,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     }
     const modelIds = resolved.map((item) => item.result.model!.modelId);
     try {
-      const comparisons = await compareModels(modelIds, {
-        inputTokens: args.input_tokens_per_request * args.requests_per_month,
-        outputTokens: args.output_tokens_per_request * args.requests_per_month,
-        source: prices.source,
-        fetchImpl,
+      const comparisons = session.compare(modelIds, {
+        inputTokens: args.input_tokens_per_request,
+        outputTokens: args.output_tokens_per_request,
+        requests: args.requests_per_month,
+        cachedInputRatio: args.cached_input_ratio,
+        batch: args.use_batch,
       });
       const envelope: ToolEnvelope = {
         data: { comparisons, requests_per_month: args.requests_per_month },
@@ -415,7 +419,8 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     outputSchema,
     annotations,
   }, async (args) => {
-    const prices = await catalog();
+    const session = await loadPricingSession({ source: options.pricingSource, fetchImpl });
+    const prices = session.catalog;
     const resolved = resolveModel(prices, args.model);
     if (!resolved.model) {
       return errorResult(`Ambiguous or unknown model '${args.model}'. Did you mean: ${resolved.candidates.map((model) => model.modelId).join(", ")}?`, {
@@ -434,7 +439,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     const fail = (message: string) => errorResult(message, { sources: [model.officialSourceUrl], verifiedAt: model.lastVerifiedAt, pageUrl });
     // The events carry the standard per-1M-token rates only, so a request that the catalog prices from a long-context tier cannot be evaluated.
     try {
-      const probe = await estimateCost({ modelId: model.modelId, inputTokens: workload.inputTokensPerRequest, cachedInputTokens: 0, outputTokens: 0, source: prices.source, fetchImpl });
+      const probe = session.estimate({ modelId: model.modelId, inputTokens: workload.inputTokensPerRequest, outputTokens: 0 });
       const tier = probe.pricesUsed.tierId ? model.pricingTiers.find((candidate) => candidate.id === probe.pricesUsed.tierId) : undefined;
       const standard = model.pricing;
       if (tier && (tier.input !== standard.input || tier.output !== standard.output || tier.cachedInput !== standard.cachedInput)) {
@@ -452,11 +457,10 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
 
     let currentMonthly: number | null = null;
     try {
-      const totalInput = workload.inputTokensPerRequest * workload.requestsPerMonth;
-      currentMonthly = (await estimateCost({
-        modelId: model.modelId, inputTokens: totalInput, cachedInputTokens: Math.round(totalInput * workload.cachedInputRatio),
-        outputTokens: workload.outputTokensPerRequest * workload.requestsPerMonth, source: prices.source, fetchImpl,
-      })).total;
+      currentMonthly = session.estimate({ modelId: model.modelId,
+        inputTokens: workload.inputTokensPerRequest, outputTokens: workload.outputTokensPerRequest,
+        cachedInputRatio: workload.cachedInputRatio, requests: workload.requestsPerMonth,
+      }).total;
     } catch {
       currentMonthly = null;
     }

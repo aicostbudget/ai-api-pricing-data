@@ -1,3 +1,4 @@
+import { verifyStage } from "./verify-stage.mjs";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -118,6 +119,7 @@ const variantOutputPath = join(outputDir, variantName);
 try {
   await run(process.execPath, [npmCli, "run", "build", "--workspace", "ai-api-pricing"]);
   await run(process.execPath, [npmCli, "run", "build", "--workspace", "ai-api-pricing-mcp"]);
+  await run(process.execPath, [join(repoRoot, "packages", "verify-prepack.mjs"), "mcp"]);
 
   await mkdir(stageDir, { recursive: true });
   await mkdir(packDir, { recursive: true });
@@ -151,14 +153,14 @@ try {
   await writeFile(join(stageDir, "package.json"), `${JSON.stringify(installPackage, null, 2)}\n`);
   await run(process.execPath, [npmCli,
     "install",
-    "--prefix",
-    stageDir,
+    "--no-bin-links",
     "--omit=dev",
     "--ignore-scripts",
     "--no-package-lock",
     "--no-audit",
     "--no-fund",
-  ]);
+  ], { cwd: stageDir });
+  await verifyStage(stageDir, installPackage);
   await rm(join(stageDir, "node_modules", ".bin"), { recursive: true, force: true });
   await removeSourceMaps(stageDir);
 

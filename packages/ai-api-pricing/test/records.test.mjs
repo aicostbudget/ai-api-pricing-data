@@ -1,0 +1,201 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import * as esm from "../dist/esm/index.js";
+
+const cjs = createRequire(import.meta.url)("../dist/cjs/index.js");
+const data = JSON.parse(await readFile(new URL("../../../api/v1/prices.json", import.meta.url)));
+const tiered = data.models.filter(m => m.price_records?.some(r => r.context_class === "long"));
+const live = { fetchImpl: async () => ({ ok: true, json: async () => data }) };
+const offline = { fetchImpl: async () => { throw new Error("offline"); } };
+const sample = { modelId: "grok-4.7", inputTokens: 200000, outputTokens: 1000 };
+const near = (a,b) => assert.ok(Math.abs(a-b) < 1e-10, `${a} vs ${b}`);
+
+for (const [name, lib] of Object.entries({esm, cjs})) {
+  for (const [source, options] of Object.entries({ live, bundled: {source:"bundled"}, fallback: offline })) {
+    test(`${name} ${source}: all current Standard/Batch boundaries, access and cache reads`, async () => {
+      const session = await lib.loadPricingSession(options);
+      const catalog = session.catalog;
+      assert.equal(catalog.source, source === "live" ? "live" : "bundled");
+      assert.equal(catalog.generatedAt, data.generated_at);
+      assert.equal(catalog.models.length, data.models.length);
+      assert.ok(tiered.length);
+      for (const raw of tiered) {
+        const model = catalog.models.find(m => m.modelId === raw.model_id);
+        if (raw.status !== "retired") assert.equal(model.pricingIssue, undefined, raw.model_id);
+        const records = raw.price_records.filter(r => r.pricing_status === "current");
+        const standard = records.find(r => r.processing_mode === "standard" && r.context_class === "long");
+        for (const batch of [false,true]) {
+          const rows = records.filter(r => r.processing_mode === (batch ? "batch" : "standard"));
+          const upper = rows.find(r => r.context_class === "long") ?? standard;
+          const threshold = upper.prompt_token_threshold;
+          for (const n of [threshold-1, threshold, threshold+1]) {
+            const long = n > threshold || (n === threshold && upper.tier_selection.comparison === "greater_than_or_equal");
+            const row = rows.find(r => r.context_class === (long ? "long" : "short"));
+            for (const cached of [0, Math.floor(n/2)]) {
+              const estimate = () => session.estimate({modelId:model.modelId,inputTokens:n, outputTokens:1000, cachedInputTokens:cached, batch});
+              if (!row || raw.status === "retired" || raw.access_status === "restricted") {
+                assert.throws(estimate, lib.UnsupportedPricingError);
+                continue;
+              }
+              const rates = Object.fromEntries(row.charges.map(c => [c.component, Number(c.amount)]));
+              const read = rates.cached_input ?? rates.cache_read;
+              if (cached && read === undefined) {
+                assert.throws(estimate, lib.MissingPriceError);
+                continue;
+              }
+              const result = estimate();
+              assert.equal(result.pricesUsed.tierId, row.id);
+              near(result.total, ((n-cached)*rates.input + cached*(read ?? 0) + 1000*rates.output)/1e6);
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+test("single request selects the tier before aggregation, including cache and ranking", async () => {
+  const price = async overrides => (await esm.estimateCost({...sample,...live,...overrides})).total;
+  near(await price({batch:true}), .6496);
+  near(await price({batch:true, inputTokens:100000,outputTokens:500,requests:2}), .3248);
+  near(await price({batch:true,cachedInputRatio:.75}), .2896);
+  near(await price({inputTokens:1,outputTokens:0,requests:2,cachedInputRatio:.5}), .0000025);
+  near(await price({requests:0}),0);
+  const ranked = await esm.compareModels(["grok-4.7","gpt-5.4"], {...sample,...live});
+  assert.deepEqual(ranked.map(r => r.modelId), ["gpt-5.4","grok-4.7"]);
+  await assert.rejects(price({cachedInputRatio:.5,cachedInputTokens:1}), esm.InvalidWorkloadError);
+  await assert.rejects(price({requests:Number.MAX_SAFE_INTEGER}), esm.InvalidWorkloadError);
+});
+
+test("bad online data never becomes a bundled quote", async () => {
+  for (const bad of [{}, {models:null}, null]) {
+    await assert.rejects(esm.loadPrices({fetchImpl:async()=>new Response(JSON.stringify(bad))}));
+  }
+  await assert.rejects(esm.loadPrices({fetchImpl:async()=>new Response("bad json")}));
+  await assert.rejects(esm.estimateCost({...sample, ...offline,modelId:"unknown-123"}), esm.ModelNotFoundError);
+});
+
+const changes = {
+  overlap: (r,l) => l.tier_selection.comparison = "less_than_or_equal",
+  gap: (r,l) => l.tier_selection.comparison = "greater_than",
+  threshold: (r,l) => l.prompt_token_threshold++,
+  missingLong: (r,l) => r.price_records.splice(r.price_records.indexOf(l),1),
+  missingShort: r => r.price_records = r.price_records.filter(p=>p.context_class!=="short"),
+  missingAll: r => delete r.price_records,
+  duplicate: (r,l) => r.price_records.push(l),
+  invalidBasis: (r,l) => l.tier_selection.token_basis = "output_tokens",
+  cacheExcluded: (r,l) => l.tier_selection.cached_prompt_tokens_included = false,
+  incremental: (r,l) => l.tier_selection.whole_request_pricing = false,
+  unverified: (r,l) => l.verification_status = "unverified",
+  unavailable: (r,l) => l.region_policy.availability.default = "unavailable",
+  currency: (r,l) => l.currency = "EUR",
+  wrongMode: (r,l) => l.processing_mode = "standard",
+  wrongUnit: (r,l) => l.charges[0].unit = "per_request",
+  duplicateRate: (r,l) => l.charges.push(l.charges[0]),
+  mismatchedRegion: (r,l) => l.region_policy.pricing_geography = "unknown",
+  wrongCharge: (r,l) => l.charges[0].id = "foreign",
+  missingCache: (r,l) => l.charges = l.charges.filter(c=>c.component!=="cached_input"),
+  missingOutput: (r,l) => l.charges = l.charges.filter(c=>c.component!=="output"),
+  retired: r => r.status = "retired",
+  restricted: r => r.access_status = "restricted",
+  unresolved: r => r.binding_status = "unresolved",
+  conflict: r => r.pricing_tiers = [{id:"bad"}],
+};
+for (const [name, mutate] of Object.entries(changes)) {
+  test("reject " + name, async () => {
+    const row = structuredClone(tiered.find(m => m.model_id === sample.modelId));
+    mutate(row,row.price_records.find(r=>r.processing_mode==="batch" && r.context_class==="long"));
+    const fetchImpl = async () => ({ok:true,json:async()=>({...data,models:[row]})});
+    await assert.rejects(esm.estimateCost({...sample,fetchImpl,batch:true,cachedInputTokens:1}),esm.PricingDataError);
+  });
+}
+
+test("no tier substitute for GPT-5.5 Pro Batch, including a one-token overrun", async () => {
+  const request = {...live,modelId:"gpt-5.5-pro",inputTokens:272000,outputTokens:1000,batch:true};
+  assert.match((await esm.estimateCost(request)).pricesUsed.tierId, /:batch:short:/);
+  await assert.rejects(esm.estimateCost({...request,inputTokens:272001}),esm.UnsupportedPricingError);
+});
+
+test("restricted, unbound and retired rows remain queryable but never get current quotes", async () => {
+  for (const options of [live,offline]) {
+    const session = await esm.loadPricingSession(options);
+    const catalog = session.catalog;
+    for (const model of catalog.models.filter(m => m.status === "retired" || m.bindingStatus === "unresolved" ||
+      ["existing_users_only","restricted"].includes(m.accessStatus))) {
+      assert.throws(() => session.estimate({...sample,modelId:model.modelId}),esm.UnsupportedPricingError);
+    }
+  }
+});
+
+test("private quote catalog cannot be replaced by legacy or edited objects", async () => {
+  for (const lib of [esm,cjs]) {
+    assert.equal(lib.estimateFromModel, undefined);
+    assert.equal(lib.compareFromCatalog, undefined);
+    const session = await lib.loadPricingSession(live);
+    const restricted = session.catalog.models.find(m=>m.accessStatus==="restricted");
+    const modelId = restricted.modelId;
+    Object.assign(restricted,{status:"active",accessStatus:"public",pricingIssue:undefined});
+    assert.throws(()=>session.estimate({...sample,modelId,model:restricted}),lib.UnsupportedPricingError);
+    assert.throws(()=>session.compare([modelId],{...sample,accessAssumption:"restricted"}),lib.UnsupportedPricingError);
+  }
+});
+
+test("restricted conditions never override identity, retirement, or existing-user limits", async () => {
+  for (const options of [live,offline]) {
+    const session = await esm.loadPricingSession(options);
+    for (const m of session.catalog.models) {
+      const quote = () => session.estimate({...sample,modelId:m.modelId,accessAssumption:"restricted"});
+      if (m.accessStatus==="restricted" && m.status==="active" && m.bindingStatus==="approved") {
+        assert.equal(quote().accessAssumption,"restricted");
+        assert.ok(quote().total>0);
+      } else assert.throws(quote,esm.PricingDataError);
+    }
+    const batch = {...sample,modelId:"claude-mythos-5-1",accessAssumption:"restricted",batch:true};
+    near(session.estimate(batch).total,1.025);
+    assert.throws(()=>session.estimate({...batch,cachedInputTokens:1}),esm.PricingDataError);
+    assert.throws(()=>session.estimate({...batch,modelId:"gpt-6-cyber"}),esm.PricingDataError);
+  }
+});
+
+for (const [name,mutate] of Object.entries({
+  old: d=>d.generated_at="2025-01-01T00:00:00Z",
+  undated: d=>delete d.generated_at,
+  invalid: d=>d.generated_at="invalid",
+  noAccess: (_,r)=>delete r.access_status,
+  public: (_,r)=>r.access_status="public",
+  noBinding: (_,r)=>delete r.binding_status,
+  noProof: (_,r)=>delete r.binding_evidence,
+  noAccessProof: (_,r)=>delete r.access_evidence,
+  noContract: (_,r)=>delete r.price_records,
+  wrongPrice: (_,r)=>r.pricing.input++,
+  unverified: (_,r)=>r.price_records[0].verification_status="unknown",
+})) {
+  test("conditional estimate fails closed: "+name,async()=>{
+    const row=structuredClone(data.models.find(r=>r.model_id==="claude-mythos-5-1"));
+    const doc={...data,models:[row]};
+    mutate(doc,row);
+    const pending=esm.loadPricingSession({fetchImpl:async()=>({ok:true,json:async()=>doc})});
+    if (name==="undated") return assert.rejects(pending,/missing generated_at/);
+    const session=await pending;
+    assert.equal(session.catalog.models[0].modelId,row.model_id);
+    for (const accessAssumption of [undefined,"restricted"]) {
+      assert.throws(()=>session.estimate({...sample,modelId:row.model_id,accessAssumption}),esm.UnsupportedPricingError);
+    }
+  });
+}
+
+test("replaying stripped rows cannot revive denied models or flatten known tiers", async () => {
+  const models = structuredClone(data.models.filter(r => tiered.includes(r) || r.status==="retired" ||
+    r.binding_status==="unresolved" || ["restricted","existing_users_only"].includes(r.access_status)));
+  for (const row of models) {
+    row.status="active";
+    for (const key of ["access_status","binding_status","price_records","pricing_tiers"]) delete row[key];
+  }
+  const session=await esm.loadPricingSession({fetchImpl:async()=>({ok:true,json:async()=>({...data,models})})});
+  for (const {model_id:modelId} of models) {
+    assert.throws(()=>session.estimate({...sample,modelId}),esm.UnsupportedPricingError);
+    assert.throws(()=>session.compare([modelId],sample),esm.UnsupportedPricingError);
+  }
+});

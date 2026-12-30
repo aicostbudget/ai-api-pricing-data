@@ -1,4 +1,5 @@
-import { bundledPriceDocument } from "./generated/bundled.js";
+import { recordTiers } from "./records.js";
+import { bundledPriceDocument, bundledSnapshotGeneratedAt } from "./generated/bundled.js";
 import type {
   CostEstimate,
   DataSource,
@@ -137,15 +138,56 @@ function normalizeTier(value: unknown): PricingTier {
   };
 }
 
-function normalizeModel(value: unknown, source: DataSource): ModelPrice {
+const snapshot = (bundledPriceDocument as { models: RawRecord[] }).models;
+const baseline = new Map(snapshot.map(m => [String(m.model_id).toLowerCase(), m]));
+const tieredIds = new Set(snapshot.filter(m => Array.isArray(m.price_records) &&
+  m.price_records.some(r => r.context_class === "long")).map(m => m.model_id));
+
+// A quote must not gain eligibility by deleting identity fields or replaying a stale row.
+function eligibilityIssue(raw: RawRecord, stale: boolean): string | undefined {
+  if (stale) return "Snapshot predates the bundled catalog or has an invalid timestamp";
+  const known = baseline.get(String(raw.model_id).trim().toLowerCase());
+  if (!known) return raw.access_status === "restricted" ? "Unknown restricted identity" : undefined;
+  if (known.provider_id !== raw.provider_id || known.model_id !== raw.model_id) return "Conflicting model identity";
+  if (known.status === "retired" || raw.status === "retired") return "Retired model";
+  if (known.binding_status === "unresolved" || raw.binding_status === "unresolved") return "Unresolved model identity";
+  if ((known.binding_status && raw.binding_status !== known.binding_status) ||
+      (known.access_status && raw.access_status !== known.access_status)) return "Missing or conflicting eligibility";
+  if (raw.access_status === "restricted") {
+    const evidence = (items: unknown, claim: string) => Array.isArray(items) &&
+      items.some(e => e?.claim_type === claim && e.official_model_id === raw.model_id);
+    if (known.access_status !== "restricted" || raw.binding_status !== "approved" || raw.status !== "active" ||
+        !evidence(raw.access_evidence, "official_access_restricted") ||
+        !evidence(raw.binding_evidence, "official_identity_binding")) return "Unverified restricted access";
+  }
+}
+
+function normalizeModel(value: unknown, source: DataSource, stale: boolean): ModelPrice {
   const raw = asRecord(value);
+  let pricingTiers: PricingTier[] = [];
+  let pricingIssue = eligibilityIssue(raw, stale);
+  try {
+    if (raw.pricing_tiers != null && !Array.isArray(raw.pricing_tiers)) throw new Error("Invalid pricing_tiers");
+    const legacy = Array.isArray(raw.pricing_tiers) ? raw.pricing_tiers.map(normalizeTier) : [];
+    const current = recordTiers(raw, tieredIds.has(raw.model_id));
+    if (current.length && legacy.length && (current.length !== legacy.length ||
+      current.some(t => !legacy.some(old => JSON.stringify(old) === JSON.stringify(t))))) {
+      throw new Error("Conflicting pricing contracts");
+    }
+    pricingTiers = current.length ? current : legacy;
+  } catch (error) {
+    pricingIssue = errorMessage(error);
+  }
   return {
     modelId: requiredString(raw.model_id, "models[].model_id"),
     providerId: requiredString(raw.provider_id, "models[].provider_id"),
     displayName: requiredString(raw.display_name, "models[].display_name"),
     status: requiredString(raw.status, "models[].status"),
     pricing: normalizePricing(raw.pricing),
-    pricingTiers: Array.isArray(raw.pricing_tiers) ? raw.pricing_tiers.map(normalizeTier) : [],
+    pricingTiers,
+    ...(pricingIssue ? { pricingIssue } : {}),
+    accessStatus: nullableString(raw.access_status) ?? undefined,
+    bindingStatus: nullableString(raw.binding_status) ?? undefined,
     pricingComponents: Array.isArray(raw.pricing_components)
       ? raw.pricing_components.map((component) => ({ ...asRecord(component) } as PricingComponent))
       : [],
@@ -163,11 +205,13 @@ function normalizeDocument(value: unknown, source: DataSource, fallbackReason?: 
   if (!Array.isArray(raw.models)) {
     throw new PricingDataError("Pricing document is missing models[].", "INVALID_DATA");
   }
+  const generated = Date.parse(requiredString(raw.generated_at, "generated_at"));
+  const stale = !Number.isFinite(generated) || generated < Date.parse(bundledSnapshotGeneratedAt);
   return {
     generatedAt: requiredString(raw.generated_at, "generated_at"),
     lastVerifiedAt: requiredString(raw.last_verified_at, "last_verified_at"),
     license: requiredString(raw.licenses?.data, "licenses.data"),
-    models: raw.models.map((model) => normalizeModel(model, source)),
+    models: raw.models.map((model) => normalizeModel(model, source, stale)),
     source,
     ...(fallbackReason ? { fallbackReason } : {}),
   };
@@ -183,9 +227,14 @@ async function fetchLive(fetchImpl: FetchLike): Promise<unknown> {
   try {
     const response = await fetchImpl(LIVE_PRICES_URL, { signal: controller.signal });
     if (!response.ok) {
+      if (response.status < 500) throw new PricingDataError(`HTTP ${response.status}`, "INVALID_DATA");
       throw new Error(`HTTP ${response.status}`);
     }
-    return await response.json();
+    try {
+      return await response.json();
+    } catch {
+      throw new PricingDataError("Invalid live pricing JSON", "INVALID_DATA");
+    }
   } finally {
     clearTimeout(timeout);
   }
@@ -195,20 +244,25 @@ export async function loadPrices(options: LoadPricesOptions = {}): Promise<Price
   if ((options.source ?? "live") === "bundled") {
     return normalizeDocument(bundledPriceDocument, "bundled");
   }
+  let document: unknown;
   try {
     const fetchImpl = options.fetchImpl ?? globalThis.fetch;
     if (!fetchImpl) {
       throw new Error("global fetch is unavailable");
     }
-    return normalizeDocument(await fetchLive(fetchImpl), "live");
+    document = await fetchLive(fetchImpl);
   } catch (error) {
+    if (error instanceof PricingDataError || error instanceof SyntaxError) throw error;
     return normalizeDocument(bundledPriceDocument, "bundled", errorMessage(error));
   }
+  return normalizeDocument(document, "live");
 }
 
 function findModel(catalog: PriceCatalog, modelId: string): ModelPrice {
   const normalized = modelId.trim().toLowerCase();
-  const model = catalog.models.find((candidate) => candidate.modelId.toLowerCase() === normalized);
+  const matches = catalog.models.filter(candidate => candidate.modelId.toLowerCase() === normalized);
+  if (matches.length > 1) throw new UnsupportedPricingError(`Ambiguous model ${modelId}.`);
+  const model = matches[0];
   if (!model) {
     throw new ModelNotFoundError(modelId);
   }
@@ -229,7 +283,7 @@ export async function listModels(options: ListModelsOptions = {}): Promise<Model
 }
 
 function assertTokenCount(name: string, value: number): void {
-  if (!Number.isFinite(value) || value < 0 || !Number.isInteger(value)) {
+  if (!Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value)) {
     throw new InvalidWorkloadError(`${name} must be a non-negative integer.`);
   }
 }
@@ -246,22 +300,16 @@ function thresholdMatches(tier: PricingTier, promptTokens: number): boolean {
 function selectTier(model: ModelPrice, promptTokens: number, batch: boolean): PricingTier | null {
   const mode = batch ? "batch" : "standard";
   const tiers = model.pricingTiers.filter((tier) => tier.pricingStatus === "current" && tier.processingMode === mode);
-  if (tiers.length === 0) return null;
-  for (const tier of tiers) {
-    if (tier.thresholdTokenBasis !== "total_prompt_tokens" || !tier.wholeRequestPricing) {
-      throw new UnsupportedPricingError(`Cannot safely apply tier ${tier.id} for ${model.modelId}.`);
-    }
+  if (!model.pricingTiers.length) return null;
+  if (tiers.some(t => !["total_prompt_tokens", "input_tokens"].includes(t.thresholdTokenBasis) ||
+    !t.wholeRequestPricing || !t.cachedPromptTokensIncluded)) {
+    throw new UnsupportedPricingError(`Unsupported tier semantics for ${model.modelId}.`);
   }
-  const matches = tiers.filter((tier) => !tier.calculationDefault && thresholdMatches(tier, promptTokens));
-  if (matches.length > 1) {
-    throw new UnsupportedPricingError(`Multiple pricing tiers match ${model.modelId}.`);
+  const matches = tiers.filter(t => thresholdMatches(t, promptTokens));
+  if (matches.length !== 1) {
+    throw new UnsupportedPricingError(`No unique ${mode} tier for ${model.modelId} at ${promptTokens} tokens.`);
   }
-  if (matches.length === 1) return matches[0];
-  const defaults = tiers.filter((tier) => tier.calculationDefault);
-  if (defaults.length !== 1) {
-    throw new UnsupportedPricingError(`No unambiguous pricing tier matches ${model.modelId}.`);
-  }
-  return defaults[0];
+  return matches[0];
 }
 
 function requiredRate(model: ModelPrice, component: string, value: number | null, tokens: number): number | null {
@@ -270,30 +318,49 @@ function requiredRate(model: ModelPrice, component: string, value: number | null
   return value;
 }
 
-function estimateFromModel(model: ModelPrice, workload: Workload): CostEstimate {
-  const cached = workload.cachedInputTokens ?? 0;
+function estimateFromModel(model: ModelPrice, workload: Workload, conditional = false): CostEstimate {
+  if (model.pricingIssue || !["active", "preview", "deprecated", "latest"].includes(model.status) ||
+    (model.accessStatus && model.accessStatus !== "public" && !(conditional && model.accessStatus === "restricted")) ||
+    (model.bindingStatus && model.bindingStatus !== "approved")) {
+    throw new UnsupportedPricingError(`Cannot price ${model.modelId}: ${model.pricingIssue ?? "lifecycle, access or identity restriction"}.`);
+  }
+  const requests = workload.requests ?? 1;
+  assertTokenCount("requests", requests);
+  if (workload.batch !== undefined && typeof workload.batch !== "boolean") {
+    throw new InvalidWorkloadError("batch must be a boolean.");
+  }
+  const ratio = workload.cachedInputRatio;
+  if (ratio !== undefined && (!Number.isFinite(ratio) || ratio < 0 || ratio > 1 || workload.cachedInputTokens !== undefined)) {
+    throw new InvalidWorkloadError("Specify either cachedInputTokens or a cachedInputRatio between 0 and 1.");
+  }
+  const perRequestCached = workload.cachedInputTokens ?? 0;
   const batch = workload.batch ?? false;
   assertTokenCount("inputTokens", workload.inputTokens);
   assertTokenCount("outputTokens", workload.outputTokens);
-  assertTokenCount("cachedInputTokens", cached);
-  if (cached > workload.inputTokens) {
+  assertTokenCount("cachedInputTokens", perRequestCached);
+  if (perRequestCached > workload.inputTokens) {
     throw new InvalidWorkloadError("cachedInputTokens cannot exceed inputTokens.");
   }
-  const uncached = workload.inputTokens - cached;
+  const input = workload.inputTokens * requests;
+  const output = workload.outputTokens * requests;
+  assertTokenCount("total input", input);
+  assertTokenCount("total output", output);
+  const cached = ratio === undefined ? perRequestCached * requests : Math.round(input * ratio);
+  const uncached = input - cached;
   const tier = selectTier(model, workload.inputTokens, batch);
   if (!tier && model.pricing.unit !== "1M tokens") {
     throw new UnsupportedPricingError(`${model.modelId} is not priced per 1M tokens.`);
   }
 
-  const rawInputRate = tier?.input ?? (batch ? model.pricing.batchInput : model.pricing.input);
-  const rawCachedRate = tier?.cachedInput ?? (batch ? model.pricing.batchCachedInput : model.pricing.cachedInput);
-  const rawOutputRate = tier?.output ?? (batch ? model.pricing.batchOutput : model.pricing.output);
+  const rawInputRate = tier ? tier.input : (batch ? model.pricing.batchInput : model.pricing.input);
+  const rawCachedRate = tier ? tier.cachedInput : (batch ? model.pricing.batchCachedInput : model.pricing.cachedInput);
+  const rawOutputRate = tier ? tier.output : (batch ? model.pricing.batchOutput : model.pricing.output);
   const inputRate = requiredRate(model, batch ? "batch input" : "input", rawInputRate, uncached);
   const cachedRate = requiredRate(model, batch ? "batch cached input" : "cached input", rawCachedRate, cached);
-  const outputRate = requiredRate(model, batch ? "batch output" : "output", rawOutputRate, workload.outputTokens);
+  const outputRate = requiredRate(model, batch ? "batch output" : "output", rawOutputRate, output);
   const inputCost = uncached * (inputRate ?? 0) / 1_000_000;
   const cachedCost = cached * (cachedRate ?? 0) / 1_000_000;
-  const outputCost = workload.outputTokens * (outputRate ?? 0) / 1_000_000;
+  const outputCost = output * (outputRate ?? 0) / 1_000_000;
   const pricesUsed: PricesUsed = {
     currency: "USD",
     unit: "1M tokens",
@@ -304,12 +371,15 @@ function estimateFromModel(model: ModelPrice, workload: Workload): CostEstimate 
     tierId: tier?.id ?? null,
   };
   const assumptions = [
+    ...(conditional ? ["Conditional budget only. Assumes the requesting organization and project have access to this model and mode. Access is not verified."] : []),
+    "Token counts are per request. Split mixed request lengths before estimating.",
     "inputTokens includes cachedInputTokens; only the remainder is billed at the uncached input rate.",
     "Catalog rates exclude taxes, negotiated discounts, credits, and provider-specific rounding.",
     tier ? `Tier ${tier.id} prices the whole request using total prompt tokens.` : "The dataset compatibility/default token rates are used.",
   ];
   return {
     modelId: model.modelId,
+    ...(conditional ? { accessAssumption: "restricted" as const } : {}),
     total: inputCost + cachedCost + outputCost,
     breakdown: { input: inputCost, cachedInput: cachedCost, output: outputCost },
     pricesUsed,
@@ -320,16 +390,39 @@ function estimateFromModel(model: ModelPrice, workload: Workload): CostEstimate 
   };
 }
 
+function quote(catalog: PriceCatalog, input: EstimateCostInput): CostEstimate {
+  const model = findModel(catalog, input.modelId);
+  const assumption = input.accessAssumption;
+  if (assumption !== undefined && (assumption !== "restricted" || model.accessStatus !== "restricted" ||
+      input.modelId !== model.modelId)) {
+    throw new UnsupportedPricingError("A restricted scenario requires the exact restricted model ID.");
+  }
+  return estimateFromModel(model, input, assumption === "restricted");
+}
+
+// Never accept a caller's ModelPrice or PriceCatalog as billing authority.
+// MCP resolves names against a detached view and quotes against the private copy.
+export async function loadPricingSession(options: LoadPricesOptions = {}) {
+  const catalog = await loadPrices(options);
+  return {
+    catalog: structuredClone(catalog),
+    estimate: (input: EstimateCostInput) => quote(catalog, input),
+    compare: (ids: string[], workload: Workload) => compareFromCatalog(catalog, ids, workload),
+  };
+}
+
 export async function estimateCost(input: EstimateCostInput): Promise<CostEstimate> {
-  const catalog = await loadPrices({ source: input.source, fetchImpl: input.fetchImpl });
-  return estimateFromModel(findModel(catalog, input.modelId), input);
+  return quote(await loadPrices(input), input);
 }
 
 export async function compareModels(modelIds: string[], workload: Workload): Promise<ModelComparison[]> {
+  return compareFromCatalog(await loadPrices(workload), modelIds, workload);
+}
+
+function compareFromCatalog(catalog: PriceCatalog, modelIds: string[], workload: Workload): ModelComparison[] {
   if (!Array.isArray(modelIds) || modelIds.length === 0) {
     throw new InvalidWorkloadError("modelIds must contain at least one model.");
   }
-  const catalog = await loadPrices({ source: workload.source, fetchImpl: workload.fetchImpl });
   return modelIds.map((modelId) => {
     const model = findModel(catalog, modelId);
     return {

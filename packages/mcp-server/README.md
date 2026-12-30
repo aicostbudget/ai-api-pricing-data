@@ -10,7 +10,11 @@ The server writes no files, collects no telemetry, and uses only these public en
 - `https://raw.githubusercontent.com/aicostbudget/ai-api-pricing-data/main/data/price-change-events/events.jsonl`
 - `https://aicostbudget.com/sitemap.xml`
 
-If live pricing or price-change loading fails, the response explicitly reports that the bundled fallback was used. Model-page links are emitted only when present in the sitemap; otherwise the server links to `https://aicostbudget.com/en/models`.
+If the pricing service is unreachable or price-change loading fails, the response explicitly reports that the bundled fallback was used. Model-page links are emitted only when present in the sitemap; otherwise the server links to `https://aicostbudget.com/en/models`.
+
+## Upgrading to 0.3
+
+This server pins ai-api-pricing 0.2.0. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
 
 ## Run
 
@@ -117,6 +121,12 @@ Assistant → get_price_impact: Each change in effect or announced, with the mon
 
 - **Client cannot start `npx`:** install Node.js 18+ and ensure `node` and `npx` are on the client application's PATH.
 - **First launch is slow:** `npx` may need to download the package once. Corporate proxies must allow the npm registry and the three documented runtime URLs.
-- **Bundled fallback appears:** the live URL timed out, returned a non-2xx response, or failed validation. The response remains usable but may be older; inspect its verification date.
+- **Bundled fallback appears:** the pricing endpoint timed out, was unreachable, or returned a server error. Invalid live pricing is rejected. The response remains usable but may be older; inspect its verification date.
 - **Missing-price error:** the requested cache, batch, input, or output rate is not present. Change the workload only if that matches the real provider billing mode; the server will not guess.
 - **A model links to `/en/models`:** the model-specific URL was absent from the current sitemap and the index link is intentional.
+
+### Access and packaging
+
+Historical lookup does not imply current eligibility. Retired, existing-users-only and unresolved models cannot be quoted. Only single-model estimates with the exact restricted ID and `access_assumption: "restricted"` allow a conditional restricted budget. This does not verify account access. Comparisons and price impact never opt in. Live snapshots older than the bundled baseline or containing an invalid generation date are lookup-only. Documents missing the required timestamp are rejected.
+
+Build workspaces explicitly before packing. Prepack checks the approved local snapshots, pinned dependency and compiled output without refreshing files or contacting the network.

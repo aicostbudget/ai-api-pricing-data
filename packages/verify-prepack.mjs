@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFileSync, realpathSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import ts from "typescript";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const pricing = "packages/ai-api-pricing", mcp = "packages/mcp-server";
+const read = path => readFileSync(resolve(root, path), "utf8").replaceAll("\r\n", "\n");
+const json = path => JSON.parse(read(path));
+const target = process.argv[2];
+assert.ok(["pricing", "mcp"].includes(target));
+const lock = json("package-lock.json").packages;
+const library = json(pricing + "/package.json"), server = json(mcp + "/package.json");
+assert.equal(library.version, "0.2.0");
+assert.equal(server.version, "0.3.0");
+assert.equal(lock[pricing].version, library.version);
+assert.equal(lock[mcp].version, server.version);
+for (const pkg of [server, lock[mcp]]) assert.equal(pkg.dependencies["ai-api-pricing"], library.version);
+const registry = json(mcp + "/server.json");
+assert.equal(registry.version, server.version);
+assert.equal(registry.packages[0].identifier, server.name);
+assert.equal(registry.packages[0].version, server.version);
+assert.equal(json(mcp + "/mcpb/manifest.json").version, server.version);
+assert.ok(read(mcp + "/src/server.ts").includes(JSON.stringify(server.version)));
+
+// Refresh these digests only after reviewing a new package snapshot.
+function approved(path, hash) {
+  const text = read(path).trim();
+  assert.equal(createHash("sha256").update(text).digest("hex"), hash, path);
+  return text;
+}
+function generated(path, fields) {
+  const body = Object.entries(fields).map(([name,value]) =>
+    "export const " + name + " = " + JSON.stringify(value, null, 2) + ";").join("\n");
+  assert.ok(read(path).trim().split("\n").slice(1).join("\n") === body, path);
+}
+const data = JSON.parse(approved("api/v1/prices.json", "ebaa0a1f90689695d940e249ecf163fdf31782ab01fa186a91ed60e813d8fa7a"));
+generated(pricing + "/src/generated/bundled.ts", {
+  bundledSnapshotGeneratedAt: data.generated_at, "bundledPriceDocument: unknown": data,
+});
+if (target === "mcp") {
+  const events = approved("data/price-change-events/events.jsonl", "23349085a0a09efbee604e73eca1f9ef702104821862b9dcfc8e816748877a2d");
+  const pages = JSON.parse(approved(mcp + "/src/generated/model-pages-cache.json", "5042d055a3918e4db998bb5717893ec154c6eb44207f89c36fdc4b5538d319c5"));
+  generated(mcp + "/src/generated/bundled-events.ts", {"bundledPriceChangeEvents: unknown[]": events.split("\n").map(line => JSON.parse(line))});
+  generated(mcp + "/src/generated/bundled-pages.ts", {bundledModelPagesFetchedAt: pages.fetchedAt, "bundledModelPageUrls: string[]": pages.urls});
+  const local = createRequire(resolve(root, mcp, "package.json"));
+  assert.equal(realpathSync(local.resolve(library.name)), realpathSync(resolve(root, pricing, library.main)));
+}
+
+// Compile into a comparison callback only. Never rebuild a stale package during pack.
+function verify(dir, config) {
+  const path = resolve(root, dir, config);
+  const parsed = ts.getParsedCommandLineOfConfigFile(path, {}, {
+    ...ts.sys, onUnRecoverableConfigFileDiagnostic: d => { throw Error(String(d.messageText)); },
+  });
+  assert.equal(parsed.errors.length, 0);
+  const program = ts.createProgram(parsed.fileNames, parsed.options);
+  const errors = ts.getPreEmitDiagnostics(program);
+  assert.ok(!errors.length, errors[0]?.messageText?.toString());
+  let count = 0;
+  const result = program.emit(undefined, (file, text) => {
+    assert.ok(read(file) === text.replaceAll("\r\n", "\n"), "Stale build: " + file);
+    count++;
+  });
+  assert.ok(count && !result.emitSkipped && !result.diagnostics.length);
+}
+verify(pricing, "tsconfig.esm.json");
+verify(pricing, "tsconfig.cjs.json");
+assert.equal(json(pricing + "/dist/cjs/package.json").type, "commonjs");
+if (target === "mcp") verify(mcp, "tsconfig.json");

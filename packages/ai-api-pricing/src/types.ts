@@ -31,7 +31,7 @@ export interface PricingTier {
   currency: "USD";
   unit: "1M tokens";
   input: number;
-  cachedInput: number;
+  cachedInput: number | null;
   output: number;
 }
 
@@ -52,6 +52,9 @@ export interface ModelPrice {
   providerId: string;
   displayName: string;
   status: string;
+  pricingIssue?: string;
+  accessStatus?: string;
+  bindingStatus?: string;
   pricing: Pricing;
   pricingTiers: PricingTier[];
   pricingComponents: PricingComponent[];
@@ -82,18 +85,21 @@ export interface ListModelsOptions extends LoadPricesOptions {
   status?: string;
 }
 
-export interface EstimateCostInput extends LoadPricesOptions {
+export interface EstimateCostInput extends Workload {
+  /** Explicit scenario only. This does not verify account permissions. */
+  accessAssumption?: "restricted";
   modelId: string;
-  inputTokens: number;
-  outputTokens: number;
-  cachedInputTokens?: number;
-  batch?: boolean;
 }
 
 export interface Workload extends LoadPricesOptions {
+  /** Total prompt tokens per request, including cache reads. */
   inputTokens: number;
   outputTokens: number;
   cachedInputTokens?: number;
+  /** Identical requests. Never used to determine the context tier. */
+  requests?: number;
+  /** Fraction of prompt tokens read from cache, rounded once across requests. */
+  cachedInputRatio?: number;
   batch?: boolean;
 }
 
@@ -114,6 +120,7 @@ export interface PricesUsed {
 }
 
 export interface CostEstimate {
+  accessAssumption?: "restricted";
   modelId: string;
   total: number;
   breakdown: CostBreakdown;
