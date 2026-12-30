@@ -1065,6 +1065,16 @@ class ClosureScopeTests(unittest.TestCase):
   apply_sol_list_price_1202(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   apply_sol_reverify_1228(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   apply_spark_13_contributor_1217(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
+  # Cloud permits only existing active projects. No new quote or binding approval.
+  vertex='google-cloud/vertex-gemini-3.6-flash'
+  previous=next((digest(r) for r in old if key(r)==vertex),None)
+  self.assertEqual(approved.get(vertex,previous),'9b23e2dc7a2b25ca1e55f0a97a1de9d26f86e46ecc3d291e36531a6f6ed99ac0')
+  approved[vertex]='3df5b8b09e110c69195f4b75d2733a6cc650541b6612a5a0f4c8ff95af8f5e00'
+  idx=next(i for i,row in enumerate(current) if key(row)==vertex)
+  for field in ('lifecycle', 'status', 'price_records', 'last_verified_at', 'access_evidence', 'binding_status'):
+   changed=current.copy()
+   changed[idx]={**current[idx],field:'tampered'}
+   with self.assertRaisesRegex(AssertionError,'unapproved change: '+vertex):verify_rows(old,changed,approved)
   verify_rows(old,current,approved)
   mutated=copy.deepcopy(current);next(r for r in mutated if r['model_id']=='gpt-6-sol')['pricing']['input']=999
   with self.assertRaisesRegex(AssertionError,'unapproved change'):verify_rows(old,mutated,approved)
@@ -1132,6 +1142,16 @@ class ClosureScopeTests(unittest.TestCase):
   aya_id='cohere/aya-expanse-32b'
   self.assertEqual(approved[aya_id],'a3e5dbed81dd08c92dce9ba2068c045589f8800bb3847e61e8e19d5adff86465')
   approved[aya_id]='bc60ebb524823d2ea1db70feb0e89aeb757fde7f89ba2bd6bc115e226af6172b'
+  # Cloud permits only existing active projects. No new quote or binding approval.
+  vertex='google-cloud/vertex-gemini-3.6-flash'
+  previous=next((digest(r) for r in old if key(r)==vertex),None)
+  self.assertEqual(approved.get(vertex,previous),'0a3af2256a1b9455c61d91d7e1ce1fd5e87393570d9e16583e62b6e69131ff2a')
+  approved[vertex]='a58a07c527fba22162a80be9a10bd2bd6146c2dc17b1f6714fd5aebf60f73700'
+  idx=next(i for i,row in enumerate(current) if key(row)==vertex)
+  for field in ('defaultSafe', 'blockedFromDefaultReasons', 'selectedPriceRecordId', 'selectedBatchPriceRecordId', 'pricingComponents', 'bindingStatus', 'accessStatus', 'retirementDate'):
+   changed=current.copy()
+   changed[idx]={**current[idx],field:'tampered'}
+   with self.assertRaisesRegex(AssertionError,'unapproved change: '+vertex):verify_rows(old,changed,approved)
   verify_rows(old,current,approved)
   i=next(i for i,row in enumerate(current) if key(row)==aya_id)
   for field in ('defaultSafe','bindingStatus','accessStatus','lifecycleStatus','verifiedAt','checkedAt',
