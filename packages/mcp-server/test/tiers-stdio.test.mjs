@@ -14,6 +14,14 @@ test("stdio: offline request boundaries, ranking, access and impact", async t =>
   t.after(() => client.close());
   const call = (name, args) => client.callTool({name, arguments:args});
   assert.equal((await client.listTools()).tools.length, 6);
+  const base = await call("get_model_price", { model: "kimi-k2.7-code" });
+  assert.equal(base.structuredContent.bundled_fallback, true);
+  assert.equal(base.structuredContent.data.model.modelId, "kimi-k2.7-code");
+  const fast = await call("get_model_price", { model: "kimi-k2.7-code-highspeed" });
+  assert.equal(fast.isError, true);
+  assert.equal(fast.structuredContent, undefined);
+  assert.match(fast.content[0].text, /Highspeed requires separate Fast pricing/);
+  assert.doesNotMatch(fast.content[0].text, /0\.95|0\.57|"pricing"/);
   const model = "grok-4.7";
   const single = {model,input_tokens_per_request:200000,output_tokens_per_request:1000,requests_per_month:1};
   const conditional = {...single,model:"claude-mythos-5-1",access_assumption:"restricted"};

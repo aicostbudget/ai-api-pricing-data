@@ -15,7 +15,7 @@ assert.ok(["pricing", "mcp"].includes(target));
 const lock = json("package-lock.json").packages;
 const library = json(pricing + "/package.json"), server = json(mcp + "/package.json");
 assert.equal(library.version, "0.2.0");
-assert.equal(server.version, "0.3.0");
+assert.equal(server.version, "0.3.1");
 assert.equal(lock[pricing].version, library.version);
 assert.equal(lock[mcp].version, server.version);
 for (const pkg of [server, lock[mcp]]) assert.equal(pkg.dependencies["ai-api-pricing"], library.version);
@@ -37,7 +37,28 @@ function generated(path, fields) {
     "export const " + name + " = " + JSON.stringify(value, null, 2) + ";").join("\n");
   assert.ok(read(path).trim().split("\n").slice(1).join("\n") === body, path);
 }
-const data = JSON.parse(approved("api/v1/prices.json", "ebaa0a1f90689695d940e249ecf163fdf31782ab01fa186a91ed60e813d8fa7a"));
+// The npm release and Pages have separate, explicitly approved source documents.
+const data = JSON.parse(approved("data/snapshots/2026-12-29/prices.json", "ebaa0a1f90689695d940e249ecf163fdf31782ab01fa186a91ed60e813d8fa7a"));
+const pagesHash = "565a3b28e878b6f9c26afc65c3d8ab343eb0f55818d833ff912a8dcc3ef0d97e";
+const live = JSON.parse(approved("api/v1/prices.json", pagesHash));
+approved("data/snapshots/2026-12-30/prices.json", pagesHash);
+
+// Only the approved Vertex lifecycle and access correction may differ for this pair.
+assert.ok(Date.parse(live.generated_at) > Date.parse(data.generated_at));
+const vertexId = "vertex-gemini-3.6-flash";
+const vertex = doc => doc.models.find(m => m.model_id === vertexId);
+assert.equal(vertex(data).status, "retired");
+assert.equal(vertex(live).status, "deprecated");
+assert.equal(vertex(live).access_status, "restricted");
+assert.equal(vertex(live).binding_status, "unresolved");
+const comparable = doc => {
+  const { generated_at, ...rest } = structuredClone(doc);
+  const model = vertex(rest);
+  for (const key of ["status", "lifecycle", "notes", "access_status", "access_checked_at",
+    "access_evidence", "binding_status", "binding_evidence"]) delete model[key];
+  return rest;
+};
+assert.deepEqual(comparable(live), comparable(data));
 generated(pricing + "/src/generated/bundled.ts", {
   bundledSnapshotGeneratedAt: data.generated_at, "bundledPriceDocument: unknown": data,
 });

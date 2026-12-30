@@ -168,7 +168,7 @@ function parseEvents(jsonl: string): RawRecord[] {
 }
 
 export function createPricingMcpServer(options: PricingMcpServerOptions = {}): McpServer {
-  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.0" });
+  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.1" });
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   let sitemapCache: { expiresAt: number; urls: Set<string> } | undefined;
 
@@ -215,6 +215,13 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
   }, async ({ model }) => {
     const prices = await catalog();
     const resolved = resolveModel(prices, model, true);
+    // A unique partial match can drop the Fast service identity from a Highspeed query.
+    if (resolved.model?.modelId === "kimi-k2.7-code" && normalizeSearch(model).includes("kimik27codehighspeed")) {
+      return errorResult("Kimi K2.7 Code Highspeed requires separate Fast pricing. This catalog cannot verify the Fast rate. Do not use Standard or Batch prices.", {
+        sources: [resolved.model.officialSourceUrl],
+        verifiedAt: resolved.model.lastVerifiedAt,
+      });
+    }
     if (!resolved.model) {
       const names = resolved.candidates.map((candidate) => candidate.modelId);
       const newest = resolved.candidates.map((candidate) => candidate.lastVerifiedAt).sort().at(-1) ?? prices.lastVerifiedAt;

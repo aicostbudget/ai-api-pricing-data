@@ -6,7 +6,9 @@ import * as esm from "../dist/esm/index.js";
 
 const cjs = createRequire(import.meta.url)("../dist/cjs/index.js");
 const data = JSON.parse(await readFile(new URL("../../../api/v1/prices.json", import.meta.url)));
-const tiered = data.models.filter(m => m.price_records?.some(r => r.context_class === "long"));
+const bundledReference = JSON.parse(await readFile(new URL("../../../data/snapshots/2026-12-29/prices.json", import.meta.url)));
+const tieredModels = doc => doc.models.filter(m => m.price_records?.some(r => r.context_class === "long"));
+const tiered = tieredModels(data);
 const live = { fetchImpl: async () => ({ ok: true, json: async () => data }) };
 const offline = { fetchImpl: async () => { throw new Error("offline"); } };
 const sample = { modelId: "grok-4.7", inputTokens: 200000, outputTokens: 1000 };
@@ -18,10 +20,28 @@ for (const [name, lib] of Object.entries({esm, cjs})) {
       const session = await lib.loadPricingSession(options);
       const catalog = session.catalog;
       assert.equal(catalog.source, source === "live" ? "live" : "bundled");
-      assert.equal(catalog.generatedAt, data.generated_at);
-      assert.equal(catalog.models.length, data.models.length);
-      assert.ok(tiered.length);
-      for (const raw of tiered) {
+      const expected = source === "live" ? data : bundledReference;
+      assert.equal(catalog.generatedAt, expected.generated_at);
+      assert.equal(catalog.models.length, expected.models.length);
+      assert.deepEqual(catalog.models.map(m => m.modelId), expected.models.map(m => m.model_id));
+      const vertex = catalog.models.find(m => m.modelId === "vertex-gemini-3.6-flash");
+      assert.equal(vertex.status, source === "live" ? "deprecated" : "retired");
+      if (source === "live") {
+        assert.equal(vertex.accessStatus, "restricted");
+        assert.equal(vertex.bindingStatus, "unresolved");
+      } else {
+        assert.equal(vertex.pricingIssue, "Retired model");
+      }
+      for (const batch of [false, true]) {
+        for (const accessAssumption of [undefined, "restricted"]) {
+          const workload = { ...sample, modelId: vertex.modelId, batch, accessAssumption };
+          assert.throws(() => session.estimate(workload), lib.UnsupportedPricingError);
+          assert.throws(() => session.compare([vertex.modelId], workload), lib.UnsupportedPricingError);
+        }
+      }
+      const expectedTiers = tieredModels(expected);
+      assert.ok(expectedTiers.length);
+      for (const raw of expectedTiers) {
         const model = catalog.models.find(m => m.modelId === raw.model_id);
         if (raw.status !== "retired") assert.equal(model.pricingIssue, undefined, raw.model_id);
         const records = raw.price_records.filter(r => r.pricing_status === "current");

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -36,6 +37,35 @@ async function connectedClient(options = {}) {
 function text(result) {
   return result.content.map((item) => item.type === "text" ? item.text : "").join("\n");
 }
+
+test("Highspeed never inherits a partial K2.7 Code match", async t => {
+  const feed = readFileSync(new URL("../../../api/v1/prices.json", import.meta.url));
+  const { client, server } = await connectedClient({
+    fetchImpl: async url => String(url).endsWith("/api/v1/prices.json") ? new Response(feed) : fetchFixture(url),
+  });
+  t.after(async () => { await client.close(); await server.close(); });
+  const lookup = model => client.callTool({ name: "get_model_price", arguments: { model } });
+  const base = (await lookup("kimi-k2.7-code")).structuredContent;
+  assert.ok(base);
+  assert.equal(base.source, "live");
+  assert.equal(base.data.model.modelId, "kimi-k2.7-code");
+  const fast = "kimi-k2.7-code-highspeed";
+  for (const query of [fast, "moonshot-ai/" + fast, " KIMI K2.7 Code High Speed ", fast + "-extra"]) {
+    const result = await lookup(query);
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent, undefined);
+    const lines = text(result).split("\n");
+    assert.equal(lines.length, 4);
+    assert.equal(lines[0], "Kimi K2.7 Code Highspeed requires separate Fast pricing. This catalog cannot verify the Fast rate. Do not use Standard or Batch prices.");
+    assert.equal(lines[1], "Official source URL(s): " + base.data.model.officialSourceUrl);
+    assert.equal(lines[2], "Verified " + base.verified_at.slice(0, 10));
+    assert.match(lines[3], /^AICostBudget: https:\/\/aicostbudget\.com\/en\/models$/);
+  }
+  for (const model of ["kimi-k2.6", "kimi-k3.1-pro-highspeed"]) {
+    assert.equal((await lookup(model)).structuredContent.data.model.modelId, model);
+  }
+  assert.equal((await lookup("kimi-k2.7")).structuredContent.data.model.modelId, "kimi-k2.7-code");
+});
 
 function assertFooter(result) {
   assert.match(text(result), /Official source URL\(s\): https:\/\//);
