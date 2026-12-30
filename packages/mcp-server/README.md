@@ -86,8 +86,8 @@ Create `.vscode/mcp.json`:
 
 - `get_model_price({ model })`
 - `list_models({ provider?, max_input_price?, max_output_price? })`
-- `estimate_monthly_cost({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch? })`
-- `compare_models({ models, input_tokens_per_request, output_tokens_per_request, requests_per_month })`
+- `estimate_monthly_cost({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch?, access_assumption? })`
+- `compare_models({ models, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch? })`
 - `price_changes({ since?, provider? })`
 - `get_price_impact({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, since?, include_scheduled? })`
 
