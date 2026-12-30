@@ -281,6 +281,18 @@ class HuggingFaceExportTests(unittest.TestCase):
                 fallback_count += 1
                 self.assertIn("legacy fallback", record["notes"], key)
                 self.assertNotIn("excluded_default_candidate", projected["blockedFromDefaultReasons"], key)
+            elif projected["canonicalInternalId"] == "cohere/aya-expanse-32b":
+                self.assertIs(projected["defaultSafe"], False)
+                self.assertEqual(projected["blockedFromDefaultReasons"], ["binding_unresolved"])
+                self.assertIn("API identity has not been verified", record["notes"])
+                self.assertEqual(record["binding_status"], "unresolved")
+                self.assertEqual(record["access_status"], "public")
+                self.assertEqual(record["input_price_per_1m_tokens"], 0.5)
+                self.assertIsNone(record["cached_input_price_per_1m_tokens"])
+                self.assertEqual(record["output_price_per_1m_tokens"], 1.5)
+                self.assertCountEqual([(c["component"], c["amount"], c["calculation_default"])
+                                       for c in record["pricing_components"]],
+                                      [("input", "0.5", False), ("output", "1.5", False)])
             elif projected["canonicalInternalId"] == "openai/chatgpt-chat-latest":
                 self.assertFalse(projected["defaultSafe"])
                 self.assertIn("binding_unresolved", projected["blockedFromDefaultReasons"])

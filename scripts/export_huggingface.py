@@ -167,7 +167,7 @@ def public_note(row: dict[str, Any], original: str | None, legacy: dict[str, Any
         return original
     charges = row.get("pricingComponents") or []
     reasons = set(row.get("blockedFromDefaultReasons", []))
-    if row["canonicalInternalId"] == "openai/chatgpt-chat-latest" and "binding_unresolved" in reasons:
+    if row["canonicalInternalId"] in {"openai/chatgpt-chat-latest", "cohere/aya-expanse-32b"} and "binding_unresolved" in reasons:
         return "This model's API identity has not been verified. Select another model to calculate current costs."
     target = row.get("billingModelInternalId")
     redirect = (
@@ -516,6 +516,11 @@ def build_public_records(
         has_current_price = is_number(row.get("inputPrice")) and is_number(row.get("outputPrice"))
         components = public_pricing_components(row)
         billing = non_token_summary(components)
+        if row["canonicalInternalId"] == "cohere/aya-expanse-32b" and "binding_unresolved" in row["blockedFromDefaultReasons"]:
+            # Reference prices only. No billing record is selected for this identity.
+            rates = {c["component"]: float(c["amount"]) for c in components}
+            row = {**row, "inputPrice": rates["input"], "outputPrice": rates["output"]}
+            has_current_price = True
         if has_current_price:
             warning = projection_warning(row)
             last_verified_at = date_only(row.get("verifiedAt"))

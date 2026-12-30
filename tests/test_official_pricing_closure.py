@@ -1129,7 +1129,16 @@ class ClosureScopeTests(unittest.TestCase):
   before=approved.get(chat_id,digest(next(row for row in old if key(row)==chat_id)))
   self.assertEqual(before,'9cd2b918771ed8a6d13b7d49c5d4aaa6601b9a60bd0c4c813e37461455c0f882')
   approved[chat_id]='6eee8ac78e43a7d5fe80da4df71c8df59215c829729140da27d114d0f26eb5f0'
+  aya_id='cohere/aya-expanse-32b'
+  self.assertEqual(approved[aya_id],'a3e5dbed81dd08c92dce9ba2068c045589f8800bb3847e61e8e19d5adff86465')
+  approved[aya_id]='bc60ebb524823d2ea1db70feb0e89aeb757fde7f89ba2bd6bc115e226af6172b'
   verify_rows(old,current,approved)
+  i=next(i for i,row in enumerate(current) if key(row)==aya_id)
+  for field in ('defaultSafe','bindingStatus','accessStatus','lifecycleStatus','verifiedAt','checkedAt',
+                'selectedPriceRecordId','selectedBillingPriceRecordId','pricingComponents','priceRecords','governanceClass'):
+   mutated=current.copy()
+   mutated[i]={**current[i],field:'tampered'}
+   with self.assertRaisesRegex(AssertionError,'unapproved change: '+aya_id):verify_rows(old,mutated,approved)
   # Mutate detached rows so every check exercises the original full verifier.
   for release in SCOPE['published_projection_1228']:
    for identity in release['rows']:

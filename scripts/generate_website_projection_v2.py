@@ -1561,10 +1561,13 @@ def projection_row(
     ):
         row["blockedFromDefaultReasons"].remove("deprecated_identity")
     # Resolve evidence first. A matching public rate does not authorize this local ID.
-    if identity["internalId"] == "openai/chatgpt-chat-latest":
+    if identity["internalId"] in {"openai/chatgpt-chat-latest", "cohere/aya-expanse-32b"}:
         row.update(defaultSafe=False, inputPrice=None, cachedInputPrice=None, outputPrice=None,
                    selectedPriceRecordId=None, selectedBillingPriceRecordId=None,
                    selectedPriceEffectiveFrom=None, selectedPriceEffectiveUntil=None)
+        if identity["internalId"] == "cohere/aya-expanse-32b":
+            for item in row["priceRecords"] + row["pricingComponents"]:
+                item["calculationDefault"] = False
         row["blockedFromDefaultReasons"].append("binding_unresolved")
         row.update(governanceClass="REVIEW_REQUIRED", governanceReason="api_identity_binding_unresolved")
 

@@ -286,6 +286,22 @@ class PricingGovernanceTests(unittest.TestCase):
             self.assertTrue(row["verifiedAt"], f"PROMOTION_WITHOUT_TIMESTAMP: {internal_id}")
             self.assertTrue(all(url.startswith("https://") for url in row["sourceUrls"]), f"PROMOTION_WITHOUT_OFFICIAL_SOURCE: {internal_id}")
 
+    def test_aya_reference_only(self):
+        row = self.projection["cohere/aya-expanse-32b"]
+        self.assertEqual((row["bindingStatus"], row["accessStatus"], row["lifecycleStatus"]),
+                         ("unresolved", "public", "active"))
+        self.assertEqual((row["governanceClass"], row["governanceReason"]),
+                         ("REVIEW_REQUIRED", "api_identity_binding_unresolved"))
+        self.assertIs(row["defaultSafe"], False)
+        self.assertEqual(row["blockedFromDefaultReasons"], ["binding_unresolved"])
+        for field in ("inputPrice", "outputPrice", "selectedPriceRecordId", "selectedBillingPriceRecordId"):
+            self.assertIsNone(row[field])
+        self.assertEqual(len(row["priceRecords"]), 1)
+        self.assertCountEqual([(c["component"], c["amount"]) for c in row["pricingComponents"]],
+                              [("input", "0.5"), ("output", "1.5")])
+        for item in row["priceRecords"] + row["pricingComponents"]:
+            self.assertIs(item["calculationDefault"], False)
+
     def assert_unbound_chat(self, row):
         self.assertEqual(row["canonicalInternalId"], UNBOUND_CHAT)
         self.assertEqual(row["governanceClass"], "REVIEW_REQUIRED")
@@ -361,7 +377,7 @@ class PricingGovernanceTests(unittest.TestCase):
         self.assertTrue(protected_projection.isdisjoint(self.canonical))
         self.assertEqual(
             {key for key, row in self.projection.items() if row["governanceReason"] == "api_identity_binding_unresolved"},
-            {UNBOUND_CHAT},
+            {UNBOUND_CHAT, "cohere/aya-expanse-32b"},
         )
         self.assert_unbound_chat(self.projection[UNBOUND_CHAT])
         retired = self.projection["anthropic/claude-opus-4.1"]
