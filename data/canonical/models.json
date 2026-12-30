@@ -21997,10 +21997,10 @@
       "model_id": "gemini-3.6-flash",
       "platform": "google-vertex-ai"
     },
-    "status": "retired",
+    "status": "deprecated",
     "lifecycle": {
-      "retirement_date": "2026-11-19",
-      "replacement_model_id": "vertex-gemini-3.8-flash"
+      "retirement_date": "2027-01-28",
+      "replacement_model_id": "vertex-gemini-4-hydrogen"
     },
     "release_stage": "stable",
     "input_modality": "text",
@@ -22643,8 +22643,21 @@
     "accessed_at": "2026-11-20T17:05:41Z",
     "last_verified_at": "2026-11-20T17:05:41Z",
     "effective_from": null,
-    "notes": "Retired on 2026-11-19: Google Cloud's model page says Gemini 3.6 Flash will be retired on November 19, 2026 and tells customers to upgrade to Gemini 3.8 Flash. It does not say that requests are routed to Gemini 3.8 Flash, so no redirect is recorded. The Gemini API listing of Gemini 3.6 Flash is a separate platform with no shutdown date announced and is unchanged. The prices below are the last rates Google Cloud published; the pricing page still lists them. Gemini 3.6 Flash served through Google Vertex AI (Agent Platform). Global endpoint per 1M tokens through 2026-12-31: input $0.75, cached input $0.075, output $3.75 (Priority $1.35 / $0.135 / $6.75; Batch and Flex $0.375 / $0.0375 / $1.875). From 2027-01-01: input $1.50, cached input $0.15, output $7.50 (Priority $2.70 / $0.27 / $13.50; Batch and Flex $0.75 / $0.075 / $3.75). Explicit cache storage is $1.00 per 1M tokens per hour throughout, unlike the Gemini API's $0.50 introductory storage rate. Non-global (regional and multi-region) endpoints cost 10% more than the global endpoint on every token type. The rates through 2026-12-31 are promotional: Google Cloud provides the promotional rate as credits worth 50% of net spend on this model, issued monthly and expiring 30 days after issue, rather than as a lower invoice price.",
-    "released_at": null
+    "notes": "Only existing active Google Cloud projects retain access until permanent shutdown on 2027-01-28. New and inactive projects have been blocked since 2026-11-19. Google recommends upgrading to Gemini Hydrogen (gemini-4-hydrogen). No automatic redirect is documented. This restriction applies to Google Cloud, independently of the Gemini API. Gemini 3.6 Flash served through Google Vertex AI (Agent Platform). Global endpoint per 1M tokens through 2026-12-31: input $0.75, cached input $0.075, output $3.75 (Priority $1.35 / $0.135 / $6.75; Batch and Flex $0.375 / $0.0375 / $1.875). From 2027-01-01: input $1.50, cached input $0.15, output $7.50 (Priority $2.70 / $0.27 / $13.50; Batch and Flex $0.75 / $0.075 / $3.75). Explicit cache storage is $1.00 per 1M tokens per hour throughout, unlike the Gemini API's $0.50 introductory storage rate. Non-global (regional and multi-region) endpoints cost 10% more than the global endpoint on every token type. The rates through 2026-12-31 are promotional: Google Cloud provides the promotional rate as credits worth 50% of net spend on this model, issued monthly and expiring 30 days after issue, rather than as a lower invoice price.",
+    "released_at": null,
+    "access_status": "restricted",
+    "access_checked_at": "2026-12-30T13:54:10Z",
+    "binding_status": "unresolved",
+    "binding_evidence": [],
+    "access_evidence": [
+      {
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-6-flash",
+        "title": "Google Cloud Gemini 3.6 Flash",
+        "claim_type": "official_access_restricted",
+        "official_model_id": "gemini-3.6-flash",
+        "scope": "Only existing active Google Cloud projects retain access until permanent shutdown on 2027-01-28. New and inactive projects have been blocked since 2026-11-19."
+      }
+    ]
   },
   {
     "provider_id": "aws",
