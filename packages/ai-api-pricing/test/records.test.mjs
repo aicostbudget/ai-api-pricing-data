@@ -260,3 +260,72 @@ for (const [format, lib] of Object.entries({esm, cjs})) {
     } finally { Date.now = original; }
   });
 }
+
+for (const [format, lib] of Object.entries({esm, cjs})) {
+  test(format + ": Vertex Flash reselects dated rates in held sessions and ignores replayed snapshots", async () => {
+    const clock = Date.now;
+    const early = Date.parse("2026-12-31T10:00Z"), late = Date.parse("2027-01-01T12:00Z");
+    try {
+      for (const options of [live, offline, {source:"bundled"}]) {
+        for (const modelId of ["vertex-gemini-3.7-flash","vertex-gemini-3.8-flash"]) {
+          Date.now = () => early - 1;
+          const session = await lib.loadPricingSession(options);
+          const held = session.catalog.models.find(m => m.modelId === modelId);
+          const copy = structuredClone(held);
+          const workload = {modelId,inputTokens:1000,outputTokens:500,requests:1000};
+          for (const time of [early-1,early,late-1,late,late+1]) {
+            Date.now = () => time;
+            const blocked = time >= early && time < late;
+            const factor = time < early ? 1 : 2;
+            assert.equal(held.pricing.input,blocked ? null : 0.75*factor);
+            assert.equal((await lib.getPrice(modelId,options)).pricing.input,held.pricing.input);
+            for (const batch of [false,true]) for (const cachedInputRatio of [0,0.5]) {
+              const w = {...workload,batch,cachedInputRatio,model:copy,catalog:session.catalog,...options};
+              if (blocked) {
+                assert.throws(() => session.estimate(w),lib.UnsupportedPricingError);
+                assert.throws(() => session.compare([modelId],w),lib.UnsupportedPricingError);
+                await assert.rejects(lib.estimateCost(w),lib.UnsupportedPricingError);
+              } else {
+                const expected = (cachedInputRatio ? 2.2875 : 2.625)*factor/(batch ? 2 : 1);
+                near(session.estimate(w).total,expected);
+                near(session.compare([modelId],w)[0].total,expected);
+                near((await lib.estimateCost(w)).total,expected);
+                assert.match(held.rateNotice,factor === 1 ? /50% promotional credits/ : /without promotional credits/);
+              }
+            }
+          }
+        }
+      }
+    } finally { Date.now = clock; }
+  });
+
+  test(format + ": malformed, stale or mismatched Vertex Flash records never fall back to flat rates", async () => {
+    const clock = Date.now;
+    try {
+      Date.now = () => Date.parse("2027-01-03T00:00Z");
+      const modelId = "vertex-gemini-3.8-flash";
+      const mutations = [
+        m => delete m.price_records, m => m.price_records.pop(),
+        m => m.price_records[4].effective_from = "2026-12-31",
+        m => m.price_records[0].effective_until = "2026-12-30",
+        m => m.price_records[5].charges.pop(),
+        m => m.price_records[4].charges[0].amount = "0.75",
+        m => m.price_records[5].charges[1].unit = "per_hour",
+        m => m.price_records[5].processing_mode = "standard",
+        m => m.price_records[4].verification_status = "unverified",
+        m => m.price_records[4].region_policy.pricing_geography = "regional",
+        m => m.price_records[5] = m.price_records[4],
+        m => m.provider_id = "google-gemini", m => m.status = "retired",
+        m => m.binding_status = "unresolved", (_,d) => d.generated_at = "2020-01-01T00:00Z",
+      ];
+      for (const mutate of mutations) {
+        const d = structuredClone(data);
+        mutate(d.models.find(m => m.model_id === modelId),d);
+        const session = await lib.loadPricingSession({fetchImpl:async()=>({ok:true,json:async()=>d})});
+        const held = session.catalog.models.find(m=>m.modelId===modelId);
+        assert.equal(held.pricing.input,null);
+        assert.throws(()=>session.estimate({modelId,inputTokens:1,outputTokens:1}),lib.UnsupportedPricingError);
+      }
+    } finally { Date.now = clock; }
+  });
+}

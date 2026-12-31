@@ -98,3 +98,37 @@ for (const [tool, marker] of [["estimate_monthly_cost", "sitemap.xml"], ["get_pr
     assert.match(result.content[0].text,/historical prices only/);
   });
 }
+
+for (const phase of ["intro","uncertain","regular","sitemap.xml","events.jsonl"]) {
+  test("stdio: Vertex Flash " + phase, async t => {
+    const cli = process.env.PRICING_TEST_CLI ?? fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+    const setup = `const phase=${JSON.stringify(phase)},start=Date.parse("2026-12-31T10:00Z");
+      let now=phase==="regular"?Date.parse("2027-01-01T12:00Z"):phase==="uncertain"?start:start-1;
+      Date.now=()=>now;globalThis.fetch=async url=>{if(String(url).includes(phase))now=start;throw Error("offline")}`;
+    const client = new Client({name:"vertex",version:"1"});
+    await client.connect(new StdioClientTransport({command:process.execPath,args:["--import","data:text/javascript,"+encodeURIComponent(setup),cli]}));
+    t.after(()=>client.close());
+    const call=(name,args)=>client.callTool({name,arguments:args});
+    const model="vertex-gemini-3.7-flash";
+    const w={model,input_tokens_per_request:1000,output_tokens_per_request:500,requests_per_month:1000};
+    const blocked=r=>{assert.equal(r.isError,true);assert.equal(r.structuredContent,undefined);assert.match(r.content[0].text,/uncertain billing date/)};
+    if (phase.includes(".")) return blocked(await call(phase==="sitemap.xml"?"estimate_monthly_cost":"get_price_impact",w));
+    const fact=(await call("get_model_price",{model})).structuredContent.data.model;
+    const list=(await call("list_models",{provider:"google-cloud",max_input_price:1})).structuredContent.data.models;
+    assert.equal(list.some(x=>x.modelId===model),phase==="intro");
+    const estimate=await call("estimate_monthly_cost",{...w,use_batch:true,cached_input_ratio:0.5});
+    const compare=await call("compare_models",{...w,models:[model,"gpt-5.4-mini"]});
+    const impact=await call("get_price_impact",w);
+    if(phase==="uncertain"){
+      assert.equal(fact.pricing.input,null);
+      for(const r of [estimate,compare,impact])blocked(r);
+    }else{
+      const k=phase==="intro"?1:2;
+      assert.equal(fact.pricing.input,0.75*k);
+      assert.equal(estimate.structuredContent.data.estimate.total,1.14375*k);
+      assert.equal(compare.structuredContent.data.comparisons.find(x=>x.modelId===model).total,2.625*k);
+      assert.equal(impact.structuredContent.data.current_monthly_usd,2.625*k);
+      for(const r of [estimate,compare,impact])assert.match(r.content[0].text,/Vertex AI Global/);
+    }
+  });
+}

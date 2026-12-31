@@ -173,6 +173,71 @@ function eligibilityIssue(raw: RawRecord, stale: boolean): string | undefined {
   }
 }
 
+// Google publishes calendar dates without a settlement time zone. From the
+// earliest UTC+14 midnight to the latest UTC-12 midnight, no single rate is safe.
+const firstMidnight = Date.parse("2026-12-31T10:00:00Z");
+const lastMidnight = Date.parse("2027-01-01T12:00:00Z");
+const datedFlash = /^vertex-gemini-3\.[78]-flash$/i;
+
+function flashContract(raw: RawRecord, model: ModelPrice): ModelPrice {
+  if (!datedFlash.test(model.modelId.trim())) return model;
+  const safeRow = (value: unknown): RawRecord =>
+    value && typeof value === "object" && !Array.isArray(value) ? value as RawRecord : {};
+  const approved = baseline.get(model.modelId);
+  const rows = Array.isArray(raw.price_records) ? raw.price_records.map(safeRow) : [];
+  const reference = approved?.price_records as RawRecord[] | undefined;
+  // Match by identity, not array position or the snapshot's current/future flags.
+  // Never combine a live half-contract with a bundled half-contract.
+  const valid = model.providerId === "google-cloud" && !model.pricingTiers.length &&
+    reference?.length === 8 && rows.length === 8 && reference.every(expected => {
+      const row = rows.find(r => r.id === expected.id);
+      if (!row || safeRow(row.region_policy).pricing_geography !== "global_base" || !Array.isArray(row.charges) || row.charges.length !== 4 ||
+          !["currency", "context_class", "processing_mode", "effective_from",
+            "effective_until", "verification_status", "prompt_token_threshold"].every(k => row[k] === expected[k])) return false;
+      const charges = row.charges.map(safeRow);
+      return (expected.charges as RawRecord[]).every(component =>
+        charges.some(charge => ["id", "amount", "unit", "modality", "component"].every(k => charge[k] === component[k])));
+    });
+  const blocked = model.pricingIssue ?? (!valid ? "Missing or conflicting Vertex Flash price periods" : undefined);
+  const unavailable = normalizePricing({ currency: "USD", unit: "1M tokens" });
+  function periodRates(from2027: boolean): Pricing {
+    if (blocked) return unavailable;
+    const rates = (mode: string) => {
+      const row = rows.find(r => r.processing_mode === mode &&
+        (from2027 ? r.effective_from === "2027-01-01" : r.effective_until === "2026-12-31"))!;
+      const charges = row.charges as RawRecord[];
+      return (component: string) => Number(charges.find(c => c.component === component)!.amount);
+    };
+    const standard = rates("standard"), batch = rates("batch");
+    return { ...unavailable, input: standard("input"), cachedInput: standard("cached_input"), output: standard("output"),
+      batchInput: batch("input"), batchCachedInput: batch("cached_input"), batchOutput: batch("output") };
+  }
+  const intro = periodRates(false), regular = periodRates(true);
+  const start = String(reference?.find(r => r.processing_mode === "standard" && r.effective_until === "2026-12-31")?.effective_from);
+  function current() {
+    const now = Date.now();
+    const issue = blocked ?? (!Number.isFinite(now) || now < Date.parse(start) ||
+      (now >= firstMidnight && now < lastMidnight)
+      ? "Vertex Flash rate unavailable: uncertain billing date at the 2027-01-01 transition" : undefined);
+    const promotion = now < firstMidnight;
+    const scope = "Vertex AI Global only. Assumes eligible access. Regional pricing, cache storage and grounding excluded.";
+    return {
+      issue, rates: issue ? unavailable : promotion ? intro : regular,
+      from: issue ? null : promotion ? start : "2027-01-01",
+      notice: issue ?? (scope + (promotion
+        ? " Effective cost after 50% promotional credits on eligible net spend through 2026-12-31, not the invoice amount. Credits expire 30 days after issuance."
+        : " Standard and Batch rates from 2027-01-01, without promotional credits.")),
+    };
+  }
+  // Held catalog references must observe the next period without a reload.
+  return { ...model,
+    get pricing() { return { ...current().rates }; },
+    get effectiveFrom() { return current().from; },
+    get pricingIssue() { return current().issue; },
+    get rateNotice() { return current().notice; },
+  };
+}
+
 function normalizeModel(value: unknown, source: DataSource, stale: boolean): ModelPrice {
   const raw = asRecord(value);
   let pricingTiers: PricingTier[] = [];
@@ -189,7 +254,7 @@ function normalizeModel(value: unknown, source: DataSource, stale: boolean): Mod
   } catch (error) {
     pricingIssue = errorMessage(error);
   }
-  return {
+  return flashContract(raw, {
     modelId: requiredString(raw.model_id, "models[].model_id"),
     providerId: requiredString(raw.provider_id, "models[].provider_id"),
     displayName: requiredString(raw.display_name, "models[].display_name"),
@@ -208,7 +273,7 @@ function normalizeModel(value: unknown, source: DataSource, stale: boolean): Mod
     effectiveFrom: nullableString(raw.effective_from),
     notes: typeof raw.notes === "string" ? raw.notes : "",
     source,
-  };
+  });
 }
 
 function normalizeDocument(value: unknown, source: DataSource, fallbackReason?: string): PriceCatalog {
@@ -362,13 +427,17 @@ function estimateFromModel(model: ModelPrice, workload: Workload, conditional = 
   const cached = ratio === undefined ? perRequestCached * requests : Math.round(input * ratio);
   const uncached = input - cached;
   const tier = selectTier(model, workload.inputTokens, batch);
-  if (!tier && model.pricing.unit !== "1M tokens") {
+  // Use one price vector for the entire request, including cache hits.
+  const pricing = model.pricing;
+  const notice = model.rateNotice;
+  if (notice && model.pricingIssue) throw new UnsupportedPricingError(model.pricingIssue);
+  if (!tier && pricing.unit !== "1M tokens") {
     throw new UnsupportedPricingError(`${model.modelId} is not priced per 1M tokens.`);
   }
 
-  const rawInputRate = tier ? tier.input : (batch ? model.pricing.batchInput : model.pricing.input);
-  const rawCachedRate = tier ? tier.cachedInput : (batch ? model.pricing.batchCachedInput : model.pricing.cachedInput);
-  const rawOutputRate = tier ? tier.output : (batch ? model.pricing.batchOutput : model.pricing.output);
+  const rawInputRate = tier ? tier.input : (batch ? pricing.batchInput : pricing.input);
+  const rawCachedRate = tier ? tier.cachedInput : (batch ? pricing.batchCachedInput : pricing.cachedInput);
+  const rawOutputRate = tier ? tier.output : (batch ? pricing.batchOutput : pricing.output);
   const inputRate = requiredRate(model, batch ? "batch input" : "input", rawInputRate, uncached);
   const cachedRate = requiredRate(model, batch ? "batch cached input" : "cached input", rawCachedRate, cached);
   const outputRate = requiredRate(model, batch ? "batch output" : "output", rawOutputRate, output);
@@ -388,8 +457,10 @@ function estimateFromModel(model: ModelPrice, workload: Workload, conditional = 
     ...(conditional ? ["Conditional budget only. Assumes the requesting organization and project have access to this model and mode. Access is not verified."] : []),
     "Token counts are per request. Split mixed request lengths before estimating.",
     "inputTokens includes cachedInputTokens; only the remainder is billed at the uncached input rate.",
-    "Catalog rates exclude taxes, negotiated discounts, credits, and provider-specific rounding.",
-    tier ? `Tier ${tier.id} prices the whole request using total prompt tokens.` : "The dataset compatibility/default token rates are used.",
+    ...(notice ? [notice, "Taxes, negotiated discounts and provider rounding excluded."] : [
+        "Catalog rates exclude taxes, negotiated discounts, credits, and provider-specific rounding.",
+        tier ? `Tier ${tier.id} prices the whole request using total prompt tokens.` : "The dataset compatibility/default token rates are used.",
+    ]),
   ];
   return {
     modelId: model.modelId,
@@ -418,8 +489,15 @@ function quote(catalog: PriceCatalog, input: EstimateCostInput): CostEstimate {
 // MCP resolves names against a detached view and quotes against the private copy.
 export async function loadPricingSession(options: LoadPricesOptions = {}) {
   const catalog = await loadPrices(options);
+  const view = structuredClone(catalog);
+  catalog.models.forEach((model, index) => {
+    if (!model.rateNotice) return;
+    for (const key of ["pricing", "pricingIssue", "effectiveFrom", "rateNotice"]) {
+      Object.defineProperty(view.models[index]!, key, Object.getOwnPropertyDescriptor(model, key)!);
+    }
+  });
   return {
-    catalog: structuredClone(catalog),
+    catalog: view,
     estimate: (input: EstimateCostInput) => quote(catalog, input),
     compare: (ids: string[], workload: Workload) => compareFromCatalog(catalog, ids, workload),
   };

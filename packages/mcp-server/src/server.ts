@@ -169,7 +169,7 @@ function parseEvents(jsonl: string): RawRecord[] {
 }
 
 export function createPricingMcpServer(options: PricingMcpServerOptions = {}): McpServer {
-  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.2" });
+  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.3" });
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   let sitemapCache: { expiresAt: number; urls: Set<string> } | undefined;
 
@@ -243,7 +243,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       verified_at: resolved.model.lastVerifiedAt,
       aicostbudget_url: page,
     };
-    return textResult(`${resolved.model.displayName} (${resolved.model.modelId})\n${JSON.stringify({ ...resolved.model.pricing, pricingTiers: resolved.model.pricingTiers, pricingIssue: resolved.model.pricingIssue, status: resolved.model.status, accessStatus: resolved.model.accessStatus }, null, 2)}`, envelope, prices.fallbackReason);
+    return textResult(`${resolved.model.displayName} (${resolved.model.modelId})\n${JSON.stringify({ ...resolved.model.pricing, pricingTiers: resolved.model.pricingTiers, pricingIssue: resolved.model.pricingIssue, rateNotice: resolved.model.rateNotice, status: resolved.model.status, accessStatus: resolved.model.accessStatus }, null, 2)}`, envelope, prices.fallbackReason);
   });
 
   server.registerTool("list_models", {
@@ -270,7 +270,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       verified_at: models.map((model) => model.lastVerifiedAt).sort().at(-1) ?? prices.lastVerifiedAt,
       aicostbudget_url: MODELS_INDEX_URL,
     };
-    return textResult(`${models.length} model(s) matched.\n${models.map((model) => `${model.modelId}: input ${model.pricing.input}, output ${model.pricing.output}${codestralIssue(model.providerId, model.modelId) ? " (historical rates only; unavailable for current estimates)" : ""}`).join("\n")}`, envelope, prices.fallbackReason);
+    return textResult(`${models.length} model(s) matched.\n${models.map((model) => `${model.modelId}: input ${model.pricing.input}, output ${model.pricing.output}${model.rateNotice ? " — " + model.rateNotice : ""}${codestralIssue(model.providerId, model.modelId) ? " (historical rates only; unavailable for current estimates)" : ""}`).join("\n")}`, envelope, prices.fallbackReason);
   });
 
   server.registerTool("estimate_monthly_cost", {
@@ -298,6 +298,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       });
     }
     try {
+      const page = resolved.model.rateNotice ? await modelPage(resolved.model.modelId) : undefined;
       const estimate = session.estimate({
         modelId: args.access_assumption ? args.model : resolved.model.modelId,
         accessAssumption: args.access_assumption,
@@ -313,12 +314,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         bundled_fallback: estimate.source === "bundled",
         official_source_urls: [estimate.officialSourceUrl],
         verified_at: estimate.lastVerifiedAt,
-        aicostbudget_url: await modelPage(estimate.modelId),
+        aicostbudget_url: page ?? await modelPage(estimate.modelId),
       };
       const retired = codestralIssue(resolved.model.providerId, resolved.model.modelId);
       if (retired) throw new UnsupportedPricingError(retired);
       return textResult(
-        `${estimate.accessAssumption ? "Conditional budget assuming restricted access (not verified). " : ""}Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
+        `${estimate.accessAssumption ? "Conditional budget assuming restricted access (not verified). " : ""}${resolved.model.rateNotice ? resolved.model.rateNotice + " " : ""}Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
         envelope,
         estimate.source === "bundled" ? prices.fallbackReason : undefined,
       );
@@ -373,7 +374,10 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         aicostbudget_url: MODELS_INDEX_URL,
       };
       return textResult(
-        comparisons.map((comparison) => `${comparison.modelId}: ${formatUsd(comparison.total)}`).join("\n"),
+        comparisons.map(comparison => {
+          const notice = prices.models.find(m => m.modelId === comparison.modelId)?.rateNotice;
+          return `${comparison.modelId}: ${formatUsd(comparison.total)}${notice ? " — " + notice : ""}`;
+        }).join("\n"),
         envelope,
         comparisons[0]?.source === "bundled" ? prices.fallbackReason : undefined,
       );
@@ -466,6 +470,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     // The event fetch can straddle retirement after the initial eligibility probe.
     const retired = codestralIssue(model.providerId, model.modelId);
     if (retired) return fail(retired);
+    if (model.rateNotice && model.pricingIssue) return fail(model.pricingIssue);
     const today = (options.now?.() ?? new Date()).toISOString().slice(0, 10);
     const impact = computePriceImpact(result.events, model.modelId, workload, { since: args.since, includeScheduled: args.include_scheduled, today });
     const eventDates = result.events.map((event) => eventDate(event)).filter(Boolean).sort();
@@ -481,7 +486,9 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       currentMonthly = null;
     }
     const notes = [
+      ...(model.rateNotice ? [model.rateNotice] : []),
       "Prices are the standard per-1M-token rates in the price-change events, before taxes, negotiated discounts, credits, and provider rounding.",
+      ...(model.rateNotice && currentMonthly !== null ? [`Current Global estimate: ${formatUsd(currentMonthly)} per month. Historical events retain their original rates.`] : []),
       feedStart ? `The event feed starts on ${feedStart}; earlier changes are not in it.` : "The event feed has no events.",
     ];
     const newestInEffect = impact.entries.find((entry) => entry.status === "in_effect");

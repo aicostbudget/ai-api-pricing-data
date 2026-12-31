@@ -24,6 +24,14 @@ Token counts describe one request. For repeated identical requests use `requests
 
 The default quote uses the published base region for each model. Standard and explicit Batch select separate whole-request tiers. Inspect `pricesUsed.tierId`; a missing eligible tier, a restricted or retired model, and ambiguous contracts cannot be priced. A tier's `cachedInput` can be null. Malformed live data does not trigger a retry with older prices. Offline results reflect the bundled snapshot, not current access guarantees. For a single loaded catalog use `loadPricingSession()` and its ID-based `estimate` and `compare` methods.
 
+## Vertex Gemini Flash price change
+
+Vertex Gemini 3.7 and 3.8 Flash estimates use Global rates. Through December 31, 2026, the estimate assumes you can use the full 50% credit on eligible net spend. Your invoice can be higher. Credits expire 30 days after issuance.
+
+Google gives a January 1, 2027 start date without a settlement time zone. As a precaution, current quotes pause from December 31 at 10:00 UTC until January 1 at 12:00 UTC. At that point Standard and Batch estimates, including cache reads, use the new rates. Historical events keep their original prices.
+
+Check `rateNotice` and `pricingIssue` before using a price. The same safeguards apply offline. Regional surcharges, cache storage and grounding are excluded.
+
 ## From price per token to cost per result
 
 A price estimate is the cost of one call. To measure what one *correct* result costs on your models, including retries and reasoning tokens, use the open [LLM cost-per-task benchmark](https://github.com/aicostbudget/llm-cost-per-task-benchmark): 16 tasks with code-only validators, run with your own API keys, priced from this dataset.

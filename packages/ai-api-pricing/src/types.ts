@@ -53,6 +53,7 @@ export interface ModelPrice {
   displayName: string;
   status: string;
   pricingIssue?: string;
+  rateNotice?: string;
   accessStatus?: string;
   bindingStatus?: string;
   pricing: Pricing;
