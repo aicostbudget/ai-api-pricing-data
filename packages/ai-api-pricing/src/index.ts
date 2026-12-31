@@ -143,6 +143,17 @@ const baseline = new Map(snapshot.map(m => [String(m.model_id).toLowerCase(), m]
 const tieredIds = new Set(snapshot.filter(m => Array.isArray(m.price_records) &&
   m.price_records.some(r => r.context_class === "long")).map(m => m.model_id));
 
+// Official retiredAt: https://docs.mistral.ai/models/codestral-25-08
+const codestralRetirement = Date.parse("2026-12-31T12:00:00Z");
+export function codestralIssue(provider: unknown, id: unknown): string | undefined {
+  if (Date.now() < codestralRetirement) return;
+  if (String(provider).trim().toLowerCase() !== "mistral-ai" && !String(id).trim().toLowerCase().startsWith("mistral-ai/")) return;
+  const name = String(id).trim().toLowerCase().replace(/^mistral-ai\//, "");
+  if (["codestral-2508", "codestral-latest", "codestral-25-08", "codestral"].includes(name)) {
+    return "Codestral 25.08 retired; historical prices only";
+  }
+}
+
 // A quote must not gain eligibility by deleting identity fields or replaying a stale row.
 function eligibilityIssue(raw: RawRecord, stale: boolean): string | undefined {
   if (stale) return "Snapshot predates the bundled catalog or has an invalid timestamp";
@@ -165,7 +176,7 @@ function eligibilityIssue(raw: RawRecord, stale: boolean): string | undefined {
 function normalizeModel(value: unknown, source: DataSource, stale: boolean): ModelPrice {
   const raw = asRecord(value);
   let pricingTiers: PricingTier[] = [];
-  let pricingIssue = eligibilityIssue(raw, stale);
+  let pricingIssue = eligibilityIssue(raw, stale) ?? codestralIssue(raw.provider_id, raw.model_id);
   try {
     if (raw.pricing_tiers != null && !Array.isArray(raw.pricing_tiers)) throw new Error("Invalid pricing_tiers");
     const legacy = Array.isArray(raw.pricing_tiers) ? raw.pricing_tiers.map(normalizeTier) : [];
@@ -319,6 +330,9 @@ function requiredRate(model: ModelPrice, component: string, value: number | null
 }
 
 function estimateFromModel(model: ModelPrice, workload: Workload, conditional = false): CostEstimate {
+  // Long-lived sessions can hold a catalog loaded before the retirement boundary.
+  const retired = codestralIssue(model.providerId, model.modelId);
+  if (retired) throw new UnsupportedPricingError(retired);
   if (model.pricingIssue || !["active", "preview", "deprecated", "latest"].includes(model.status) ||
     (model.accessStatus && model.accessStatus !== "public" && !(conditional && model.accessStatus === "restricted")) ||
     (model.bindingStatus && model.bindingStatus !== "approved")) {

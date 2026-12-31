@@ -219,3 +219,44 @@ test("replaying stripped rows cannot revive denied models or flatten known tiers
     assert.throws(()=>session.compare([modelId],sample),esm.UnsupportedPricingError);
   }
 });
+
+for (const [format, lib] of Object.entries({esm, cjs})) {
+  test(format + ": Codestral cutoff applies to existing sessions and replayed catalogs", async () => {
+    const original = Date.now;
+    const cutoff = Date.parse("2026-12-31T12:00:00Z");
+    const id = "codestral-2508";
+    const workload = {modelId:id, inputTokens:1000, outputTokens:500, requests:1000};
+    try {
+      for (const options of [live, offline, {source:"bundled"}]) {
+        Date.now = () => cutoff - 1;
+        const session = await lib.loadPricingSession(options);
+        near(session.estimate(workload).total, 0.75);
+        near(session.estimate({...workload,batch:true}).total, 0.375);
+        const historical = await lib.getPrice(id, options);
+        const embed = await lib.getPrice("codestral-embed-2505", options);
+        session.catalog.models.find(m => m.modelId === id).status = "active";
+        for (const delta of [0, 1, 86400000]) {
+          Date.now = () => cutoff + delta;
+          for (const batch of [false,true]) {
+            assert.throws(() => session.estimate({...workload,batch}), /historical prices only/);
+            assert.throws(() => session.compare(["gpt-5.4-mini",id], {...workload,batch}), /historical prices only/);
+          }
+          await assert.rejects(lib.estimateCost({...options,...workload,cachedInputRatio:0.5}), /historical prices only/);
+          const fact = await lib.getPrice(id,options);
+          assert.deepEqual(fact.pricing,historical.pricing);
+          assert.match(fact.pricingIssue,/historical prices only/);
+          assert.deepEqual(await lib.getPrice(embed.modelId,options),embed);
+        }
+      }
+      for (const modelId of [id,"codestral-latest","mistral-ai/codestral-2508","codestral-25-08","Codestral"]) {
+        const doc = structuredClone(data);
+        const row = doc.models.find(m => m.model_id === id);
+        row.status = "active";
+        row.model_id = modelId;
+        delete row.price_records;
+        const fetchImpl = async () => ({ok:true,json:async()=>doc});
+        await assert.rejects(lib.estimateCost({...workload,modelId,fetchImpl}), /historical prices only/);
+      }
+    } finally { Date.now = original; }
+  });
+}

@@ -14,7 +14,9 @@ If the pricing service is unreachable or price-change loading fails, the respons
 
 ## Upgrading to 0.3
 
-This server pins ai-api-pricing 0.2.0. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
+This server pins ai-api-pricing 0.2.1. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
+
+From December 31, 2026 at 12:00 UTC, Codestral 25.08 rates are available for historical reference only. The server blocks new estimates, comparisons and price impact calculations for this model. Codestral Embed is unaffected.
 
 ## Run
 

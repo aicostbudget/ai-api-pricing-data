@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as z from "zod/v4";
 import {
+  codestralIssue,
   loadPricingSession,
   loadPrices,
   UnsupportedPricingError,
@@ -168,7 +169,7 @@ function parseEvents(jsonl: string): RawRecord[] {
 }
 
 export function createPricingMcpServer(options: PricingMcpServerOptions = {}): McpServer {
-  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.1" });
+  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.2" });
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   let sitemapCache: { expiresAt: number; urls: Set<string> } | undefined;
 
@@ -231,6 +232,9 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       });
     }
     const page = await modelPage(resolved.model.modelId);
+    // The sitemap lookup can cross the cutoff after the catalog was loaded.
+    const historical = codestralIssue(resolved.model.providerId, resolved.model.modelId);
+    if (historical) resolved.model.pricingIssue = historical;
     const envelope: ToolEnvelope = {
       data: { model: resolved.model },
       source: prices.source,
@@ -266,7 +270,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       verified_at: models.map((model) => model.lastVerifiedAt).sort().at(-1) ?? prices.lastVerifiedAt,
       aicostbudget_url: MODELS_INDEX_URL,
     };
-    return textResult(`${models.length} model(s) matched.\n${models.map((model) => `${model.modelId}: input ${model.pricing.input}, output ${model.pricing.output}`).join("\n")}`, envelope, prices.fallbackReason);
+    return textResult(`${models.length} model(s) matched.\n${models.map((model) => `${model.modelId}: input ${model.pricing.input}, output ${model.pricing.output}${codestralIssue(model.providerId, model.modelId) ? " (historical rates only; unavailable for current estimates)" : ""}`).join("\n")}`, envelope, prices.fallbackReason);
   });
 
   server.registerTool("estimate_monthly_cost", {
@@ -311,6 +315,8 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         verified_at: estimate.lastVerifiedAt,
         aicostbudget_url: await modelPage(estimate.modelId),
       };
+      const retired = codestralIssue(resolved.model.providerId, resolved.model.modelId);
+      if (retired) throw new UnsupportedPricingError(retired);
       return textResult(
         `${estimate.accessAssumption ? "Conditional budget assuming restricted access (not verified). " : ""}Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
         envelope,
@@ -457,6 +463,9 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       // A missing current price does not stop the impact calculation: the events carry their own prices.
     }
     const result = await priceChanges();
+    // The event fetch can straddle retirement after the initial eligibility probe.
+    const retired = codestralIssue(model.providerId, model.modelId);
+    if (retired) return fail(retired);
     const today = (options.now?.() ?? new Date()).toISOString().slice(0, 10);
     const impact = computePriceImpact(result.events, model.modelId, workload, { since: args.since, includeScheduled: args.include_scheduled, today });
     const eventDates = result.events.map((event) => eventDate(event)).filter(Boolean).sort();

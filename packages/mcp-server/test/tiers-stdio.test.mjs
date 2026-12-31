@@ -55,3 +55,46 @@ test("stdio: offline request boundaries, ranking, access and impact", async t =>
   assert.equal((await call("get_price_impact",single)).isError,true);
   near((await call("get_price_impact",split)).structuredContent.data.current_monthly_usd,.406);
 });
+
+test("stdio: Codestral retirement keeps historical lookup separate from quotes", async t => {
+  const cli = process.env.PRICING_TEST_CLI ?? fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+  const setup = "Date.now=()=>Date.parse('2026-12-31T12:00:00Z');globalThis.fetch=async()=>{throw Error('offline')}";
+  const client = new Client({name:"retirement",version:"1"});
+  await client.connect(new StdioClientTransport({command:process.execPath,args:["--import","data:text/javascript,"+encodeURIComponent(setup),cli]}));
+  t.after(() => client.close());
+  const call = (name,args) => client.callTool({name,arguments:args});
+  const w = {input_tokens_per_request:1000,output_tokens_per_request:500,requests_per_month:1000};
+  const fact = await call("get_model_price",{model:"Codestral"});
+  assert.match(fact.structuredContent.data.model.pricingIssue,/historical prices only/);
+  assert.match(fact.content[0].text, /historical prices only/);
+  const list = await call("list_models", {provider:"mistral-ai"});
+  assert.match(list.content[0].text, /codestral-2508: input 0\.3, output 0\.9 \(historical rates only/);
+  assert.doesNotMatch(list.content[0].text, /codestral-embed-2505:.*historical/);
+  const item = list.structuredContent.data.models.find(m => m.modelId === "codestral-2508");
+  assert.deepEqual(item.pricing, fact.structuredContent.data.model.pricing);
+  assert.equal(item.pricingIssue, fact.structuredContent.data.model.pricingIssue);
+  assert.equal((await call("get_model_price",{model:"Codestral Embed"})).structuredContent.data.model.modelId,"codestral-embed-2505");
+  for (const model of ["codestral-2508","Codestral","codestral-latest","mistral-ai/codestral-2508"]) {
+    for (const [name,args] of [["estimate_monthly_cost",{model}],["estimate_monthly_cost",{model,use_batch:true}],
+      ["compare_models",{models:["gpt-5.4-mini",model]}],["get_price_impact",{model}]]) {
+      const result = await call(name,{...w,...args});
+      assert.equal(result.isError,true);
+      assert.equal(result.structuredContent,undefined);
+    }
+  }
+});
+
+for (const [tool, marker] of [["estimate_monthly_cost", "sitemap.xml"], ["get_price_impact", "events.jsonl"]]) {
+  test("stdio: retirement during " + tool, async t => {
+    const cli = process.env.PRICING_TEST_CLI ?? fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+    const setup = `const end=Date.parse('2026-12-31T12:00:00Z');let now=end-1;Date.now=()=>now;
+      globalThis.fetch=async url=>{if(String(url).includes('${marker}'))now=end;throw Error('offline')}`;
+    const client = new Client({name:"boundary",version:"1"});
+    await client.connect(new StdioClientTransport({command:process.execPath,args:["--import","data:text/javascript,"+encodeURIComponent(setup),cli]}));
+    t.after(() => client.close());
+    const result = await client.callTool({name:tool, arguments:{model:"Codestral",input_tokens_per_request:1000,output_tokens_per_request:500,requests_per_month:1000}});
+    assert.equal(result.isError,true);
+    assert.equal(result.structuredContent,undefined);
+    assert.match(result.content[0].text,/historical prices only/);
+  });
+}
