@@ -22,7 +22,7 @@ npm install ai-api-pricing
 npx -y ai-api-pricing-mcp
 ```
 
-**[Compare every model side by side →](https://aicostbudget.com/en/model-pricing-comparison)** · [Estimate your monthly bill](https://aicostbudget.com/en/ai-api-cost-calculator) · [See recent price changes](https://aicostbudget.com/en/model-price-monitor)
+**[Compare every model side by side →](https://aicostbudget.com/en/model-pricing-comparison)** · [Estimate your monthly bill](https://aicostbudget.com/en/ai-api-cost-calculator) · [See recent price changes](https://aicostbudget.com/en/model-price-monitor) · [Monthly Pricing Index](https://aicostbudget.com/en/research)
 
 ## Prices at a glance
 
@@ -63,7 +63,7 @@ Click a provider for its full price list, or a model for its JSON record. If thi
 | JavaScript / TypeScript | `npm install ai-api-pricing`: prices, comparisons and token-cost estimates ([docs](packages/ai-api-pricing/README.md)) |
 | AI assistants (MCP) | `npx -y ai-api-pricing-mcp`: read-only tools for prices, monthly estimates, comparisons and price changes ([setup](packages/mcp-server/README.md)) |
 
-Documentation: [dataset page](https://aicostbudget.com/en/datasets/ai-api-pricing) · [model schema](schema/model.schema.json) · [pricing contract](docs/pricing-contract.md) · [methodology](METHODOLOGY.md) · [distribution projections](docs/distribution/projections.md)
+Documentation: [dataset page](https://aicostbudget.com/en/datasets/ai-api-pricing) · [monthly pricing indexes](https://aicostbudget.com/en/research) ([December 2026](https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026)) · [model schema](schema/model.schema.json) · [pricing contract](docs/pricing-contract.md) · [methodology](METHODOLOGY.md) · [distribution projections](docs/distribution/projections.md)
 
 ## Code examples
 

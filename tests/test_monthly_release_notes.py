@@ -43,9 +43,48 @@ class MonthlyReleaseNotesTests(unittest.TestCase):
         self.assertIn("| GPT-6 Sol | $1.00 / $5.00 |", text)
         self.assertIn("replaces GPT-5.6 Sol", text)
         self.assertIn("active → deprecated, deprecated 2026-10-01, retires 2027-04-01, replacement GPT-6 Sol", text)
-        self.assertIn("[Google Gemini](https://aicostbudget.com/en/providers/google-gemini-api-pricing?", text)
-        self.assertIn("utm_content=release_2026-10", text)
+        self.assertIn("[Google Gemini](https://aicostbudget.com/en/providers/google-gemini-api-pricing)", text)
+        self.assertIn("[monthly pricing index](https://aicostbudget.com/en/research/ai-api-pricing-index-october-2026)", text)
+        self.assertIn("## AI API Pricing Index — October 2026", text)
+        self.assertNotIn("utm_", text)
         self.assertIn("Snapshot `2026-10-30-4`: 3 models from 2 providers, last verified 2026-10-30.", text)
+
+    def test_frozen_pricing_index_snapshot_renders_provenance_and_medians(self):
+        with tempfile.TemporaryDirectory() as temp:
+            website = Path(temp)
+            research_dir = website / "src/data/research"
+            research_dir.mkdir(parents=True)
+            (research_dir / "ai-api-pricing-index-2026-12.json").write_text(json.dumps({
+                "cutoff_date": "2026-12-31",
+                "source": {
+                    "commit": "8696115fe2e1559fb6c85f922d1ef125797b940b",
+                    "artifact_commit": "5e0a75056021746f4559604cf7c5bc417dab33b5",
+                    "website_projection_sha256": "ff8247546dcc3a84e1d1c2906439d6f692d5b6ea881bc432cb5e3e88dfbc2125",
+                },
+                "records": [
+                    {"input_price_per_1m_tokens": 1.32, "cached_input_price_per_1m_tokens": 0.132, "output_price_per_1m_tokens": 4.0, "batch_input_price_per_1m_tokens": 0.66},
+                    {"input_price_per_1m_tokens": 1.40, "cached_input_price_per_1m_tokens": 0.14, "output_price_per_1m_tokens": 5.0, "batch_input_price_per_1m_tokens": 0.70},
+                    {"input_price_per_1m_tokens": None, "cached_input_price_per_1m_tokens": None, "output_price_per_1m_tokens": None, "batch_input_price_per_1m_tokens": None},
+                ],
+            }), encoding="utf-8")
+            index_snapshot = notes.load_pricing_index_snapshot(website, "2026-12")
+            text = notes.render(
+                "2026-12",
+                [event("openai", "gpt-6-sol", "model_added", "2026-12-12", new_prices={"input": 8, "output": 40})],
+                {**DATASET, "dataset_version": "1.0.0"},
+                "2026-12-30",
+                index_snapshot=index_snapshot,
+            )
+            self.assertIn("## AI API Pricing Index — December 2026", text)
+            self.assertIn("- UTC cutoff: 2026-12-31", text)
+            self.assertIn("- Frozen public records: 3", text)
+            self.assertIn("- Source commit: `8696115fe2e1559fb6c85f922d1ef125797b940b`", text)
+            self.assertIn("- Artifact commit: `5e0a75056021746f4559604cf7c5bc417dab33b5`", text)
+            self.assertIn("- Website projection SHA-256: `ff8247546dcc3a84e1d1c2906439d6f692d5b6ea881bc432cb5e3e88dfbc2125`", text)
+            self.assertIn("- Headline statistics: median input $1.36; median output $4.50; median cache discount 90%; median Batch discount 50%", text)
+            self.assertIn("- Research page: https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026", text)
+            self.assertIn("- Explicit price changes CSV: https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026/price-changes.csv", text)
+            self.assertNotIn("utm_", text)
 
     def test_scheduled_price_change_has_its_own_section(self):
         text = self.render([
@@ -80,6 +119,7 @@ class MonthlyReleaseNotesTests(unittest.TestCase):
         self.assertIn('cron: "0 9 1 * *"', workflow)
         self.assertIn("scripts/build_release_bundle.py", workflow)
         self.assertIn("scripts/monthly_release_notes.py", workflow)
+        self.assertIn("--website-repo website-source", workflow)
         self.assertIn('tag="dataset-${month}"', workflow)
         self.assertIn("github.event_name == 'schedule' || inputs.dry_run == false", workflow)
         dry_run = workflow.split("dry_run:", 1)[1].split("permissions:", 1)[0]
