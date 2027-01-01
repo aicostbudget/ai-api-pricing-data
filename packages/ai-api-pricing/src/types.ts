@@ -101,10 +101,17 @@ export interface Workload extends LoadPricesOptions {
   requests?: number;
   /** Fraction of prompt tokens read from cache, rounded once across requests. */
   cachedInputRatio?: number;
+  shortContext?: boolean;
+  endpoint?: "global" | "us-geo" | "eu-geo" | "regional" | "us-multi";
+  processingMode?: "standard" | "batch" | "priority" | "flex";
+  modality?: "text" | "text-to-audio" | "audio-to-text";
+  cacheWrite5mTokens?: number;
+  cacheWrite1hTokens?: number;
   batch?: boolean;
 }
 
 export interface CostBreakdown {
+  cacheWrite?: number;
   input: number;
   cachedInput: number;
   output: number;
