@@ -55,9 +55,9 @@ def build_outputs(output_root: Path, generated_at_value: str | None = None, snap
             path.unlink()
 
     providers = load_providers()
-    models = load_models()
     generated_at = generated_at_value or utc_now()
     dataset = build_dataset(generated_at)
+    models = dataset["models"]
 
     write_json(data / "prices.json", dataset)
     write_csv(data / "prices.csv", models)

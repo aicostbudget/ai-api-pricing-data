@@ -14,7 +14,7 @@ If the pricing service is unreachable or price-change loading fails, the respons
 
 ## Upgrading to 0.3
 
-This server pins ai-api-pricing 0.2.3. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
+This server pins ai-api-pricing 0.2.4. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
 
 From December 31, 2026 at 12:00 UTC, Codestral 25.08 rates are available for historical reference only. The server blocks new estimates, comparisons and price impact calculations for this model. Codestral Embed is unaffected.
 
@@ -22,7 +22,7 @@ From December 31, 2026 at 12:00 UTC, Codestral 25.08 rates are available for his
 
 Vertex Gemini 3.7 and 3.8 Flash estimates use Global rates. Through December 31, 2026, the estimate assumes you can use the full 50% credit on eligible net spend. Your invoice can be higher. Credits expire 30 days after issuance.
 
-Google gives a January 1, 2027 start date without a settlement time zone. As a precaution, current quotes pause from December 31 at 10:00 UTC until January 1 at 12:00 UTC. At that point Standard and Batch estimates, including cache reads, use the new rates. Historical events keep their original prices.
+Gemini API 3.6 and 3.8 Flash use dated rates online and offline. Gemini 3.1 and 3.5 Flash-Lite support Batch cache reads. Google gives a January 1, 2027 start date without a settlement time zone. As a precaution, current quotes pause from December 31 at 10:00 UTC until January 1 at 12:00 UTC. At that point Standard and Batch estimates, including cache reads, use the new rates. Historical events keep their original prices.
 
 Check `rateNotice` and `pricingIssue` before using a price. The same safeguards apply offline. Regional surcharges, cache storage and grounding are excluded.
 
@@ -53,7 +53,7 @@ Restart Claude Desktop after saving the file.
 
 ## Install in Claude Desktop (MCPB)
 
-For version 0.3.4, use `npx -y ai-api-pricing-mcp@0.3.4`. Desktop bundles are published separately. Check the filename before installing: the 0.2.0 and 0.1.0 bundles lack newer safeguards.
+For version 0.3.5, use `npx -y ai-api-pricing-mcp@0.3.5`. Desktop bundles are published separately. Check the filename before installing: the 0.2.0 and 0.1.0 bundles lack newer safeguards.
 
 For bundled versions, the maintainer creates the GitHub Release and attaches `ai-api-pricing-mcp-<version>.mcpb`. Download the bundle from [GitHub Releases](https://github.com/aicostbudget/ai-api-pricing-data/releases), then double-click it or drag it into **Claude Desktop → Settings → Extensions** to install it.
 

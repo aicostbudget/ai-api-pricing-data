@@ -180,7 +180,35 @@ const lastMidnight = Date.parse("2027-01-01T12:00:00Z");
 const datedFlash = /^vertex-gemini-3\.[78]-flash$/i;
 
 function flashContract(raw: RawRecord, model: ModelPrice): ModelPrice {
-  if (!datedFlash.test(model.modelId.trim())) return model;
+  const direct = /^gemini-3\.[68]-flash$/.test(model.modelId);
+  const lite = /^gemini-3\.[15]-flash-lite$/.test(model.modelId);
+  const local = model.modelId.trim().toLowerCase().split("/").pop()!;
+  if (local !== model.modelId && /^(?:vertex-)?gemini-3\.(?:[68]-flash|[15]-flash-lite)$/.test(local))
+    return { ...model, pricingIssue: "Noncanonical Flash identity" };
+  if (lite || direct) {
+    const ref = baseline.get(model.modelId);
+    const records = ref?.price_records as RawRecord[] | undefined;
+    const rolled = direct && records?.map(row => {
+      const current = row.effective_from === "2027-01-01";
+      return { ...row, pricing_status: current ? "current" : "historical",
+        calculation_default: current && row.processing_mode === "standard" };
+    });
+    if (!ref || model.providerId !== "google-gemini" || model.pricingTiers.length ||
+        !Array.isArray(ref.price_records) || (stable(raw.price_records) !== stable(ref.price_records) &&
+        (!rolled || stable(raw.price_records) !== stable(rolled))))
+      return { ...model, pricingIssue: "Missing or conflicting Flash billing contract" };
+    if (lite) {
+      const row = ref.price_records.find(r => r.processing_mode === "batch" && r.pricing_status === "current");
+      const charge = row?.charges.find((c: RawRecord) => c.component === "cached_input" &&
+        c.modality === "text" && c.unit === "per_1m_tokens");
+      const amount = Number(charge?.amount);
+      if (!Number.isFinite(amount) || (stable(raw.pricing) !== stable(ref.pricing) &&
+          stable(raw.pricing) !== stable({ ...asRecord(ref.pricing), batch_cached_input: amount })))
+        return { ...model, pricingIssue: "Conflicting Flash Lite rates" };
+      return { ...model, pricing: { ...model.pricing, batchCachedInput: amount } };
+    }
+  }
+  if (!direct && !datedFlash.test(model.modelId.trim())) return model;
   const safeRow = (value: unknown): RawRecord =>
     value && typeof value === "object" && !Array.isArray(value) ? value as RawRecord : {};
   const approved = baseline.get(model.modelId);
@@ -188,7 +216,7 @@ function flashContract(raw: RawRecord, model: ModelPrice): ModelPrice {
   const reference = approved?.price_records as RawRecord[] | undefined;
   // Match by identity, not array position or the snapshot's current/future flags.
   // Never combine a live half-contract with a bundled half-contract.
-  const valid = model.providerId === "google-cloud" && !model.pricingTiers.length &&
+  const valid = model.providerId === (direct ? "google-gemini" : "google-cloud") && !model.pricingTiers.length &&
     reference?.length === 8 && rows.length === 8 && reference.every(expected => {
       const row = rows.find(r => r.id === expected.id);
       if (!row || safeRow(row.region_policy).pricing_geography !== "global_base" || !Array.isArray(row.charges) || row.charges.length !== 4 ||
@@ -218,13 +246,13 @@ function flashContract(raw: RawRecord, model: ModelPrice): ModelPrice {
     const now = Date.now();
     const issue = blocked ?? (!Number.isFinite(now) || now < Date.parse(start) ||
       (now >= firstMidnight && now < lastMidnight)
-      ? "Vertex Flash rate unavailable: uncertain billing date at the 2027-01-01 transition" : undefined);
+      ? (direct ? "Gemini" : "Vertex") + " Flash rate unavailable: uncertain billing date at the 2027-01-01 transition" : undefined);
     const promotion = now < firstMidnight;
-    const scope = "Vertex AI Global only. Assumes eligible access. Regional pricing, cache storage and grounding excluded.";
+    const scope = direct ? "Gemini API. Storage and grounding excluded." : "Vertex AI Global only. Assumes eligible access. Regional pricing, cache storage and grounding excluded.";
     return {
       issue, rates: issue ? unavailable : promotion ? intro : regular,
       from: issue ? null : promotion ? start : "2027-01-01",
-      notice: issue ?? (scope + (promotion
+      notice: issue ?? (scope + (direct && promotion ? " Introductory rates through 2026-12-31." : promotion
         ? " Effective cost after 50% promotional credits on eligible net spend through 2026-12-31, not the invoice amount. Credits expire 30 days after issuance."
         : " Standard and Batch rates from 2027-01-01, without promotional credits.")),
     };
@@ -304,7 +332,7 @@ function scopedContract(raw: RawRecord, model: ModelPrice): ModelPrice {
   const unavailable = { ...model.pricing, input: null, output: null, batchInput: null, batchOutput: null };
   function period() {
     const now = Date.now();
-    const issue = model.pricingIssue ?? (now >= firstMidnight && now < lastMidnight
+    const issue = model.pricingIssue ?? (!Number.isFinite(now) || (now >= firstMidnight && now < lastMidnight)
       ? "TTS billing date uncertain during 2027 transition" : undefined);
     const regular = now >= lastMidnight;
     const records = ref!.price_records as RawRecord[];
@@ -316,7 +344,8 @@ function scopedContract(raw: RawRecord, model: ModelPrice): ModelPrice {
   }
   return {...model,
     get pricing() { return period().pricing; },
-    get effectiveFrom() { const p = period(); return p.issue ? null : p.regular ? "2027-01-01" : model.effectiveFrom; },
+    get effectiveFrom() { const p = period(); return p.issue ? null : p.regular ? "2027-01-01" :
+      nullableString((ref!.price_records as RawRecord[]).find(r => r.processing_mode === "standard" && r.effective_until === "2026-12-31")?.effective_from); },
     get pricingIssue() { return period().issue; },
     rateNotice: "Text input and audio output tokens only. Select the processing mode explicitly for Flex or Priority.",
   };

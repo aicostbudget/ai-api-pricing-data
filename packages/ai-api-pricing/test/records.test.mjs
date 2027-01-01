@@ -341,3 +341,49 @@ for (const [format, lib] of Object.entries({esm, cjs})) {
     } finally { Date.now = clock; }
   });
 }
+
+for (const lib of [esm, cjs]) {
+  test("Gemini API held quotes, old Pages, offline and Batch cache contracts", async () => {
+    const clock = Date.now;
+    const early = Date.parse("2026-12-31T10:00Z"), late = Date.parse("2027-01-01T12:00Z");
+    const old = JSON.parse(await readFile(new URL("../../../data/snapshots/2027-01-01/prices.json", import.meta.url)));
+    try {
+      for (const options of [live, offline, {fetchImpl:async () => ({ok:true,json:async()=>old})}]) {
+        Date.now = () => early - 1;
+        const s = await lib.loadPricingSession(options);
+        for (const modelId of ["gemini-3.6-flash", "gemini-3.8-flash"]) {
+          const held = s.catalog.models.find(m => m.modelId === modelId);
+          for (const time of [early-1,early,late-1,late,late+1]) {
+            Date.now = () => time;
+            const blocked = time >= early && time < late;
+            assert.equal(held.pricing.input, blocked ? null : time < early ? .75 : 1.5);
+            for (const batch of [false,true]) for (const cachedInputRatio of [0,.5,1]) {
+              const w = {modelId,inputTokens:1000,outputTokens:100,requests:1000,batch,cachedInputRatio};
+              if (blocked) {
+                assert.throws(() => s.estimate(w),lib.UnsupportedPricingError);
+                assert.throws(() => s.compare([modelId],w),lib.UnsupportedPricingError);
+              } else {
+                const expected = (2.25-1.35*cachedInputRatio)*(batch ? .5 : 1)*(time < early ? .5 : 1);
+                near(s.estimate(w).total,expected);
+                near(s.compare([modelId],w)[0].total,expected);
+              }
+            }
+          }
+        }
+        for (const [modelId,total] of [["gemini-3.1-flash-lite",.14375],["gemini-3.5-flash-lite",.2075]]) {
+          near(s.estimate({modelId,inputTokens:1000,outputTokens:100,requests:1000,batch:true,cachedInputRatio:.5}).total,total);
+        }
+      }
+      for (const modelId of ["gemini-3.6-flash","gemini-3.8-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]) {
+        for (const mutate of [m=>delete m.price_records,m=>m.price_records.pop(),
+          m=>m.price_records[0].charges[0].amount="0",m=>m.price_records[0].charges[0].unit="per_hour",
+          m=>m.provider_id="google-cloud",m=>m.price_records.push(m.price_records[0])]) {
+          const m=structuredClone(data.models.find(r=>r.model_id===modelId));
+          mutate(m);
+          const s=await lib.loadPricingSession({fetchImpl:async()=>({ok:true,json:async()=>({...data,models:[m]})})});
+          assert.throws(()=>s.estimate({modelId,inputTokens:1000,outputTokens:100,batch:true,cachedInputRatio:.5}));
+        }
+      }
+    } finally { Date.now=clock; }
+  });
+}

@@ -263,6 +263,15 @@ Unknown or unverified prices are represented as `null`, never `0`.
 
 The CSV output includes normalized pricing fields for provider, model, pricing unit, source URL, verification dates, and notes.
 
+### Gemini billing periods
+
+For current Gemini API and Vertex Flash rates, use the effective dates on
+`price_records`. A record ID is stable across billing periods. It does not grant
+access. For Gemini 3.8 Flash TTS and Flash-Lite TTS, follow `effective_price_ids`
+by mode in V1 JSON, or match the dated records in CSV. The two legacy JSON
+objects (`pricing` and `price_records`, including flags) retain their original
+snapshot for client compatibility. Read audio output separately from text input.
+
 ## Historical Pricing
 
 [Explore changes and copy a citation](https://aicostbudget.com/en/llm-api-price-history).
