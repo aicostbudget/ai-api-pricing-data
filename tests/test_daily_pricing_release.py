@@ -277,7 +277,7 @@ class TwoCommitReleaseTests(unittest.TestCase):
             self.assertEqual(run(dataset, "status", "--porcelain"), "M data/canonical/models.json")
             self.assertFalse((dataset / "data/snapshots/2026-10-21").exists())
 
-    def test_publish_regenerates_from_the_source_commit_then_pushes_dataset_and_dispatches_hf(self):
+    def test_publish_regenerates_from_the_source_commit_then_pushes_dataset_without_hf(self):
         with tempfile.TemporaryDirectory() as tmp:
             dataset, website, report = self.prepare(Path(tmp))
             calls = []
@@ -285,9 +285,9 @@ class TwoCommitReleaseTests(unittest.TestCase):
                 dataset, website, fake_runner, isolated_workspaces,
                 lambda repo, sha: calls.append(("dataset", sha)),
                 lambda repo, sha: calls.append(("website", sha)),
-                lambda repo: calls.append(("hf",)),
+                channels="dataset",
             )
-            self.assertEqual(calls, [("dataset", report["artifact_sha"]), ("hf",)])
+            self.assertEqual(calls, [("dataset", report["artifact_sha"])])
             self.assertEqual(result["source_sha"], report["source_sha"])
             self.assertEqual(result["snapshot_id"], "2026-10-21")
             self.assertEqual(result["website_business_change"], "NO")
@@ -300,7 +300,7 @@ class TwoCommitReleaseTests(unittest.TestCase):
             run(dataset, "commit", "-q", "--amend", "-a", "--no-edit")
             push = Mock()
             with self.assertRaisesRegex(ReleaseFailure, "Artifact commit differs from regenerated output: api/v1/prices.json"):
-                publish_release(dataset, website, fake_runner, isolated_workspaces, push, push, push)
+                publish_release(dataset, website, fake_runner, isolated_workspaces, push, push, channels="dataset")
             push.assert_not_called()
 
     def test_publish_refuses_canonical_changes_in_the_artifact_commit(self):
@@ -309,7 +309,7 @@ class TwoCommitReleaseTests(unittest.TestCase):
             (dataset / "data/canonical/models.json").write_text(canonical_json([model(price=3)]), encoding="utf-8")
             run(dataset, "commit", "-q", "--amend", "-a", "--no-edit")
             with self.assertRaisesRegex(ReleaseFailure, "must not change canonical data"):
-                publish_release(dataset, website, fake_runner, isolated_workspaces, Mock(), Mock(), Mock())
+                publish_release(dataset, website, fake_runner, isolated_workspaces, Mock(), Mock(), channels="dataset")
 
 
 class StabilityAndFlowTests(unittest.TestCase):
@@ -331,7 +331,7 @@ class StabilityAndFlowTests(unittest.TestCase):
         self.assertFalse(website_business_changed(before, after))
         self.assertTrue(website_business_changed(before, b'{"records":[{"id":"y"}]}\n'))
 
-    def test_publish_business_change_creates_and_pushes_one_website_commit_before_dataset_and_hf(self):
+    def test_publish_business_change_creates_and_pushes_one_website_commit_before_dataset_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             dataset, website, report = TwoCommitReleaseTests().prepare(Path(tmp))
             remote_calls = []
@@ -352,11 +352,11 @@ class StabilityAndFlowTests(unittest.TestCase):
                     dataset, website, business_runner, isolated_workspaces,
                     lambda repo, sha: remote_calls.append(("dataset", sha)),
                     lambda repo, sha: remote_calls.append(("website", sha)),
-                    lambda repo: remote_calls.append(("hf",)),
+                    channels="website-dataset",
                 )
             website_head = run(website, "rev-parse", "HEAD")
             self.assertEqual(run(website, "rev-list", "--count", "HEAD"), "2")
-            self.assertEqual(remote_calls, [("website", website_head), ("dataset", report["artifact_sha"]), ("hf",)])
+            self.assertEqual(remote_calls, [("website", website_head), ("dataset", report["artifact_sha"])])
             self.assertEqual(result["website_business_change"], "YES")
             self.assertIn(f"npm.cmd run indexnow:pricing -- --commit {website_head}", result["next_step"])
             self.assertIn("--send once approved", result["next_step"])
@@ -435,7 +435,7 @@ class RehearsalTests(unittest.TestCase):
 
             result = rehearse_release(dataset, website, partial(publish_release, runner=fake_runner), suites)
             self.assertEqual(result["status"], "REHEARSAL PASS")
-            self.assertEqual(result["push_order"], ["dataset", "hf"])
+            self.assertEqual(result["push_order"], ["dataset"])
             self.assertEqual(result["release_sha"], report["artifact_sha"])
             self.assertEqual(seen["dataset_head"], report["artifact_sha"])
             self.assertEqual(seen["shared"], "keep\n")
@@ -511,10 +511,9 @@ class RehearsalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dataset, website, report, _dependencies = self.prepared(Path(tmp))
 
-            def wrong_order(_dataset, _website, dataset_push, website_push, hf_dispatch):
+            def wrong_order(_dataset, _website, dataset_push, website_push, channels):
                 dataset_push(_dataset, "sha")
                 website_push(_website, "sha")
-                hf_dispatch(_dataset)
                 return {"release_sha": report["artifact_sha"], "source_sha": report["source_sha"],
                         "snapshot_id": report["snapshot_id"], "website_business_change": "YES"}
 
@@ -638,19 +637,22 @@ class FollowTests(unittest.TestCase):
         self.assertEqual(result["dry_run_urls"], ["https://aicostbudget.com/en/models", "https://aicostbudget.com/en/providers/mistral-ai-api-pricing"])
         self.assertTrue(result["send"].endswith(f"--commit {self.WEBSITE} --send"))
 
-    def test_follow_orders_steps_and_reports_status(self):
+    @patch("scripts.daily_pricing_release._run_capture", return_value=(0, ""))
+    def test_follow_orders_steps_and_reports_status(self, probe):
         order = []
         ok = lambda name: (lambda *_: order.append(name) or {"passed": True})
-        result = follow_release(ROOT, ROOT, self.report(), ok("website"), ok("hf"), ok("indexnow"))
-        self.assertEqual(order, ["website", "hf", "indexnow"])
+        result = follow_release(ROOT, ROOT, self.report(), ok("website"), ok("indexnow"))
+        self.assertEqual(order, ["website", "indexnow"])
         self.assertEqual(result["status"], "PUBLISHED AND VERIFIED")
 
         order.clear()
-        no_site = follow_release(ROOT, ROOT, self.report("NO"), ok("website"), ok("hf"), ok("indexnow"))
-        self.assertEqual(order, ["hf"])
+        no_site = follow_release(ROOT, ROOT, self.report("NO"), ok("website"), ok("indexnow"))
+        self.assertEqual(order, [])
+        self.assertTrue(no_site["follow"]["pages"]["passed"])
+        self.assertIn("scripts/verify_pages_deployment.py", probe.call_args.args[0])
         self.assertEqual(no_site["status"], "PUBLISHED AND VERIFIED")
 
-        down = follow_release(ROOT, ROOT, self.report(), lambda *_: {"passed": False}, ok("hf"), ok("indexnow"))
+        down = follow_release(ROOT, ROOT, self.report(), lambda *_: {"passed": False}, ok("indexnow"))
         self.assertNotIn("indexnow", down["follow"], "no IndexNow before the Website is live")
         self.assertEqual(down["status"], "PUBLISHED, FOLLOW-UP NEEDS ATTENTION")
 

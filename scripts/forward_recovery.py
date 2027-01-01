@@ -629,6 +629,8 @@ class RecoveryShellBackend(RecoveryBackend):
                 "--json", "databaseId,headSha", "--limit", "10",
             ], self.root))
             fresh = [run for run in runs if run.get("headSha") == state["artifact_sha"] and int(run["databaseId"]) not in known]
+            if len(fresh) > 1:
+                raise ReleaseFailure("CI_FAILURE", stage, "Ambiguous recovery runs; verify the exact run before resuming")
             if fresh:
                 run_id = int(fresh[0]["databaseId"])
                 run_ids[key] = run_id
@@ -647,7 +649,15 @@ class RecoveryShellBackend(RecoveryBackend):
         self._approved_website(plan, True)
 
     def publish_hf(self, state: dict[str, Any], plan: dict[str, Any], dry_run: bool) -> dict[str, Any]:
-        return self._dispatch("publish-huggingface.yml", state, plan, ["-f", f"dry_run={'true' if dry_run else 'false'}"])
+        fields = ["-f", "target=pricing", "-f", f"dry_run={'true' if dry_run else 'false'}"]
+        if not dry_run:
+            run_id = int(state["workflow_run_ids"]["publish-huggingface.yml:dry"])
+            logs = self._run(["gh", "run", "view", str(run_id), "--log"], self.root)
+            receipts = re.findall(r"HF_PREFLIGHT=(pricing-[a-f0-9]{64})\b", logs)
+            if len(receipts) != 1:
+                raise ReleaseFailure("DATA_MISMATCH", "recovery_hf_publish_verified", "Expected one pricing receipt")
+            fields.extend(["-f", f"approval={receipts[0]}"])
+        return self._dispatch("publish-huggingface.yml", state, plan, fields)
 
     def verify_hf(self, plan: dict[str, Any]) -> None:
         self._run([sys.executable, "scripts/check_hf_production_parity.py"], self.root)

@@ -10,7 +10,7 @@ WORKTREE（scripts/release_worktree.py create）
 → PREPARE（本地生成两个提交：源数据+快照，然后生成数据）
 → HUMAN APPROVAL（scripts/update_release_approvals.py + 人工补充，amend 进生成提交）
 → REHEARSE（临时克隆中打桩发布，并对同步后的两仓库跑完整测试）
-→ PUBLISH ONCE（-Follow：等待上线、HF 发布与 parity、IndexNow dry run）
+→ PUBLISH ONCE（-Follow：等待上线、Pages 验收、IndexNow dry run）
 → INDEXNOW --send（经人工确认）
 → WORKTREE remove
 ```
@@ -79,20 +79,22 @@ canonical 编辑后须保持统一格式（两空格缩进、UTF-8、原 key 顺
 ```powershell
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath "D:\ai-api-pricing-data"
-.\scripts\daily-pricing-release.ps1 -Rehearse -WebsitePath "D:\ai-cost-control-tool\aicostguard-english"
+.\scripts\daily-pricing-release.ps1 -Rehearse -Channels dataset -WebsitePath "D:\ai-cost-control-tool\aicostguard-english"
 if ($LASTEXITCODE -ne 0) { throw "Rehearsal failed" }
 ```
 
-Prepare（含审批测试的 amend）之后、Publish 之前运行。要求两个仓库工作区干净，前提与 Publish 相同。它把两个仓库克隆到临时目录，在克隆里执行完整的 Publish（推送与 HF 触发全部替换为记录，不触碰远端），核对推送顺序（Website → Dataset → HF），然后在已同步的两份克隆上跑完整测试：Website `npm run test:all`（`DATASET_ROOT` 指向 Dataset 克隆）和 Dataset `python -m unittest discover -s tests`（`WEBSITE_SOURCE_ROOT` 指向 Website 克隆）。Website 依赖通过目录链接共享，结束时先拆链接再删除克隆，真实 `node_modules` 不受影响。
+Prepare（含审批测试的 amend）之后、Publish 之前运行。要求两个仓库工作区干净，前提与 Publish 相同。它把两个仓库克隆到临时目录，在克隆里执行完整的 Publish（推送替换为记录，HF 独立审批，不触碰远端），核对推送顺序（Website → Dataset），然后在已同步的两份克隆上跑完整测试：Website `npm run test:all`（`DATASET_ROOT` 指向 Dataset 克隆）和 Dataset `python -m unittest discover -s tests`（`WEBSITE_SOURCE_ROOT` 指向 Website 克隆）。Website 依赖通过目录链接共享，结束时先拆链接再删除克隆，真实 `node_modules` 不受影响。
 
 Prepare 之后、Publish 之前，直接在两个仓库里跑跨仓库测试必然失败（Dataset 已含新数据而 Website 尚未同步），这类失败不能作为放行依据；以 Rehearse 的结果为准。输出 `"status": "REHEARSAL PASS"` 才进入 Publish；`REHEARSAL FAIL` 时 `suites[].output_tail` 给出失败摘要。只想核对发布步骤时可加 `-SkipTests`。
 
 ## Publish
 
+演练及发布使用相同范围。仅 Dataset 时选 dataset，含 Website 业务变化时选 website-dataset。范围不符会在写入前停止。月度任务默认只构建，正式发布需手动选择 main、准确 approved_tag 和 dry_run=false。
+
 ```powershell
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath "D:\ai-api-pricing-data"
-.\scripts\daily-pricing-release.ps1 -Publish -Follow -WebsitePath "D:\ai-cost-control-tool\aicostguard-english"
+.\scripts\daily-pricing-release.ps1 -Publish -Channels dataset -Follow -WebsitePath "D:\ai-cost-control-tool\aicostguard-english"
 if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
 ```
 
@@ -100,19 +102,19 @@ Publish 要求两个仓库工作区干净，HEAD 为生成提交、HEAD^ 为源�
 
 1. Website 有真实业务变化时，同步四个允许文件、提交一次并推送 Website `main`（Hostinger 部署）；
 2. 推送 Dataset `main`（触发 Pages）；
-3. 最后触发 Hugging Face 发布（HF 导出会与已发布的 Website 比对，所以必须在 Website 之后）。
+3. HF 单独演练和授权。日常脚本不触发 HF。
 
 失败即停止。普通流程不自动进入事故 Recovery。
 
 `-Follow`（建议始终使用）在推送后继续完成发布后检查，最后输出 `"status": "PUBLISHED AND VERIFIED"`，否则为 `PUBLISHED, FOLLOW-UP NEEDS ATTENTION` 并以非零退出：
 
 1. Website 有业务变化时，在 Website 仓库运行 `npm run verify:live -- --commit <website_sha> --wait 900`：Hostinger 不向 GitHub 报告部署状态，脚本读取线上 JS 中 Sentry 注入的 `SENTRY_RELEASE` 提交号，直到它等于（或包含）本次 Website 提交；
-2. 等待本次 Dataset 提交触发的 Hugging Face 发布运行结束，并要求其日志含 `BUSINESS_PARITY: PASS`（发布工作流最后一步即生产 parity 检查），报告 HF 提交；
+2. 校验 Pages 生产数据及其源提交 SHA。
 3. Website 已上线时执行 IndexNow dry run（带 `--wait-live`），列出将提交的 URL，并给出 `--send` 命令。IndexNow 提交仍需人工确认。
 
 Follow 失败不会回滚已推送的提交；按报告中失败的步骤单独处理。
 
-契约类改动（新计费单位、导出 schema 升级）不经过本流程，而是先合并 Website PR、再合并 Dataset PR。Dataset `main` 上 `huggingface/` 变化且不是发布生成提交时，`hf-contract-republish.yml` 会运行生产 parity 检查，仅在 `DATA_DRIFT` 时自动触发 `publish-huggingface.yml`，无需手动重发。
+HF 合同变化仅检查两库差异，不自动发布。普通发布每次只选 pricing 或 history。先 dry_run=true，复核 HF_PREFLIGHT 和目标库，另获授权后才可指定同一目标、approval 回执和 dry_run=false。恢复仅支持 pricing。结果不明时先查远端，禁止盲重试。
 
 ## IndexNow（Website 部署后）
 

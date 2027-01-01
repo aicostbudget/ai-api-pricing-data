@@ -408,13 +408,6 @@ def _push_main(repo: Path, sha: str) -> None:
     command(["git", "push", "origin", f"{sha}:main"], repo, stage="publish")
 
 
-def _dispatch_huggingface(repo: Path) -> None:
-    command([
-        "gh", "workflow", "run", "publish-huggingface.yml", "--ref", "main",
-        "-f", "recovery_mode=false",
-    ], repo, stage="publish")
-
-
 def _normalized_bytes(value: bytes | None) -> bytes | None:
     return None if value is None else value.replace(b"\r\n", b"\n")
 
@@ -436,7 +429,8 @@ def publish_release(
     workspace_factory: Callable[..., Any] = isolated_workspaces,
     dataset_push: Callable[[Path, str], None] = _push_main,
     website_push: Callable[[Path, str], None] = _push_main,
-    hf_dispatch: Callable[[Path], None] = _dispatch_huggingface,
+    *,
+    channels: str,
     artifact_check: Callable[[Path, str, Path, list[str]], None] = verify_artifact_commit,
 ) -> dict[str, str]:
     root = require_checkout(root, SOURCE_PATH)
@@ -464,6 +458,9 @@ def publish_release(
     with workspace_factory(root, website, source_sha, website_sha) as (dataset_candidate, website_candidate):
         result = runner(dataset_candidate, website_candidate, generated_at, changes)
         artifact_check(root, release_sha, dataset_candidate, result.generated_files)
+        required = "website-dataset" if result.website_business_change else "dataset"
+        if channels != required:
+            raise ReleaseFailure("DATA_MISMATCH", "publish", f"Validated candidate requires channels: {required}")
         if result.website_business_change:
             command([
                 "node", "scripts/sync-pricing-artifacts.mjs", "--write",
@@ -483,9 +480,8 @@ def publish_release(
             website_sha = git(website, "rev-parse", "HEAD")
             website_push(website, website_sha)
 
-    # Hugging Face export validates against the published Website, so it is dispatched last.
     dataset_push(root, release_sha)
-    hf_dispatch(root)
+
     return {
         "release_sha": release_sha,
         "source_sha": source_sha,
@@ -493,6 +489,8 @@ def publish_release(
         "website_sha": website_sha,
         "website_business_change": "YES" if result.website_business_change else "NO",
         "status": "PUBLISH STARTED",
+        "channels": channels,
+        "hf": "NOT DISPATCHED; separate target-specific approval required",
         "next_step": indexnow_next_step(website_sha) if result.website_business_change else "NONE",
     }
 
@@ -577,6 +575,7 @@ def rehearse_release(
     publish: Callable[..., dict[str, str]] = publish_release,
     suites: Callable[[Path, Path], list[SuiteResult]] | None = None,
     run_tests: bool = True,
+    channels: str = "dataset",
 ) -> dict[str, Any]:
     """Publish the prepared commits into throwaway clones with recorded pushes, then run both
     suites on the synced pair. Nothing is pushed and neither checkout changes; full suite logs go
@@ -612,9 +611,9 @@ def rehearse_release(
                 dataset_clone, website_clone,
                 dataset_push=lambda _repo, _sha: calls.append("dataset"),
                 website_push=lambda _repo, _sha: calls.append("website"),
-                hf_dispatch=lambda _repo: calls.append("hf"),
+                channels=channels,
             )
-            expected = (["website"] if report["website_business_change"] == "YES" else []) + ["dataset", "hf"]
+            expected = (["website"] if report["website_business_change"] == "YES" else []) + ["dataset"]
             if calls != expected:
                 raise ReleaseFailure("CODE_FAILURE", "rehearse", f"Publish order was {calls}, expected {expected}")
             results: list[SuiteResult] = []
@@ -707,15 +706,16 @@ def follow_release(
     website: Path,
     report: Mapping[str, str],
     website_live: Callable[[Path, str], dict[str, Any]] = follow_website_live,
-    huggingface: Callable[[Path, str], dict[str, Any]] = follow_huggingface,
     indexnow: Callable[[Path, str], dict[str, Any]] = follow_indexnow,
 ) -> dict[str, Any]:
-    """After publish: Website live, Hugging Face published with parity, IndexNow dry run."""
+    """After publish: Website live, Pages verification, IndexNow dry run."""
     steps: dict[str, Any] = {}
     business = report["website_business_change"] == "YES"
     if business:
         steps["website_live"] = website_live(website, report["website_sha"])
-    steps["huggingface"] = huggingface(root, report["release_sha"])
+    code, _ = _run_capture([sys.executable, "scripts/verify_pages_deployment.py",
+                            "--release-sha", report["source_sha"]], root)
+    steps["pages"] = {"passed": code == 0}
     if business and steps["website_live"]["passed"]:
         steps["indexnow"] = indexnow(website, report["website_sha"])
     passed = all(step["passed"] for step in steps.values()) and (not business or "indexnow" in steps)
@@ -757,10 +757,12 @@ def main() -> None:
     publish = subparsers.add_parser("publish")
     publish.add_argument("--dataset-root", type=Path, default=ROOT)
     publish.add_argument("--website-root", type=Path, required=True)
-    publish.add_argument("--follow", action="store_true", help="wait for the Website deploy and Hugging Face publish, then run the IndexNow dry run")
+    publish.add_argument("--channels", choices=("dataset", "website-dataset"), required=True)
+    publish.add_argument("--follow", action="store_true", help="wait for the Website deploy and verify Pages, then run the IndexNow dry run")
     rehearse = subparsers.add_parser("rehearse")
     rehearse.add_argument("--dataset-root", type=Path, default=ROOT)
     rehearse.add_argument("--website-root", type=Path, required=True)
+    rehearse.add_argument("--channels", choices=("dataset", "website-dataset"), default="dataset")
     rehearse.add_argument("--skip-tests", action="store_true", help="only rehearse the publish steps")
     args = parser.parse_args()
     try:
@@ -769,12 +771,12 @@ def main() -> None:
         elif args.action == "prepare":
             print_report(prepare_release(args.dataset_root, args.website_root, args.generated_at))
         elif args.action == "rehearse":
-            report = rehearse_release(args.dataset_root, args.website_root, run_tests=not args.skip_tests)
+            report = rehearse_release(args.dataset_root, args.website_root, run_tests=not args.skip_tests, channels=args.channels)
             print(json.dumps(report, indent=2))
             if report["status"] != "REHEARSAL PASS":
                 raise SystemExit(1)
         else:
-            report = publish_release(args.dataset_root, args.website_root)
+            report = publish_release(args.dataset_root, args.website_root, channels=args.channels)
             print(json.dumps(report, indent=2), flush=True)
             if args.follow:
                 followed = follow_release(args.dataset_root.resolve(), args.website_root.resolve(), report)

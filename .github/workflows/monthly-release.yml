@@ -1,6 +1,6 @@
 name: Monthly dataset release
 
-# On the 1st of each month, publish the previous month's price changes as a GitHub Release
+# On the 1st of each month, preview the previous month's price changes as a GitHub Release
 # (dataset-YYYY-MM) with the verified release bundle attached. Zenodo archives each Release as a
 # new DOI version, which is why this runs monthly and skips months without price-change events.
 on:
@@ -13,6 +13,10 @@ on:
         required: false
         default: ""
         type: string
+      approved_tag:
+        description: "Exact dataset-YYYY-MM tag required for manual publication"
+        type: string
+        required: false
       dry_run:
         description: "Build the bundle and notes but do not create the Release"
         required: false
@@ -45,6 +49,7 @@ jobs:
           INPUT_MONTH: ${{ inputs.month }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          [[ -z "$INPUT_MONTH" || "$INPUT_MONTH" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]] || exit 1
           month="${INPUT_MONTH:-$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)}"
           tag="dataset-${month}"
           snapshot="$(python -c "import json; from scripts.lib import ROOT, snapshot_ids, latest_snapshot_id_for_date; meta = json.load(open('api/v1/meta.json', encoding='utf-8')); print(latest_snapshot_id_for_date(snapshot_ids(ROOT / 'data/snapshots'), meta['generated_at'][:10]))")"
@@ -94,11 +99,16 @@ jobs:
             --output "${RUNNER_TEMP}/release-notes.md"
           cat "${RUNNER_TEMP}/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Create the GitHub Release
-        if: steps.plan.outputs.skip == 'false' && (github.event_name == 'schedule' || inputs.dry_run == false)
+        if: steps.plan.outputs.skip == 'false' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.dry_run == false && inputs.approved_tag == steps.plan.outputs.tag && github.run_attempt == 1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="AI API prices: $(date -u -d "${{ steps.plan.outputs.month }}-01" +'%B %Y')"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          # Fail closed on API errors or pre-existing tag, including an unpublished tag.
+          tag="${{ steps.plan.outputs.tag }}"
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag")
+          jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)' <<<"$refs" >/dev/null
           gh release create "${{ steps.plan.outputs.tag }}" dist/${{ steps.plan.outputs.tag }}/* \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \

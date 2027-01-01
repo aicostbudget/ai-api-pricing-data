@@ -81,7 +81,7 @@ class MonthlyReleaseNotesTests(unittest.TestCase):
         self.assertIn("scripts/build_release_bundle.py", workflow)
         self.assertIn("scripts/monthly_release_notes.py", workflow)
         self.assertIn('tag="dataset-${month}"', workflow)
-        self.assertIn("github.event_name == 'schedule' || inputs.dry_run == false", workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.dry_run == false && inputs.approved_tag == steps.plan.outputs.tag && github.run_attempt == 1", workflow)
         dry_run = workflow.split("dry_run:", 1)[1].split("permissions:", 1)[0]
         self.assertIn("default: true", dry_run)
 
