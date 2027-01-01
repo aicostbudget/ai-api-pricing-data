@@ -96,10 +96,10 @@ Create `.vscode/mcp.json`:
 
 - `get_model_price({ model })`
 - `list_models({ provider?, max_input_price?, max_output_price? })`
-- `estimate_monthly_cost({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch?, access_assumption? })`
-- `compare_models({ models, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch? })`
+- `estimate_monthly_cost({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, short_context?, endpoint?, processing_mode?, modality?, cache_write_5m_tokens?, cache_write_1h_tokens?, use_batch?, access_assumption? })`
+- `compare_models({ models, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, short_context?, endpoint?, processing_mode?, modality?, cache_write_5m_tokens?, cache_write_1h_tokens?, use_batch? })`
 - `price_changes({ since?, provider? })`
-- `get_price_impact({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, since?, include_scheduled? })`
+- `get_price_impact({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, since?, include_scheduled?, endpoint?, processing_mode?, modality?, use_batch?, cache_write_5m_tokens?, cache_write_1h_tokens? })`
 
 `get_price_impact` prices every recorded same-model price change against your workload: the monthly cost before and after each change, the difference, and whether the change is already in effect or only announced. It uses the standard per-1M-token rates in the price-change events. When an event lacks a price your workload needs, that change is listed as not priced with the reason, and a net total over the changes in effect is given only when none of them was left out and each change starts from the price the previous one set. It refuses workloads that the catalog prices from a different tier (for example a long-context tier), and models billed by time of day are not priced. Changes before the first event in the feed are not covered; the result states the feed's start date.
 
