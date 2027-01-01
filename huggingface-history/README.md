@@ -4,7 +4,7 @@ license: cc-by-4.0
 language:
   - en
 size_categories:
-  - 1K<n<10K
+  - 10K<n<100K
 tags:
   - llm
   - pricing
@@ -53,6 +53,8 @@ How LLM API prices change over time, starting 2026-07-05: dated price snapshots 
 - **Quantify a switch for your team:** test what a price change means for your bill in the [Model Switch Cost Calculator](https://aicostbudget.com/en/model-switch-cost-calculator?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro), or export a shareable [AI Cost Decision Report](https://aicostbudget.com/en/ai-cost-decision-report?utm_source=huggingface&utm_medium=referral&utm_campaign=price_history_dataset&utm_content=card_intro).
 - **Browse interactively on HF:** open the [LLM API Pricing Calculator](https://huggingface.co/spaces/aicostbudget-ai/llm-api-pricing-calculator) Space, part of the [LLM API Pricing & Cost collection](https://huggingface.co/collections/aicostbudget-ai/llm-api-pricing-and-cost-6ae3690fbe696553bf43f16a).
 - **Frozen monthly snapshots:** read the [Monthly AI API Pricing Index](https://aicostbudget.com/en/research) (latest: [December 2026](https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026)) with reproducible month-end medians and explicit price-change CSVs.
+
+The [December 2026 release](https://github.com/aicostbudget/ai-api-pricing-data/releases/tag/dataset-2026-12) packages the 2027-01-01 snapshot. Cite [10.5281/zenodo.25867676](https://doi.org/10.5281/zenodo.25867676) for that version. The [December Pricing Index](https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026) uses a 2026-12-31 UTC cutoff.
 
 ## Quick start
 
