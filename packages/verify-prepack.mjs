@@ -14,8 +14,8 @@ const target = process.argv[2];
 assert.ok(["pricing", "mcp"].includes(target));
 const lock = json("package-lock.json").packages;
 const library = json(pricing + "/package.json"), server = json(mcp + "/package.json");
-assert.equal(library.version, "0.2.2");
-assert.equal(server.version, "0.3.3");
+assert.equal(library.version, "0.2.3");
+assert.equal(server.version, "0.3.4");
 assert.equal(lock[pricing].version, library.version);
 assert.equal(lock[mcp].version, server.version);
 for (const pkg of [server, lock[mcp]]) assert.equal(pkg.dependencies["ai-api-pricing"], library.version);
@@ -40,8 +40,17 @@ function generated(path, fields) {
 // The npm release and Pages have separate, explicitly approved source documents.
 const data = JSON.parse(approved("data/snapshots/2026-12-29/prices.json", "ebaa0a1f90689695d940e249ecf163fdf31782ab01fa186a91ed60e813d8fa7a"));
 const pagesHash = "565a3b28e878b6f9c26afc65c3d8ab343eb0f55818d833ff912a8dcc3ef0d97e";
-const live = JSON.parse(approved("api/v1/prices.json", pagesHash));
-approved("data/snapshots/2026-12-30/prices.json", pagesHash);
+const live = JSON.parse(approved("data/snapshots/2026-12-30/prices.json", pagesHash));
+const r2Hash = "e69341baabf5d41bd6e837fcf90a2420c2ed98ac3903a0b122104fd6fc7a392c";
+const current = JSON.parse(approved("api/v1/prices.json", r2Hash));
+approved("data/snapshots/2027-01-01/prices.json", r2Hash);
+assert.ok(Date.parse(current.generated_at) > Date.parse(live.generated_at));
+const previous = structuredClone(live);
+const codestral = doc => doc.models.find(m => m.model_id === "codestral-2508");
+assert.equal(codestral(current).status, "retired");
+for (const k of ["status","notes"]) codestral(previous)[k] = codestral(current)[k];
+previous.generated_at = current.generated_at;
+assert.deepEqual(previous, current);
 
 // Only the approved Vertex lifecycle and access correction may differ for this pair.
 assert.ok(Date.parse(live.generated_at) > Date.parse(data.generated_at));

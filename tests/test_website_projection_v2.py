@@ -529,7 +529,11 @@ class WebsiteProjectionV2Tests(unittest.TestCase):
             self.assertEqual(row["status"], "retired")
             self.assertIsNone(row["selectedPriceRecordId"])
             self.assertEqual(row["billingModelInternalId"], target)
-            self.assertTrue(row["selectedBillingPriceRecordId"].startswith(f"price:{target}:standard:short:current"))
+            self.assertEqual(row["selectedBillingPriceRecordId"], released[target]["selectedPriceRecordId"])
+            if target == "google-gemini/gemini-3.8-flash":
+                self.assertEqual(row["selectedBillingPriceRecordId"], f"price:{target}:standard:short:future:standard_2027")
+            else:
+                self.assertTrue(row["selectedBillingPriceRecordId"].startswith(f"price:{target}:standard:short:current"))
             self.assertIn(row["selectedBillingPriceRecordId"], {record["pricingId"] for record in row["priceRecords"]})
             self.assertEqual(row["retirementDate"], "2026-12-01")
 

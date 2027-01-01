@@ -137,6 +137,12 @@ class FreshnessWorkflowTests(unittest.TestCase):
         self.assertEqual(updates[1]["issue_number"], 12)
         self.assertEqual(updates[1]["state_reason"], "completed")
 
+    def test_unchanged_review_queue_does_not_write(self):
+        report = "# Freshness Report"
+        result = self.run_scenario(freshness_failed=True,
+            issues=[issue(11, body=MARKER + "\n\n" + report + "\n")], report_body=report)
+        self.assertEqual([call["op"] for call in result["calls"]], ["paginate"])
+
     def test_workflow_contract_is_preserved(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         helper = HELPER.read_text(encoding="utf-8")
@@ -148,11 +154,16 @@ class FreshnessWorkflowTests(unittest.TestCase):
         self.assertIn("actions/github-script@v8", workflow)
         self.assertIn("continue-on-error: true", workflow)
         self.assertIn(
-            "python scripts/validate.py --freshness-report --max-age-days 30 --check-urls",
+            "python scripts/freshness_queue.py",
             workflow,
         )
         self.assertIn("name: freshness-report", workflow)
-        self.assertIn("path: freshness-report.md", workflow)
+        self.assertIn("freshness-report.md", workflow)
+        self.assertIn("freshness-queue.json", workflow)
+        self.assertIn("17 0,12 * * *", workflow)
+        self.assertNotIn("--check-urls", workflow)
+        self.assertIn("core.setFailed", workflow)
+        self.assertIn("steps.freshness.outputs.review", workflow)
         self.assertIn("steps.freshness.outcome", workflow)
         self.assertIn("github.paginate", helper)
         self.assertIn(MARKER, helper)

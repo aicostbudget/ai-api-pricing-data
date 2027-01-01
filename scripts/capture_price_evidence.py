@@ -12,7 +12,7 @@ point at a price change, or at a stale search-index quote that the live page no 
 --expect fails the run when a page does not contain a value the release is about to publish.
 --script-tables also reads MDX tables that a docs site ships only in its script payload (Kimi's
 Mintlify pricing pages), one line per row, because the page text itself has no prices there.
-The capture is committed with the release (amended into the artifact commit after prepare).
+Network captures are local hash metadata only. Never amend captures into a release.
 """
 from __future__ import annotations
 
@@ -26,8 +26,13 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:
+    import source_governance as governance
+except ModuleNotFoundError:
+    from scripts import source_governance as governance
+
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE_DIR = "reports/price-evidence"
+EVIDENCE_DIR = ".local-price-evidence"
 PRICE_LINE = re.compile(r"[$€£]\s?\d|\b(?:USD|EUR)\b|\bper\s+(?:minute|hour|second|request|image|page|1\s?[MK]|million|thousand)\b|/\s?(?:M|K|min|hr|1M)\b", re.I)
 USER_AGENT = "Mozilla/5.0 (compatible; AICostBudget price evidence)"
 MAX_PASSAGES = 60
@@ -71,7 +76,9 @@ def price_passages(lines: list[str], context: int = 2, expect: list[str] = ()) -
 
 def fetch(url: str, timeout: float = 30) -> tuple[int, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    source = governance.Governance().sources.get(url)
+    governance.require(source, "unregistered source")
+    with governance.open_source(source["providerId"], request, timeout) as response:
         return response.status, response.read().decode("utf-8", "replace")
 
 
@@ -110,8 +117,10 @@ def compare(previous: dict | None, current: dict) -> list[dict]:
 
 def run(model: str, urls: list[str], expect: list[str], root: Path = ROOT, fetcher=fetch, now=None, script_tables: bool = False) -> dict:
     provider, _, model_id = model.partition("/")
-    if not provider or not model_id:
+    if not all(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", part) for part in (provider, model_id)):
         raise SystemExit("--model must be provider/model")
+    policy = governance.Governance()
+    grants = [policy.authorize(provider, url, "AUTO_ALLOWED") for url in urls]
     stamp = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
     model_dir = root / EVIDENCE_DIR / provider / model_id
     previous = previous_capture(model_dir)
@@ -120,6 +129,12 @@ def run(model: str, urls: list[str], expect: list[str], root: Path = ROOT, fetch
         record["script_tables"] = True
     record["changes_since_previous"] = compare(previous, record)
     record["previous_capture"] = previous["captured_at"] if previous else None
+    if any(g["storage"] == "HASH_ONLY" for g in grants):
+        record["changes_since_previous"] = []
+        record["expect"] = []
+        for page in record["pages"]:
+            page["passages"] = []
+            page["missing_expected"] = ["unmatched"] if page["missing_expected"] else []
     model_dir.mkdir(parents=True, exist_ok=True)
     path = model_dir / f"{stamp}.json"
     sequence = 2
@@ -140,12 +155,13 @@ def main() -> None:
     args = parser.parse_args()
     record = run(args.model, args.url, args.expect, script_tables=args.script_tables)
     print(f"EVIDENCE: {record['path']}")
+    print("CAPTURE SHA256:", hashlib.sha256((ROOT / record["path"]).read_bytes()).hexdigest())
     for page in record["pages"]:
         print(f"- {page['url']} HTTP {page['http_status']}: {len(page['passages'])} price passages")
         for value in page["missing_expected"]:
             print(f"  MISSING EXPECTED: {value}")
     if record["previous_capture"]:
-        print(f"CHANGES SINCE {record['previous_capture']}: {'NONE' if not record['changes_since_previous'] else ''}")
+        print("Previous capture:", record["previous_capture"], "(manual comparison required)")
         for change in record["changes_since_previous"]:
             print(f"- {change['url']}")
             for passage in change["added"]:

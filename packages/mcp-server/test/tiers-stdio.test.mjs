@@ -24,6 +24,16 @@ test("stdio: offline request boundaries, ranking, access and impact", async t =>
   assert.doesNotMatch(fast.content[0].text, /0\.95|0\.57|"pricing"/);
   const model = "grok-4.7";
   const single = {model,input_tokens_per_request:200000,output_tokens_per_request:1000,requests_per_month:1};
+  const bedrock = {...single,model:"bedrock-claude-mythos-5-1"};
+  assert.equal((await call("estimate_monthly_cost",bedrock)).isError,true);
+  const approved = await call("estimate_monthly_cost",{...bedrock,access_assumption:"restricted",endpoint:"us-geo"});
+  assert.ok(Math.abs(approved.structuredContent.data.estimate.total-2.255)<1e-10);
+  for (const [model,options] of [["vertex-claude-haiku-5-5",{input_tokens_per_request:100000}],
+    ["vertex-claude-opus-5-5",{endpoint:"eu-geo",short_context:true}],["gemini-3.5-transcribe",{}]]) {
+    const result = await call("estimate_monthly_cost",{...single,model,...options});
+    assert.equal(result.isError,true);
+    assert.equal(result.structuredContent,undefined);
+  }
   const conditional = {...single,model:"claude-mythos-5-1",access_assumption:"restricted"};
   const allowed = await call("estimate_monthly_cost",conditional);
   assert.equal(allowed.structuredContent.data.estimate.accessAssumption,"restricted");

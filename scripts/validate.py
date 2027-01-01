@@ -12,7 +12,13 @@ import math
 import re
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import Request
+try:
+    import source_governance as governance
+except ModuleNotFoundError:
+    from scripts import source_governance as governance
+
+
 
 try:
     from generate_price_change_events import EVENTS_PATH, load_events
@@ -577,7 +583,7 @@ def freshness_report(days: int, check_urls: bool) -> int:
         if check_urls:
             try:
                 request = Request(model["official_source_url"], headers={"User-Agent": "AICostBudget freshness-check/1.0"})
-                with urlopen(request, timeout=20) as response:
+                with governance.open_source(model["provider_id"], request, timeout=20) as response:
                     if response.status >= 400:
                         unreachable.append(f"{model['official_source_url']} returned {response.status}")
             except Exception as exc:
@@ -604,6 +610,8 @@ def main() -> None:
     parser.add_argument("--max-age-days", type=int, default=30)
     parser.add_argument("--check-urls", action="store_true")
     args = parser.parse_args()
+    governance.Governance().validate(load_models())
+    governance.validate_projection(governance.read(ROOT / "data/pricing-v2-preview/generated/model-pricing.v2.json"))
     validate_schema_files()
     validate_models()
     validate_price_change_events()

@@ -1,6 +1,7 @@
 import io
 import tempfile
 import unittest
+from scripts.publish_huggingface import preflight_receipt
 import urllib.error
 from pathlib import Path
 
@@ -47,7 +48,12 @@ class PublishPriceHistoryTests(unittest.TestCase):
 
     def publish(self):
         output = io.StringIO()
+        head = git("--git-dir", str(self.remote), "rev-parse", "refs/heads/main").strip()
         result = publish_huggingface(
+            dry_run=False,
+            approval=preflight_receipt(self.source, HISTORY_ARTIFACTS, "history", head,
+                                       "72bed39aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+            if all((self.source / n).exists() for n in HISTORY_ARTIFACTS) else None,
             source_dir=self.source,
             repo_url=str(self.remote),
             token="unit-test-token",
@@ -69,7 +75,7 @@ class PublishPriceHistoryTests(unittest.TestCase):
         self.assertEqual(git("--git-dir", str(self.remote), "rev-parse", "refs/heads/main").strip(), before)
 
     def test_pushes_only_the_history_csvs_and_keeps_the_card(self):
-        (self.source / "price_snapshots.csv").write_bytes(b"price_snapshots.csv v2\n")
+        (self.source / "price_snapshots.csv").write_bytes(b"price_snapshots.csv v1\nnew snapshot\n")
         result, output = self.publish()
         self.assertEqual(result.status, "HF_PUSHED")
         self.assertEqual(result.changed_files, ("price_snapshots.csv",))
@@ -169,7 +175,8 @@ class PriceHistoryWorkflowTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/hf-contract-republish.yml").read_text(encoding="utf-8")
         self.assertIn('      - "huggingface-history/**"', workflow)
         self.assertIn("python scripts/check_hf_history_parity.py", workflow)
-        self.assertIn("grep -q '^DATA_DRIFT$' parity.log", workflow)
+        self.assertIn("if: always()", workflow)
+        self.assertNotIn("gh workflow run", workflow)
 
 
 if __name__ == "__main__":

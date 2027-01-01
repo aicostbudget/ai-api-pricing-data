@@ -55,6 +55,10 @@ for (const [name, lib] of Object.entries({esm, cjs})) {
             const row = rows.find(r => r.context_class === (long ? "long" : "short"));
             for (const cached of [0, Math.floor(n/2)]) {
               const estimate = () => session.estimate({modelId:model.modelId,inputTokens:n, outputTokens:1000, cachedInputTokens:cached, batch});
+              if (raw.model_id === "vertex-claude-haiku-5-5" && n === 100000 && !batch) {
+                assert.throws(estimate, /boundary disputed/);
+                continue;
+              }
               if (!row || raw.status === "retired" || raw.access_status === "restricted") {
                 assert.throws(estimate, lib.UnsupportedPricingError);
                 continue;
@@ -167,7 +171,11 @@ test("restricted conditions never override identity, retirement, or existing-use
     const session = await esm.loadPricingSession(options);
     for (const m of session.catalog.models) {
       const quote = () => session.estimate({...sample,modelId:m.modelId,accessAssumption:"restricted"});
-      if (m.accessStatus==="restricted" && m.status==="active" && m.bindingStatus==="approved") {
+      if (["bedrock-claude-mythos-5-1","bedrock-claude-mythos-5-2"].includes(m.modelId)) {
+        assert.equal(m.accessStatus,"restricted");
+        assert.equal(quote().accessAssumption,"restricted");
+        assert.throws(()=>session.estimate({...sample,modelId:m.modelId}),esm.UnsupportedPricingError);
+      } else if (m.accessStatus==="restricted" && m.status==="active" && m.bindingStatus==="approved") {
         assert.equal(quote().accessAssumption,"restricted");
         assert.ok(quote().total>0);
       } else assert.throws(quote,esm.PricingDataError);
@@ -230,8 +238,12 @@ for (const [format, lib] of Object.entries({esm, cjs})) {
       for (const options of [live, offline, {source:"bundled"}]) {
         Date.now = () => cutoff - 1;
         const session = await lib.loadPricingSession(options);
-        near(session.estimate(workload).total, 0.75);
-        near(session.estimate({...workload,batch:true}).total, 0.375);
+        if (options === live) {
+          for (const batch of [false,true]) assert.throws(()=>session.estimate({...workload,batch}), /Retired model/);
+        } else {
+          near(session.estimate(workload).total, 0.75);
+          near(session.estimate({...workload,batch:true}).total, 0.375);
+        }
         const historical = await lib.getPrice(id, options);
         const embed = await lib.getPrice("codestral-embed-2505", options);
         session.catalog.models.find(m => m.modelId === id).status = "active";

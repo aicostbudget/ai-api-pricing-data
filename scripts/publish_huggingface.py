@@ -1,6 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import csv
+from collections import Counter
+import hashlib
+import json
+from datetime import datetime, timezone
 import os
 import re
 import shutil
@@ -442,6 +447,41 @@ def push_fast_forward(
         raise classify_git_error(error, token, operation="push") from error
 
 
+def generation_time(directory: Path) -> datetime:
+    """Both representations must agree. Never guess a timezone or an absent remote baseline."""
+    try:
+        meta = read_json(directory / "meta.json")["generated_at"]
+        embedded = read_json(directory / "prices.json")["metadata"]["generated_at"]
+        value = datetime.fromisoformat(meta.replace("Z", "+00:00"))
+        if value.tzinfo is None or meta != embedded:
+            raise ValueError
+        return value.astimezone(timezone.utc)
+    except (OSError, KeyError, TypeError, AttributeError, ValueError):
+        raise ValidationFailure("Missing, invalid or inconsistent HF generated_at") from None
+
+
+def require_history_superset(source: Path, remote: Path) -> None:
+    for name in HISTORY_ARTIFACTS:
+        def rows(root: Path) -> tuple[list[str], Counter]:
+            with (root / name).open(encoding="utf-8-sig", newline="") as stream:
+                reader = csv.reader(stream, strict=True)
+                return next(reader), Counter(tuple(row) for row in reader)
+        try:
+            old_header, old = rows(remote)
+            new_header, new = rows(source)
+        except (OSError, UnicodeError, csv.Error, StopIteration):
+            raise ValidationFailure(f"Unreadable history baseline: {name}") from None
+        if old_header != new_header or old - new:
+            raise ValidationFailure(f"Refusing to remove or replace history: {name}")
+
+
+def preflight_receipt(directory: Path, artifacts: tuple[str, ...], target: str,
+                      head: str, source_sha: str | None) -> str:
+    files = {name: hashlib.sha256((directory / name).read_bytes()).hexdigest() for name in artifacts}
+    identity = [target, head, source_sha, os.getenv("GITHUB_SHA"), os.getenv("HF_WEBSITE_SHA"), files]
+    return target + "-" + hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
+
 def publish_huggingface(
     *,
     source_dir: Path = HF_DIR,
@@ -449,7 +489,8 @@ def publish_huggingface(
     branch: str = DEFAULT_HF_BRANCH,
     token: str,
     source_sha: str | None,
-    dry_run: bool = False,
+    dry_run: bool = True,
+    approval: str | None = None,
     output: TextIO,
     validate_source: Callable[[Path], None] = validate_source_artifacts,
     remote_head_reader: RemoteHeadReader = read_remote_head,
@@ -475,6 +516,14 @@ def publish_huggingface(
                     "fresh Hugging Face clone was not clean:\n"
                     + "\n".join(f"file: {path}" for path in initial_changes)
                 )
+            target = "history" if artifacts == HISTORY_ARTIFACTS else "pricing"
+            if target == "history":
+                require_history_superset(source_dir, clone_dir)
+            if target == "pricing" and generation_time(source_dir) < generation_time(clone_dir):
+                raise ValidationFailure("HF generated_at regression")
+            receipt = preflight_receipt(source_dir, artifacts, target, head_before, source_sha)
+            if dry_run:
+                print(f"HF_PREFLIGHT={receipt}", file=output)
             if metadata_only_change(source_dir, clone_dir):
                 changed = tuple(
                     name
@@ -498,6 +547,10 @@ def publish_huggingface(
                 print("DRY_RUN_OK", file=output)
                 return PublishResult("DRY_RUN_OK", changed, head_before)
 
+            if approval != receipt or receipt != preflight_receipt(
+                clone_dir, artifacts, target, head_before, source_sha
+            ):
+                raise ValidationFailure("Missing or stale target-specific HF preflight receipt")
             published_commit = commit_artifacts(clone_dir, source_sha, artifacts, commit_prefix)
             head_pre_push = remote_head_reader(repo_url, branch, auth_env, token)
             verify_remote_unchanged(head_before, head_pre_push)
@@ -510,11 +563,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Safely publish approved artifacts into the independent Hugging Face history."
     )
-    parser.add_argument("--dry-run", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--publish", action="store_true")
     parser.add_argument(
         "--target",
         choices=("pricing", "history"),
-        default="pricing",
+        default=None,
         help="pricing: the four pricing artifacts; history: the two price-history CSVs",
     )
     args = parser.parse_args()
@@ -524,15 +579,18 @@ def main() -> None:
         token = require_token(os.environ)
         branch = os.environ.get("HF_BRANCH", DEFAULT_HF_BRANCH)
         source_sha = os.environ.get("GITHUB_SOURCE_SHA") or os.environ.get("GITHUB_SHA")
+        if args.publish and (not args.target or not source_sha or not os.getenv("HF_APPROVAL")):
+            raise ValidationFailure("Explicit target, source SHA and HF_APPROVAL required")
         if args.target == "history":
             # The price history has no generated_at metadata, so every byte difference is published.
             publish_huggingface(
                 source_dir=HISTORY_HF_DIR,
-                repo_url=hf_repo_url(os.environ.get("HF_HISTORY_REPO_ID", DEFAULT_HISTORY_REPO_ID)),
+                repo_url=hf_repo_url(DEFAULT_HISTORY_REPO_ID),
                 branch=branch,
                 token=token,
                 source_sha=source_sha,
-                dry_run=args.dry_run,
+                dry_run=not args.publish,
+                approval=os.getenv("HF_APPROVAL"),
                 output=os.sys.stdout,
                 validate_source=validate_history_artifacts,
                 artifacts=HISTORY_ARTIFACTS,
@@ -541,11 +599,12 @@ def main() -> None:
             )
         else:
             publish_huggingface(
-                repo_url=hf_repo_url(os.environ.get("HF_REPO_ID", DEFAULT_HF_REPO_ID)),
+                repo_url=hf_repo_url(DEFAULT_HF_REPO_ID),
                 branch=branch,
                 token=token,
                 source_sha=source_sha,
-                dry_run=args.dry_run,
+                dry_run=not args.publish,
+                approval=os.getenv("HF_APPROVAL"),
                 output=os.sys.stdout,
             )
     except PublishError as error:

@@ -70,7 +70,8 @@ async function manageFreshnessIssue({ github, context, reportBody, freshnessFail
       body: buildManagedBody(reportBody),
     });
     plan.canonicalIssueNumber = response.data.number;
-  } else if (plan.action === "update") {
+  } else if (plan.action === "update" &&
+             issues.find(issue => issue.number === plan.canonicalIssueNumber).body !== buildManagedBody(reportBody)) {
     await github.rest.issues.update({
       owner,
       repo,

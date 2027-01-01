@@ -23,9 +23,9 @@
 第 2 步：修改 canonical（只改 data/canonical/models.json）
 - <逐条写明要新增或修改的记录：provider_id、model_id、display_name、model_family、model_category、status/release_stage、released_at、模态、V1 pricing、price_records（component、modality、unit、amount、transport）、billing_note、notes、official_source_url 与 official_source_urls>
 - 结构参照同文件中的 <相近的现有模型 ID>。只做局部插入或修改，不要整体重排。不要用 JS 的 JSON.stringify 重写文件（会把 10.0 变成 10）；需要脚本时用 Python json 局部修改，再格式化。
-- 价格只用官方来源中当前可复核的数值：<官方 URL 列表>。改 canonical 之前，先对每个模型运行：
+- 先按 docs/provenance.md 检查来源权限，仅对已批准为 AUTO_ALLOWED 的精确 URL 使用下列命令。
   python scripts/capture_price_evidence.py --model <provider>/<model> --url <官方 URL> --expect '<价格文字>'
-  它必须成功（页面含该价格、HTTP 200）；它列出的"与上次相比的变化"要写进报告。
+  HTTP 200 和文字命中只用于辅助检查。独立核对模型、计费合同和本地采集哈希，来源或回执未获批准时禁止更新时间。
 - 来源冲突或证据缺失：新增模型或改价时停下来报告，不要自行选择。批量重新核实（只更新时间戳）时，把证据不符的模型剔出本次发布并在报告中列出，其余模型继续；只有完整价格记录与页面一致的模型才更新 accessed_at、last_verified_at 和 checked_at/verified_at。
 - 改完运行：python scripts/format_canonical.py，并查看 diff，确认只改了预期的记录。
 - 不收录、只记录证据的内容：<例如没有标价的型号、工作流计费>，写进 docs/billing-unit-vnext-decision.md，但要等 Prepare 之后再改（Validate/Prepare 要求只有 canonical 一个文件有改动）。
@@ -42,7 +42,7 @@
   已知误报：纯重新核实时它仍会列出 "add price-change event approval"。确认 data/price-change-events 未变即可，不要补事件。
   已知漏报：重定向派生的投影行（例如 xai/grok-3 → grok-4.3）需要手工补摘要。
 - 第 2 步中推迟的文档改动。
-- 第 2 步生成的 reports/price-evidence/ 存档。
+- 禁止加入原始采集文件或修改历史证据。结构化回执须事先单独审批，不得并入生成提交。
 
 第 5 步：Rehearse（发布关卡）
 - .\scripts\daily-pricing-release.ps1 -Rehearse -WebsitePath "<WEBSITE_WT>"

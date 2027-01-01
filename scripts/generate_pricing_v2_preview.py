@@ -1076,7 +1076,7 @@ def build_phase26_artifacts(
         decisions.append(
             {
                 **spec,
-                "verifiedAt": source_verified_at(refs) or generated_at,
+                "verifiedAt": source_verified_at(refs),
                 "phase25DefaultSafe": phase25_row.get("defaultSafe"),
                 "priceRecordIds": [price["pricingId"] for price in price_by_model[spec["modelInternalId"]]],
             }
@@ -1975,11 +1975,16 @@ def reconcile_existing_sources(
     return reconciled
 
 
+try:
+    import source_governance as governance
+except ModuleNotFoundError:
+    from scripts import source_governance as governance
+
 def refresh_verified_record_sources(
     sources_by_url: dict[str, dict[str, Any]],
     public_by_key: dict[tuple[str, str], dict[str, Any]],
     refresh_keys: list[tuple[str, str]],
-    fetched_urls: dict[tuple[str, str], set[str]] | None = None,
+    fetched_urls: dict[tuple[str, str], dict[str, str]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Refresh source metadata only for explicitly reverified canonical records.
 
@@ -1997,9 +2002,13 @@ def refresh_verified_record_sources(
         if not accessed_at or not verified_at:
             raise ValueError(f"Canonical source refresh record lacks timestamps {key[0]}/{key[1]}")
         fetched = (fetched_urls or {}).get(key)
+        if not fetched:
+            raise ValueError("Missing approved source scope")
         for url in public_source_urls(public):
-            if fetched is not None and url not in fetched:
+            if url not in fetched:
                 continue
+            accessed_at = verified_at = fetched[url]
+            governance.utc(verified_at)
             source = refreshed.get(url)
             if source is None:
                 raise ValueError(f"Canonical source refresh URL is missing from registry: {url}")
@@ -2031,33 +2040,12 @@ def parse_utc_timestamp(value: str) -> str:
 def reverification_evidence_urls(
     public_by_key: dict[tuple[str, str], dict[str, Any]],
     refresh_keys: list[tuple[str, str]],
-    evidence_root: Path | None = None,
-) -> dict[tuple[str, str], set[str]]:
-    """Pages captured under reports/price-evidence at each record's last_verified_at stamp.
-
-    Records with no capture at that stamp are left out, so their refresh keeps the old
-    behaviour of re-stamping every listed source.
-    """
-    root = evidence_root or ROOT / "reports/price-evidence"
-    found: dict[tuple[str, str], set[str]] = {}
-    for key in refresh_keys:
-        verified_at = (public_by_key.get(key) or {}).get("last_verified_at") or ""
-        stamp = verified_at.replace("-", "").replace(":", "")
-        if not stamp:
-            continue
-        urls: set[str] = set()
-        for path in sorted((root / key[0] / key[1]).glob(f"{stamp[:8]}T*.json")):
-            # Same-day captures up to the stamp belong to this re-verification (one model can need
-            # several captures, e.g. a docs page and a separate pricing page).
-            if path.stem <= stamp:
-                capture = json.loads(path.read_text(encoding="utf-8"))
-                for page in capture.get("pages", []):
-                    page_url = page.get("url")
-                    if isinstance(page_url, str) and page_url:
-                        urls.update(canonical_evidence_url_aliases(page_url))
-        if urls:
-            found[key] = urls
-    return found
+) -> dict[tuple[str, str], dict[str, str]]:
+    """Only content-approved receipts count. Never infer a batch from a date."""
+    if not refresh_keys:
+        return {}
+    policy = governance.Governance()
+    return {key: policy.approved_urls(public_by_key[key]) for key in refresh_keys}
 
 
 def website_provider_id(record: dict[str, Any]) -> str:

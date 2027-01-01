@@ -97,7 +97,7 @@ class MistralCurrentCoverageTests(unittest.TestCase):
                 pricing = row["pricing"]
                 self.assertEqual(row["provider_id"], "mistral-ai")
                 self.assertEqual(row["display_name"], expected["name"])
-                self.assertEqual(row["status"], "deprecated" if model_id in DEPRECATED else "active")
+                self.assertEqual(row["status"], "retired" if model_id == "codestral-2508" else "deprecated" if model_id in DEPRECATED else "active")
                 self.assertEqual(pricing["unit"], "1M tokens")
                 self.assertEqual(
                     (
@@ -149,7 +149,14 @@ class MistralCurrentCoverageTests(unittest.TestCase):
                 if model_id in DEPRECATED:
                     # Like every deprecated model, V2 keeps it out of calculator defaults and top-level prices.
                     self.assertFalse(v2["defaultSafe"])
-                    self.assertEqual(v2["lifecycleStatus"], "deprecated")
+                    self.assertEqual(v2["lifecycleStatus"], "retired" if model_id == "codestral-2508" else "deprecated")
+                    if model_id == "codestral-2508":
+                        self.assertEqual(v2["governanceClass"], "HISTORICAL_REFERENCE")
+                        self.assertEqual(v2["blockedFromDefaultReasons"], ["retired_identity"])
+                        self.assertEqual(hf["status"], "retired")
+                        self.assertEqual(len(hf["pricing_components"]), 5)
+                        self.assertEqual(hf["last_verified_at"], "2026-12-14")
+                        self.assertIsNone(hf["input_price_per_1m_tokens"])
                     self.assertEqual((v2["deprecationDate"], v2["retirementDate"]), DEPRECATED[model_id])
                     self.assertIsNone(v2["inputPrice"])
                 else:
