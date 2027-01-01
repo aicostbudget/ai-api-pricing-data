@@ -54,6 +54,7 @@ AICostBudget publishes AI API prices from official provider sources across 17 pr
 - **Live rankings:** see the [cheapest LLM APIs right now](https://aicostbudget.com/en/cheapest-llm-api?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro).
 
 - [Live dataset and documentation](https://aicostbudget.com/en/datasets/ai-api-pricing)
+- [Monthly AI API Pricing Index (frozen snapshots & price-change CSVs)](https://aicostbudget.com/en/research) — latest: [December 2026](https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026)
 - [Source repository](https://github.com/aicostbudget/ai-api-pricing-data)
 - [Fixed v1.1.0 release (snapshot 2026-09-30)](https://github.com/aicostbudget/ai-api-pricing-data/releases/tag/v1.1.0)
 - [Version DOI](https://doi.org/10.5281/zenodo.23087250)

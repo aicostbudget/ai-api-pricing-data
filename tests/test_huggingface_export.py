@@ -756,6 +756,8 @@ class HuggingFaceExportTests(unittest.TestCase):
         tracked = "?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content="
         self.assertEqual(urls, {
             "https://aicostbudget.com/en/datasets/ai-api-pricing",
+            "https://aicostbudget.com/en/research",
+            "https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026",
             "https://aicostbudget.com/api/datasets/ai-api-pricing.json",
             "https://aicostbudget.com/api/datasets/ai-api-pricing.csv",
             f"https://aicostbudget.com/en/llm-price-alerts{tracked}card_intro",

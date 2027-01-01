@@ -96,6 +96,7 @@ jobs:
           python scripts/monthly_release_notes.py \
             --month "${{ steps.plan.outputs.month }}" \
             --snapshot "${{ steps.plan.outputs.snapshot }}" \
+            --website-repo website-source \
             --output "${RUNNER_TEMP}/release-notes.md"
           cat "${RUNNER_TEMP}/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Create the GitHub Release
