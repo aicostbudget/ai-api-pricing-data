@@ -232,12 +232,52 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(opus48["display_name"], "Claude Opus 4.8")
         self.assertEqual(opus48["status"], "active")
 
+    def test_gemini_rollover_snapshot(self):
+        from scripts.lib import projected_pricing, project_gemini_rates
+        from scripts.export_huggingface_history import scalar_prices
+        from copy import deepcopy
+
+        def snapshot(name):
+            path = DATA / "snapshots" / name / "prices.json"
+            return json.loads(path.read_text(encoding="utf-8"))["models"]
+
+        old = snapshot("2027-01-01")
+        new = snapshot("2027-01-01-2")
+        expected = deepcopy(old)
+        project_gemini_rates(expected, "2027-01-01T12:00:00Z")
+        self.assertEqual(expected, new)
+        self.assertEqual(sum(a != b for a, b in zip(old, new)), 9)
+        for a, b in zip(old, new, strict=True):
+            if a == b:
+                continue
+            for key in ("provider_id", "model_id", "status", "last_verified_at", "official_source_url"):
+                self.assertEqual(a[key], b[key])
+            for x, y in zip(a["price_records"], b["price_records"], strict=True):
+                self.assertEqual(x["charges"], y["charges"])
+            rates = projected_pricing(b)
+            if "effective_price_ids" in b:
+                self.assertEqual(a["pricing"], b["pricing"])
+                self.assertEqual(a["price_records"], b["price_records"])
+                self.assertEqual(scalar_prices(b)["input_price"], rates["input"])
+                broken = deepcopy(b)
+                broken["effective_price_ids"]["batch"] = "wrong-period"
+                with self.assertRaises(ValueError):
+                    projected_pricing(broken)
+            elif b["model_id"].endswith("-lite"):
+                self.assertGreater(rates["batch_cached_input"], 0)
+            else:
+                self.assertEqual([rates[k] for k in ("input", "output", "cached_input")], [1.5, 7.5, .15])
+            broken = deepcopy(a)
+            broken["price_records"] = []
+            with self.assertRaises(ValueError):
+                project_gemini_rates([broken], "2027-01-01T12:00:00Z")
+
     def test_json_csv_consistency(self):
         dataset = json.loads((DATA / "prices.json").read_text(encoding="utf-8"))
         self.assertEqual(dataset, build_dataset(dataset["generated_at"]))
         with (DATA / "prices.csv").open(encoding="utf-8", newline="") as handle:
             actual_rows = list(csv.DictReader(handle))
-        expected_rows = [{k: "" if v is None else str(v) for k, v in row.items()} for row in csv_rows(load_models())]
+        expected_rows = [{k: "" if v is None else str(v) for k, v in row.items()} for row in csv_rows(build_dataset(dataset["generated_at"])["models"])]
         self.assertEqual(actual_rows, expected_rows)
 
     def test_generated_at_is_real_utc_and_consistent(self):

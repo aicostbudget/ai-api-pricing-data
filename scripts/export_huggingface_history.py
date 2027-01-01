@@ -20,9 +20,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from lib import ROOT, latest_snapshot_id_for_date, parse_snapshot_id, snapshot_ids
+    from lib import ROOT, projected_pricing, latest_snapshot_id_for_date, parse_snapshot_id, snapshot_ids
 except ModuleNotFoundError:
-    from scripts.lib import ROOT, latest_snapshot_id_for_date, parse_snapshot_id, snapshot_ids
+    from scripts.lib import ROOT, projected_pricing, latest_snapshot_id_for_date, parse_snapshot_id, snapshot_ids
 
 
 SNAPSHOTS_DIR = ROOT / "data" / "snapshots"
@@ -104,7 +104,7 @@ def provider_names(snapshot: dict[str, Any]) -> dict[str, str]:
 
 
 def scalar_prices(model: dict[str, Any]) -> dict[str, Any]:
-    pricing = model.get("pricing") or {}
+    pricing = projected_pricing(model)
     return {column: pricing.get(field) for field, column in SCALAR_PRICES}
 
 

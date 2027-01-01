@@ -483,7 +483,7 @@ def validate_outputs() -> None:
 
     with (DATA / "prices.csv").open(encoding="utf-8", newline="") as handle:
         actual_rows = list(csv.DictReader(handle))
-    expected_rows = csv_rows(load_models())
+    expected_rows = csv_rows(expected["models"])
     normalized = [{key: "" if value is None else str(value) for key, value in row.items()} for row in expected_rows]
     if actual_rows != normalized:
         fail("data/prices.csv is inconsistent with canonical model data")

@@ -126,12 +126,54 @@ def select_time_pricing_period(
     return next(period for period in periods if period["id"] == default_period_id)
 
 
+def project_gemini_rates(models, generated_at):
+    """Select V1 compatibility rates without changing authority or evidence."""
+    as_of = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+    for m in models:
+        key = (m["provider_id"], m["model_id"])
+        lite = key in {("google-gemini", f"gemini-3.{v}-flash-lite") for v in (1, 5)}
+        speech = key in {("google-gemini", f"gemini-3.8-flash{s}-tts") for s in ("", "-lite")}
+        dated = key in {("google-cloud", f"vertex-gemini-3.{v}-flash") for v in (6, 7, 8)} or key in {
+            ("google-gemini", f"gemini-3.{v}-flash") for v in (6, 8)}
+        if not (dated or speech or lite):
+            continue
+        if not lite and as_of < datetime(2027, 1, 1, 12, tzinfo=timezone.utc):
+            continue
+        rows = [r for r in m["price_records"] if (r["processing_mode"] == "batch" if lite
+                else r["effective_from"] == "2027-01-01")]
+        modes = {"batch"} if lite else {"standard", "batch", "flex", "priority"}
+        if (len(rows) != len(modes) or {r["processing_mode"] for r in rows} != modes
+                or any(r["currency"] != "USD" or r["verification_status"] != "verified" for r in rows)):
+            raise ValueError(f"Incomplete Gemini rate periods for {key}")
+        if not lite:
+            m["effective_from"] = "2027-01-01"
+        if speech:
+            # 0.2.3 validates both legacy objects byte-for-byte before selecting by date.
+            m["effective_price_ids"] = {r["processing_mode"]: r["id"] for r in rows}
+            m["notes"] = ("From 2027-01-01 use effective_price_ids to select text input and audio output rates. "
+                          "Legacy pricing and record flags retain the 2026 snapshot for client compatibility. " + m["notes"])
+            continue
+        if dated:
+            for r in m["price_records"]:
+                r["pricing_status"] = "current" if r in rows else "historical"
+                r["calculation_default"] = r in rows and r["processing_mode"] == "standard"
+        for r in rows:
+            mode = r["processing_mode"]
+            if mode not in ("standard", "batch"):
+                continue
+            for field in ("cached_input",) if lite else ("input", "output", "cached_input"):
+                amount, = [c["amount"] for c in r["charges"] if c["component"] == field
+                           and c["modality"] == "text" and c["unit"] == "per_1m_tokens"]
+                m["pricing"][("batch_" if mode == "batch" else "") + field] = float(amount)
+
+
 def build_dataset(generated_at: str | None = None) -> dict[str, Any]:
     providers = sorted(load_providers(), key=lambda item: item["provider_id"])
     models = sorted(load_models(), key=lambda item: (item["provider_id"], item["model_id"]))
     source_urls = sorted({model["official_source_url"] for model in models})
     last_verified = max(model["last_verified_at"] for model in models) if models else None
     generated_at = generated_at or utc_now()
+    project_gemini_rates(models, generated_at)
     return {
         "dataset_name": "AICostBudget AI API Pricing Dataset",
         "dataset_version": "1.0.0",
@@ -152,10 +194,26 @@ def build_dataset(generated_at: str | None = None) -> dict[str, Any]:
     }
 
 
+def projected_pricing(model: dict[str, Any]) -> dict[str, Any]:
+    pricing = model.get("pricing") or {}
+    if "effective_price_ids" in model:
+        rows = [r for r in model["price_records"] if r["effective_from"] == "2027-01-01"]
+        expected = {r["processing_mode"]: r["id"] for r in rows}
+        if (len(rows) != 4 or set(expected) != {"standard", "batch", "priority", "flex"}
+                or model["effective_price_ids"] != expected):
+            raise ValueError("Invalid TTS current price references")
+        pricing = pricing.copy()
+        for mode, field in (("standard", "input"), ("batch", "batch_input")):
+            record, = [r for r in model["price_records"] if r["id"] == model["effective_price_ids"][mode]]
+            amount, = [c["amount"] for c in record["charges"] if c["modality"] == "text" and c["component"] == "input"]
+            pricing[field] = float(amount)
+    return pricing
+
+
 def csv_rows(models: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for model in sorted(models, key=lambda item: (item["provider_id"], item["model_id"])):
-        pricing = model["pricing"]
+        pricing = projected_pricing(model)
         components = model.get("pricing_components", [])
         price_records = model.get("price_records", [])
         conditional_usage_allowances = model.get("conditional_usage_allowances", [])
