@@ -53,7 +53,9 @@ Restart Claude Desktop after saving the file.
 
 ## Install in Claude Desktop (MCPB)
 
-The maintainer creates the GitHub Release and attaches `ai-api-pricing-mcp-<version>.mcpb`. Download the bundle from [GitHub Releases](https://github.com/aicostbudget/ai-api-pricing-data/releases), then double-click it or drag it into **Claude Desktop → Settings → Extensions** to install it.
+For version 0.3.4, use `npx -y ai-api-pricing-mcp@0.3.4`. Desktop bundles are published separately. Check the filename before installing: the 0.2.0 and 0.1.0 bundles lack newer safeguards.
+
+For bundled versions, the maintainer creates the GitHub Release and attaches `ai-api-pricing-mcp-<version>.mcpb`. Download the bundle from [GitHub Releases](https://github.com/aicostbudget/ai-api-pricing-data/releases), then double-click it or drag it into **Claude Desktop → Settings → Extensions** to install it.
 
 ## Claude Code
 

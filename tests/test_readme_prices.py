@@ -7,6 +7,14 @@ from scripts import update_readme_prices as readme
 def model(provider, model_id, input_price, output_price, status="active", unit="1M tokens"):
     return {
         "provider_id": provider, "model_id": model_id, "display_name": model_id.upper(), "status": status,
+        "access_status": "public", "binding_status": "approved",
+        "price_records": [{
+            "processing_mode": "standard", "pricing_status": "current", "currency": "USD",
+            "calculation_default": True, "verification_status": "verified", "context_class": "short",
+            "verified_at": "2026-10-25T00:00:00Z", "source_refs": ["https://example.org/pricing"],
+            "charges": [{"component": side, "amount": amount, "modality": "text", "unit": "per_1m_tokens"}
+                        for side, amount in (("input", input_price), ("output", output_price))],
+        }],
         "pricing": {"unit": unit, "currency": "USD", "input": input_price, "output": output_price},
     }
 
@@ -31,12 +39,35 @@ class ReadmePriceTableTests(unittest.TestCase):
         self.assertIn("$0.10 / $0.50 | [DEAR]", table)
         self.assertNotIn("RETIRED", table)
         self.assertNotIn("TTS", table)
-        self.assertIn("last verified **2026-10-30**", table)
+        self.assertIn("Most recent price verification: **2026-10-30**", table)
         self.assertNotIn("Anthropic", table)
 
     def test_single_model_provider_does_not_repeat_itself(self):
         table = readme.render({"model_count": 1, "last_verified_at": "2026-10-30T00:00:00Z", "models": [model("meta", "muse", 1.25, 4.25)]})
         self.assertIn("| same model |", table)
+
+    def test_rank_requires_explicit_comparable_rates(self):
+        for level, key, value in [
+            (0, "access_status", "restricted"), (0, "binding_status", "unresolved"),
+            (0, "price_records", None), (1, "calculation_default", False),
+            (1, "processing_mode", "batch"), (1, "verification_status", "review_required"),
+            (1, "context_class", "long"), (1, "prompt_token_threshold", 100000), (2, "modality", "audio"),
+            (1, "verified_at", None), (1, "source_refs", []), (2, "amount", "unknown"),
+            (2, "amount", "0.001"), (2, "unit", "per_character"),
+        ]:
+            with self.subTest(key=key):
+                row = model("openai", "sample", 1, 2)
+                rate = row["price_records"][0]
+                (row, rate, rate["charges"][0])[level][key] = value
+                self.assertFalse(readme.token_priced(row))
+
+    def test_missing_access_and_ambiguous_defaults_fail_closed(self):
+        row = model("openai", "sample", 1, 2)
+        del row["access_status"]
+        self.assertFalse(readme.token_priced(row))
+        row["access_status"] = "public"
+        row["price_records"] *= 2
+        self.assertFalse(readme.token_priced(row))
 
     def test_usd_keeps_significant_decimals(self):
         self.assertEqual(readme.usd(0.125), "$0.125")

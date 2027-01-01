@@ -38,11 +38,11 @@ configs:
 
 # LLM API Pricing Dataset
 
-AICostBudget publishes AI API prices from official provider sources across 17 providers and cloud billing scopes, including OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Cohere, Moonshot AI, Alibaba Qwen, and Meta. This Hugging Face distribution exports the public Website Pricing V2 projection (180+ public pricing records; 184 rows as of 2026-12-29), while the upstream canonical repository tracks 220+ models (227 canonical models and 89 official sources as of 2026-12-29, including active, preview, deprecated, and retired entries). The dataset covers token rates and charges per page, character, image, and other units. See `meta.json` for the exact record count, provider count, and generation time of the current export.
+AICostBudget publishes AI API prices from official provider sources across 17 providers and cloud billing scopes, including OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Cohere, Moonshot AI, Alibaba Qwen, and Meta. This Hugging Face distribution exports the public Website Pricing V2 projection. The upstream V1 API also tracks historical entries and uses a different coverage definition. The dataset covers token rates and charges per page, character, image, and other units. See `meta.json` for the exact record count, provider count, and generation time of the current export.
 
 | | |
 | --- | --- |
-| Rows | One row per public pricing record (184 rows as of 2026-12-29; see `meta.json`), including deprecated and retired models. Upstream canonical repo tracks 227 models across 17 providers. |
+| Rows | One row per public record, including deprecated and retired models. See `meta.json` for current coverage. |
 | Prices | Input, cached input, and output per 1M tokens in USD, plus non-token units such as pages, characters, and images |
 | Beyond list prices | Cache, batch, long-context tiers, multimodal, and time-of-day pricing in `prices.json` / `prices.csv` |
 | Evidence | Each row links to an official source and shows when it was checked. The verification date can be blank. Unknown prices stay empty and are never treated as zero. |
@@ -64,6 +64,8 @@ AICostBudget publishes AI API prices from official provider sources across 17 pr
 
 Prices change frequently. Verify production billing decisions against the provider pricing page, contract, billing dashboard, and invoice.
 
+The [December 2026 release](https://github.com/aicostbudget/ai-api-pricing-data/releases/tag/dataset-2026-12) packages the 2027-01-01 snapshot. Cite [10.5281/zenodo.25867676](https://doi.org/10.5281/zenodo.25867676) for that version. The [December Pricing Index](https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026) uses a 2026-12-31 UTC cutoff.
+
 ## Quick start
 
 ```python
@@ -76,14 +78,15 @@ url = (
 
 pricing = pd.read_csv(url)
 
-# Ten cheapest token-priced models by output price
-token_rows = pricing.dropna(subset=["output_price_per_1m_tokens"])
-print(
-    token_rows.sort_values("output_price_per_1m_tokens")[
-        ["provider", "model", "input_price_per_1m_tokens", "output_price_per_1m_tokens"]
-    ].head(10)
-)
+# Inspect a rate card, including its evidence and lifecycle.
+rows = pricing.loc[
+    (pricing.provider_id == "openai") & (pricing.model_id == "gpt-5.4-mini"),
+    ["model", "status", "last_verified_at", "official_source_url"],
+]
+print(rows.to_string(index=False))
 ```
+
+Use this sample for lookup only. A nonempty rate can belong to a retired or restricted model. For quotes, use the SDK or MCP with per-request token counts. Check `records[].pricing_components` in `prices.json` for each billing unit. Summary units and notes can differ from Website exports.
 
 With Hugging Face Datasets:
 
@@ -103,7 +106,7 @@ The `train` split is the current published pricing snapshot. It is not intended 
 
 ## Use it from code or an AI assistant
 
-- **JavaScript / TypeScript:** `npm install ai-api-pricing` looks up prices, lists models, and estimates or compares workload costs. Every returned price includes its official source URL and verification date. ([npm package](https://www.npmjs.com/package/ai-api-pricing))
+- **JavaScript / TypeScript:** `npm install ai-api-pricing` looks up prices, lists models, and estimates or compares workload costs. Check the source URL, verification date and fallback indicator before relying on a quote. ([npm package](https://www.npmjs.com/package/ai-api-pricing))
 - **AI assistants (MCP):** `npx -y ai-api-pricing-mcp` runs a read-only MCP server with tools for model prices, filtered model lists, monthly cost estimates, comparisons, and recent price changes. It is listed in the official MCP Registry as `io.github.aicostbudget/ai-api-pricing-mcp` and on [Glama](https://glama.ai/mcp/servers/aicostbudget/ai-api-pricing-data). ([npm package](https://www.npmjs.com/package/ai-api-pricing-mcp))
 
 Both packages read the GitHub Pages `/api/v1` compatibility projection described in the technical notes below. Source code: [packages/](https://github.com/aicostbudget/ai-api-pricing-data/tree/main/packages).
@@ -189,7 +192,7 @@ Access Policy V1 adds optional, independent access and identity-binding metadata
 
 ## Freshness semantics
 
-- `generated_at` is the artifact generation timestamp copied from the checked-in pricing metadata.
+- `generated_at` is the artifact generation timestamp for this export.
 - `last_verified_at` belongs to each record and means the price was verified against its source.
 - `checked_at` records a source check that may not have reached verified status.
 - `review_required` and `partially_verified` records keep `last_verified_at` empty; neither `checked_at` nor `generated_at` is substituted.

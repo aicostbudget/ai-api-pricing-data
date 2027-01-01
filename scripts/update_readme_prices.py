@@ -6,6 +6,7 @@ README always shows the prices the published API serves. `--check` fails when it
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, InvalidOperation
 import json
 import sys
 from pathlib import Path
@@ -43,6 +44,32 @@ def usd(value: float | int | None) -> str:
 
 def token_priced(model: dict) -> bool:
     pricing = model["pricing"]
+    if (model.get("access_status"), model.get("binding_status")) != ("public", "approved"):
+        return False
+    defaults = [r for r in model.get("price_records") or [] if r.get("calculation_default") is True]
+    if len(defaults) != 1:
+        return False
+    rate = defaults[0]
+    if (rate.get("processing_mode"), rate.get("pricing_status"), rate.get("verification_status"),
+            rate.get("currency")) != ("standard", "current", "verified", "USD"):
+        return False
+    if rate.get("context_class") != "short" or rate.get("prompt_token_threshold") is not None or rate.get("effective_until"):
+        return False
+    if not rate.get("verified_at") or not rate.get("source_refs"):
+        return False
+    charges = rate.get("charges") or []
+    if any(c.get("modality") != "text" or c.get("unit") != "per_1m_tokens" for c in charges):
+        return False
+    for side in ("input", "output"):
+        amounts = [c.get("amount") for c in charges if c.get("component") == side]
+        if len(amounts) != 1:
+            return False
+        try:
+            amount = Decimal(str(amounts[0]))
+            if not amount.is_finite() or amount < 0 or amount != Decimal(str(pricing[side])):
+                return False
+        except InvalidOperation:
+            return False
     return (
         model["status"] == "active" and pricing["unit"] == "1M tokens" and pricing["currency"] == "USD"
         and pricing["input"] is not None and pricing["output"] is not None
@@ -57,7 +84,7 @@ def model_cell(model: dict) -> str:
 
 def render(dataset: dict) -> str:
     rows = [
-        "| Provider | Active token-priced models | Lowest output price (input / output) | Highest output price (input / output) |",
+        "| Provider | Comparable text models | Lowest output price (input / output) | Highest output price (input / output) |",
         "| --- | ---: | --- | --- |",
     ]
     for provider_id, name in PROVIDERS:
@@ -73,11 +100,11 @@ def render(dataset: dict) -> str:
     verified = dataset["last_verified_at"][:10]
     return "\n".join([
         START,
-        f"USD per 1M tokens, standard list price. {dataset['model_count']} models tracked, last verified **{verified}**.",
+        f"Standard USD per 1M text tokens. V1 tracks {dataset['model_count']} models. Most recent price verification: **{verified}**.",
         "",
         *rows,
         "",
-        "Batch, cached-input, cache-write, long-context and non-token prices are in the full data.",
+        "Only active, public models with approved identities and one verified, comparable default rate are shown. Check account access and regional terms before estimating costs.",
         END,
     ])
 
