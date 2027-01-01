@@ -93,6 +93,10 @@ Documentation: [dataset page](https://aicostbudget.com/en/datasets/ai-api-pricin
 
 ## Code examples
 
+[Check a model in GitHub Actions](examples/github-actions/) with a read-only,
+manual workflow. Compare all approved tiers against an explicit baseline.
+
+
 ### Python
 
 ```python
@@ -260,6 +264,45 @@ Unknown or unverified prices are represented as `null`, never `0`.
 The CSV output includes normalized pricing fields for provider, model, pricing unit, source URL, verification dates, and notes.
 
 ## Historical Pricing
+
+[Explore changes and copy a citation](https://aicostbudget.com/en/llm-api-price-history).
+For reproducible research, cite a fixed revision, the file, the record key and
+your UTC access date. Credit AICostBudget (CC BY 4.0) and describe any edits.
+
+- [Snapshots](https://huggingface.co/datasets/aicostbudget-ai/llm-api-price-history/resolve/dbbc7b82335b0f7f886bd5a1c07c280f78271db2/price_snapshots.csv):
+  match snapshot_id, provider_id and model_id. Report the actual snapshot_date.
+  A missing day is not an observation.
+- [Events](https://huggingface.co/datasets/aicostbudget-ai/llm-api-price-history/resolve/dbbc7b82335b0f7f886bd5a1c07c280f78271db2/price_changes.csv):
+  cite event_id and date_basis. Keep detected_at separate from effective_from.
+  Include the official source and the change type. Lifecycle events are not price cuts.
+- For older archived evidence, cite the record ID and both capture timestamps
+  from the linked revision. A capture window does not prove an exact effective day.
+  A monthly DOI identifies its own archive, not these evolving CSV files.
+
+Download the two pinned CSVs above into the same directory. To reproduce a
+citation for a different record, edit the keys below, never the source rows.
+
+```python
+import csv
+from datetime import datetime, timezone
+
+def cite(file, **key):
+    with open(file, encoding="utf-8-sig", newline="") as stream:
+        row, = (r for r in csv.DictReader(stream)
+                if all(r[k] == v for k, v in key.items()))
+    revision = "dbbc7b82335b0f7f886bd5a1c07c280f78271db2"
+    print("AICostBudget. AI API Price History (CC BY 4.0).", key)
+    print(row["provider_id"], row["model_id"], row["official_source_url"])
+    for k in ("snapshot_date", "change_type", "date_basis", "detected_at", "effective_from"):
+        if k in row:
+            print(k, row[k] or "unknown")
+    print(f"https://huggingface.co/datasets/aicostbudget-ai/llm-api-price-history/resolve/{revision}/{file}")
+    print("Accessed", datetime.now(timezone.utc).date(), "UTC")
+
+cite("price_snapshots.csv", snapshot_id="2027-01-01", provider_id="openai", model_id="gpt-5.6-luna")
+cite("price_changes.csv", event_id="mistral-ai:mistral-large:price_update:2c926ae1b4b5")
+```
+
 
 To read the history instead of parsing it, see the [LLM API price history page](https://aicostbudget.com/en/llm-api-price-history).
 
