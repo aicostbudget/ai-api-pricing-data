@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 try:
     from access_metadata import canonical_facts, validate_facts, resolve_authoritative_facts, register_sources, project_facts, resolve_projection_metadata, validate_projected_metadata
 except ModuleNotFoundError:
@@ -881,6 +882,18 @@ def build_time_pricing(model_prices: list[dict[str, Any]]) -> dict[str, Any] | N
     }
 
 
+def retained_gemini_period(record: dict[str, Any]) -> bool:
+    # Preserve the paired evidence for consumers comparing both schedules.
+    # This never makes an expired record eligible for current selection.
+    return (record.get("effectiveUntil") == "2026-12-31"
+            and record.get("pricingStatus") == "current"
+            and re.fullmatch(
+                r"price:(?:google-cloud/vertex-gemini-3\.[678]-flash|"
+                r"google-gemini/gemini-3\.[68]-flash):(?:standard|batch|flex|priority):short:current:introductory_2026"
+                r"|price:google-gemini/gemini-3\.8-flash(?:-lite)?-tts:(?:standard|batch|flex|priority):current",
+                record["pricingId"]) is not None)
+
+
 def build_pricing_components(
     model_prices: list[dict[str, Any]],
     effective_at: datetime,
@@ -896,6 +909,7 @@ def build_pricing_components(
             or record.get("pricingId") in verified_price_by_id
         )
         and (record.get("pricingStatus") == "future" or current_effective(record, effective_at)
+             or retained_gemini_period(record)
              or (display_historical and record.get("pricingStatus") == "historical"))
     ]
 
@@ -945,6 +959,7 @@ def build_price_records(
             or record.get("pricingId") in verified_price_by_id
         )
         and (record.get("pricingStatus") == "future" or current_effective(record, effective_at)
+             or retained_gemini_period(record)
              or (display_historical and record.get("pricingStatus") == "historical"))
     ]
     records = [
@@ -1149,6 +1164,11 @@ def embedding_evidence(model_id, records, components, canonical, refs, sources, 
         reject()
     return verified, checked, list(links)
 
+
+try:
+    import source_governance as governance
+except ModuleNotFoundError:
+    from scripts import source_governance as governance
 
 def projection_row(
     identity: dict[str, Any],
@@ -1778,6 +1798,19 @@ def build_phase45_audits(
                         and c.get("modality") == "audio" for c in row.get("pricingComponents", [])))
         for pricing_id in selected_ids:
             projection_by_selected_price.setdefault(pricing_id, []).append(row)
+    # Phase 2.5 lists the original defaults. Include their exact scheduled
+    # successors in the audit without deleting the superseded input rows.
+    for model in ("gemini-3.6-flash", "gemini-3.8-flash"):
+        prefix = f"price:google-gemini/{model}:standard:short:"
+        successor = prefix + "future:standard_2027"
+        if successor in projection_by_selected_price and successor not in safe_price_by_id:
+            predecessor = safe_price_by_id[prefix + "current:introductory_2026"]
+            price = price_by_id[successor]
+            if (price["modelInternalId"] != predecessor["modelInternalId"]
+                    or price["effectiveFrom"] != "2027-01-01"
+                    or price["verificationStatus"] != "verified"):
+                raise ValueError(f"Unverified scheduled successor: {successor}")
+            safe_rows.append(price)
     safe_reconciliation_rows = []
     for safe in safe_rows:
         price = price_by_id[safe["pricingId"]]
@@ -2514,6 +2547,9 @@ def main() -> None:
         preserve_existing_selections=args.preserve_existing_selections,
     )
     audits = build_phase45_audits(artifact, report, website_dataset=args.website_dataset)
+    # Historical simulations can select other effective dates. Check every
+    # row before writing any public artifact, including custom output paths.
+    governance.validate_projection(artifact)
     atomic_write_json(args.artifact, artifact)
     atomic_write_json(args.report, report)
     atomic_write_json(SAFE_PRICE_RECONCILIATION, audits["safe_reconciliation"])

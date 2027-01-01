@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from scripts.publish_huggingface import preflight_receipt
 from pathlib import Path
 from unittest.mock import patch
 
@@ -113,6 +114,7 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
             token="unit-test-token",
             source_sha=source_sha,
             dry_run=dry_run,
+            approval=preflight_receipt(self.source, ALLOWED_ARTIFACTS, "pricing", self.remote_head(), source_sha),
             output=output,
             validate_source=lambda _path: None,
             remote_head_reader=reader,
@@ -218,14 +220,14 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
             self.assertEqual(result.changed_files, ())
             self.assertIn("HF_ALREADY_IN_SYNC", output)
 
-            self.write_source({"prices.json": b'{"version":"genuinely-new"}\n'})
+            self.write_source({"prices.json": valid_artifacts(price=2.50)["prices.json"]})
             changed_result, changed_output = self.publish(dry_run=True, repo_url=remote)
             self.assertEqual(changed_result.status, "DRY_RUN_OK")
             self.assertEqual(changed_result.changed_files, ("prices.json",))
             self.assertIn("file: prices.json", changed_output)
 
     def test_only_prices_json_update_is_allowed(self):
-        self.write_source({"prices.json": b'{"version":"new"}\n'})
+        self.write_source({"prices.json": valid_artifacts(price=2.50)["prices.json"]})
         result, _output = self.publish()
         self.assertEqual(result.status, "HF_PUSHED")
         self.assertEqual(self.remote_changed_files(), {"prices.json"})
@@ -234,7 +236,7 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
         self.assertEqual((checkout / "prices.json").read_bytes(), (self.source / "prices.json").read_bytes())
 
     def test_all_four_artifact_updates_are_allowed(self):
-        updated = {name: f"updated {name}\n".encode() for name in ALLOWED_ARTIFACTS}
+        updated = valid_artifacts("2026-10-19T04:29:11Z", price=2.50)
         self.write_source(updated)
         result, _output = self.publish()
         self.assertEqual(result.status, "HF_PUSHED")
@@ -266,7 +268,7 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
         self.assertIn("file: future-hf-only.txt", str(caught.exception))
 
     def test_remote_head_change_before_push_is_rejected(self):
-        self.write_source({"prices.json": b'{"version":"new"}\n'})
+        self.write_source({"prices.json": valid_artifacts(price=2.50)["prices.json"]})
         calls = 0
 
         def changed_reader(repo_url, branch, env, token):
@@ -335,7 +337,7 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
 
 
     def test_dry_run_does_not_commit_or_push(self):
-        self.write_source({"prices.json": b'{"version":"dry-run"}\n'})
+        self.write_source({"prices.json": valid_artifacts(price=2.50)["prices.json"]})
         before = self.remote_head()
         result, output = self.publish(dry_run=True)
         self.assertEqual(result.status, "DRY_RUN_OK")
@@ -390,7 +392,7 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
         self.assertIn("python scripts/check_hf_production_parity.py", workflow)
 
     def test_commit_message_contains_github_source_sha(self):
-        self.write_source({"prices.json": b'{"version":"new"}\n'})
+        self.write_source({"prices.json": valid_artifacts(price=2.50)["prices.json"]})
         self.publish(source_sha="ABCDEF1234567890")
         subject = git(
             "--git-dir", str(self.remote), "log", "-1", "--format=%s", "refs/heads/main"
@@ -400,15 +402,20 @@ class HuggingFaceSafePublishTests(unittest.TestCase):
             "data: publish pricing artifacts from GitHub abcdef1",
         )
 
-    def test_ordinary_workflow_has_one_publish_step_and_dry_run_is_recovery_only(self):
+    def test_ordinary_workflow_has_one_publish_step_and_defaults_to_preview(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertEqual(workflow.count("name: Publish allowlisted artifacts safely"), 1)
         self.assertIn("dry_run:", workflow)
         self.assertIn("type: boolean", workflow)
         self.assertIn("default: false", workflow)
-        self.assertIn("Forward Recovery preflight only", workflow)
+        self.assertIn("default: true", workflow.split("dry_run:", 1)[1].split("permissions:", 1)[0])
         self.assertIn("python scripts/publish_huggingface.py --dry-run", workflow)
-        self.assertIn("if: ${{ ! inputs.recovery_mode || ! inputs.dry_run }}", workflow)
+        for target, checker in (("pricing", "check_hf_production_parity.py"),
+                                ("history", "check_hf_history_parity.py")):
+            guard = f"if: inputs.target == '{target}' && inputs.dry_run == false"
+            self.assertEqual(workflow.count(guard), 1)
+            self.assertIn(f"{guard}\n        run: python scripts/{checker}", workflow)
+        self.assertNotIn("! inputs.recovery_mode || ! inputs.dry_run", workflow)
 
     def test_publisher_contains_no_history_rewrite_or_bulk_sync_operations(self):
         publisher = (ROOT / "scripts" / "publish_huggingface.py").read_text(encoding="utf-8")

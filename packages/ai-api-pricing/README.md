@@ -57,3 +57,14 @@ Prices are verified against official provider pages; always confirm before billi
 Historical lookup does not imply current eligibility. Retired, existing-users-only and unresolved models cannot be quoted. Only single-model estimates with the exact restricted ID and `accessAssumption: "restricted"` allow a conditional restricted budget. This does not verify account access. Comparisons and price impact never opt in. Live snapshots older than the bundled baseline or containing an invalid generation date are lookup-only. Documents missing the required timestamp are rejected.
 
 Build workspaces explicitly before packing. Prepack checks the approved local snapshots, pinned dependency and compiled output without refreshing files or contacting the network.
+
+## Scoped estimates
+
+An estimate describes one request multiplied by the number of requests. Check the returned assumptions before comparing totals.
+
+- Bedrock Mythos 5.1 and 5.2 are Preview scenarios. Use the exact ID and `accessAssumption` set to `restricted` for one model. Global is the base. `endpoint` accepts `us-geo` for both and `eu-geo` for 5.2. Geo adds 10%.
+- Vertex Haiku 5.5 uses Global or `regional` (+10%). At exactly 100,000 prompt tokens, the table and footnote disagree. The estimate fails instead of assigning a tier.
+- Vertex Opus 5.5 requires `shortContext` set to true. Use Global or `us-multi` (+10%). EU cache rates conflict and single-region estimates are excluded.
+- These cloud scenarios exclude Batch. Include disjoint `cacheWrite5mTokens` and `cacheWrite1hTokens` in total prompt tokens. Omit the cache read ratio when specifying writes.
+- Gemini 3.8 Flash TTS and Flash Lite TTS require `modality` set to `text-to-audio` and audio output tokens. Choose `processingMode` from standard, batch, flex or priority. From 2026-12-31 10:00 UTC until 2027-01-01 12:00 UTC pricing is blocked because the billing time zone is uncertain. Gemini 3.5 transcription requires `audio-to-text`. Streaming estimates cover text tokens only.
+- DeepSeek Flash and V4 Pro show peak budgets. Kimi K2 and affected OpenAI shutdown windows preserve historical lookup without implying that an endpoint is available. The package does not confirm provider access or issue fresh verification receipts.

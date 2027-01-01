@@ -43,7 +43,18 @@ The Pages workflow runs the same two checks before every deployment (`scripts/pu
 
 ## From a price to the page it came from
 
-Every record has `official_source_url` and `last_verified_at`. The evidence capture for a record is the file named after `last_verified_at` without dashes and colons: `2026-11-05T15:05:31Z` is `reports/price-evidence/alibaba-qwen/qwen-flash/20261105T150531Z.json`. For the 2026-11-23 release this name matches an existing capture for 195 of 204 records; the other nine have an adjacent capture or none. This link is by file name, not by hash. The capture itself stores a SHA-256 of each page's text, not the page.
+Historical captures were linked by filename. The legacy inventory preserves the original observations, including missing dates. A matching filename, model alias or shared URL does not approve any new date.
+
+## Source governance
+
+Run `python scripts/source_governance.py` from Dataset for an offline eligibility report. The report never fetches a URL or updates a date. Reasons overlap. A pass concerns evidence only. Existing lifecycle, access and default selection rules still apply.
+
+1. Review the provider, exact URL, purpose and applicable terms. The registry scope digest binds each provider to its source IDs, URLs, source types and purposes. A provider default of `MANUAL_ONLY` queues human review. It grants no collection or redistribution rights. `BLOCKED` requires policy review before any grant. No wildcard, mirror, redirect or provider-wide grant is implied.
+2. In `data/governance/source-policies.json`, reviewed grants use the exact registered URL as key. Record source_id, mode, storage (HASH_ONLY), public (NONE or METADATA_ONLY), basis (HTTPS), reviewer, reviewed_at and expires_at (UTC). AUTO_ALLOWED covers only the approved path. MANUAL_ONLY cannot initiate a request. No grants ship with the initial registry.
+3. For an authorized check keep local capture metadata under the ignored `.local-price-evidence/` directory. Inspect each model, deployment, charge, tier boundary and condition against the primary material. A text match is only a warning signal. Record the SHA-256 of the capture file bytes and the real UTC capture time. Never publish raw captures. Independent reviewers must check the private file against that hash before approving the receipt. Public validation checks the approved digest without accessing the private file.
+4. For a full timestamp-only refresh, review the candidate model and projected row in memory. Use `contract(model)` and `projection_contract(row)` for the digests. The positive fixture in `tests/test_source_governance.py` shows the exact receipt format. Each URL must identify its approved grant, source, UTC time, successful response, capture hash and complete record-to-charge map. Multiple pages can belong to one explicitly approved batch. The last capture determines the batch timestamp. A source retains its own capture time. Partial, mixed-date or disputed contracts remain in manual review.
+5. The public receipt path is `data/governance/receipts/<digest(provider/model)>.json`. A separate policy review pins `approved_receipts[provider/model]` to `digest(receipt)`. This is a reviewed repository approval, not a digital signature. Never self-approve, automatically regenerate the legacy inventory, or amend evidence into a daily release. A pending receipt can only describe the same contract with its proposed verification dates. Price changes, new identities and other contract changes require separate review.
+6. Run validation before preparing any release. Historical simulations may compute alternative effective dates in memory. The projection writer and validator check the approved evidence before public output. The immutable legacy inventory does not grant future collection rights.
 
 ## Known differences
 

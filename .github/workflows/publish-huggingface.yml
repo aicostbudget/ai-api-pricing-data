@@ -3,6 +3,15 @@ name: Hugging Face Safe Publish
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "Select one repository"
+        type: choice
+        required: true
+        options: [pricing, history]
+      approval:
+        description: "For live publication supply the exact preflight receipt"
+        type: string
+        required: false
       recovery_mode:
         description: "Forward Recovery only"
         required: false
@@ -24,10 +33,10 @@ on:
         required: false
         type: string
       dry_run:
-        description: "Forward Recovery preflight only"
+        description: "Preview without committing or pushing"
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -37,6 +46,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  HF_APPROVAL: ${{ inputs.approval }}
   HF_REPO_ID: aicostbudget-ai/ai-api-pricing
 
 jobs:
@@ -49,6 +59,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Validate dispatch
+        env:
+          TARGET: ${{ inputs.target }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RECOVERY: ${{ inputs.recovery_mode }}
+          WEBSITE: ${{ inputs.recovery_website_sha }}
+          ARTIFACT: ${{ inputs.recovery_artifact_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TARGET" == pricing || "$TARGET" == history ]] || exit 1
+          [[ "$RECOVERY" == false || ( "$TARGET" == pricing && "$ARTIFACT" == "$GITHUB_SHA" && "$WEBSITE" =~ ^[0-9a-f]{40}$ ) ]] || exit 1
+          if [[ "$DRY_RUN" != true ]]; then
+            [[ "$DRY_RUN" == false && "$GITHUB_RUN_ATTEMPT" == 1 && -n "$HF_APPROVAL" ]] || exit 1
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          fi
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.recovery_mode && inputs.recovery_artifact_sha || github.sha }}
@@ -65,6 +90,8 @@ jobs:
           path: website-source
           token: ${{ secrets.WEBSITE_REPO_TOKEN }}
           persist-credentials: false
+      - name: Bind preview to Website revision
+        run: echo "HF_WEBSITE_SHA=$(git -C website-source rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Verify explicit Forward Recovery identity
         if: inputs.recovery_mode
         env:
@@ -77,12 +104,13 @@ jobs:
         run: python scripts/check_release_gate.py --kind hf --recovery
       - name: Build Hugging Face source once
         env:
+          WEBSITE_REF: ${{ inputs.recovery_mode && inputs.recovery_website_sha || 'main' }}
           SOURCE_COMMIT_SHA: ${{ inputs.recovery_mode && inputs.recovery_source_sha || github.sha }}
         run: |
-          GENERATED_AT=$(git show -s --format=%cI "${{ inputs.recovery_mode && inputs.recovery_artifact_sha || github.sha }}" | xargs -I{} date -u -d {} +%Y-%m-%dT%H:%M:%SZ)
+          GENERATED_AT=$(git show -s --format=%cI "$GITHUB_SHA" | xargs -I{} date -u -d {} +%Y-%m-%dT%H:%M:%SZ)
           python scripts/build.py --generated-at "$GENERATED_AT"
           python scripts/generate_pricing_v2_preview.py --website-dataset website-source/data/model-pricing.json --effective-at "$GENERATED_AT"
-          python scripts/export_huggingface.py --website-repo website-source --website-ref "${{ inputs.recovery_mode && inputs.recovery_website_sha || 'main' }}" --generated-at "$GENERATED_AT" --write
+          python scripts/export_huggingface.py --website-repo website-source --website-ref "$WEBSITE_REF" --generated-at "$GENERATED_AT" --write
       - name: Validate allowlisted Hugging Face artifacts
         run: python -m unittest tests.test_huggingface_export
       - name: Require Hugging Face write token
@@ -94,24 +122,27 @@ jobs:
             exit 1
           fi
       - name: Publish allowlisted artifacts safely
+        if: inputs.target == 'pricing'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GITHUB_SOURCE_SHA: ${{ inputs.recovery_mode && inputs.recovery_source_sha || github.sha }}
-        run: ${{ inputs.recovery_mode && inputs.dry_run && 'python scripts/publish_huggingface.py --dry-run' || 'python scripts/publish_huggingface.py' }}
+        run: ${{ inputs.dry_run == false && 'python scripts/publish_huggingface.py --target pricing --publish' || 'python scripts/publish_huggingface.py --dry-run' }}
       - name: Verify Hugging Face production parity
-        if: ${{ ! inputs.recovery_mode || ! inputs.dry_run }}
+        if: inputs.target == 'pricing' && inputs.dry_run == false
         run: python scripts/check_hf_production_parity.py
       # The price history is published from the committed CSVs. The build above may rewrite or add
       # a snapshot for the commit date, so restore the committed data tree before validating it.
       - name: Restore committed data for the price history
+        if: inputs.target == 'history'
         run: |
           git checkout -- data
           git clean -fdq -- data
       - name: Publish the price history safely
+        if: inputs.target == 'history'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GITHUB_SOURCE_SHA: ${{ inputs.recovery_mode && inputs.recovery_source_sha || github.sha }}
-        run: ${{ inputs.recovery_mode && inputs.dry_run && 'python scripts/publish_huggingface.py --target history --dry-run' || 'python scripts/publish_huggingface.py --target history' }}
+        run: ${{ inputs.dry_run == false && 'python scripts/publish_huggingface.py --target history --publish' || 'python scripts/publish_huggingface.py --target history --dry-run' }}
       - name: Verify Hugging Face price history parity
-        if: ${{ ! inputs.recovery_mode || ! inputs.dry_run }}
+        if: inputs.target == 'history' && inputs.dry_run == false
         run: python scripts/check_hf_history_parity.py

@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as z from "zod/v4";
 import {
-  codestralIssue,
+  currentQuoteIssue,
   loadPricingSession,
   loadPrices,
   UnsupportedPricingError,
@@ -169,7 +169,7 @@ function parseEvents(jsonl: string): RawRecord[] {
 }
 
 export function createPricingMcpServer(options: PricingMcpServerOptions = {}): McpServer {
-  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.3" });
+  const server = new McpServer({ name: "ai-api-pricing-mcp", version: "0.3.4" });
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   let sitemapCache: { expiresAt: number; urls: Set<string> } | undefined;
 
@@ -233,7 +233,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     }
     const page = await modelPage(resolved.model.modelId);
     // The sitemap lookup can cross the cutoff after the catalog was loaded.
-    const historical = codestralIssue(resolved.model.providerId, resolved.model.modelId);
+    const historical = currentQuoteIssue(resolved.model.providerId, resolved.model.modelId);
     if (historical) resolved.model.pricingIssue = historical;
     const envelope: ToolEnvelope = {
       data: { model: resolved.model },
@@ -258,7 +258,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     annotations,
   }, async ({ provider, max_input_price, max_output_price }) => {
     const prices = await catalog();
-    const models = prices.models.filter((model) =>
+    const models = prices.models.map(model => {
+      const issue = currentQuoteIssue(model.providerId, model.modelId);
+      return issue ? {...model, pricingIssue: issue} : model;
+    }).filter((model) =>
+      ((max_input_price === undefined && max_output_price === undefined) ||
+        (!currentQuoteIssue(model.providerId, model.modelId) && !model.pricingIssue && model.accessStatus !== "restricted")) &&
       (!provider || model.providerId.toLowerCase() === provider.toLowerCase()) &&
       (max_input_price === undefined || (model.pricing.input !== null && model.pricing.input <= max_input_price)) &&
       (max_output_price === undefined || (model.pricing.output !== null && model.pricing.output <= max_output_price)));
@@ -270,7 +275,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       verified_at: models.map((model) => model.lastVerifiedAt).sort().at(-1) ?? prices.lastVerifiedAt,
       aicostbudget_url: MODELS_INDEX_URL,
     };
-    return textResult(`${models.length} model(s) matched.\n${models.map((model) => `${model.modelId}: input ${model.pricing.input}, output ${model.pricing.output}${model.rateNotice ? " — " + model.rateNotice : ""}${codestralIssue(model.providerId, model.modelId) ? " (historical rates only; unavailable for current estimates)" : ""}`).join("\n")}`, envelope, prices.fallbackReason);
+    return textResult(`${models.length} model(s) matched.\n${models.map((model) => `${model.modelId}: input ${model.pricing.input}, output ${model.pricing.output}${model.rateNotice ? " — " + model.rateNotice : ""}${currentQuoteIssue(model.providerId, model.modelId) ? " (historical rates only; unavailable for current estimates)" : ""}`).join("\n")}`, envelope, prices.fallbackReason);
   });
 
   server.registerTool("estimate_monthly_cost", {
@@ -282,6 +287,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       output_tokens_per_request: z.number().int().nonnegative(),
       requests_per_month: z.number().int().nonnegative(),
       cached_input_ratio: z.number().min(0).max(1).optional(),
+      short_context: z.boolean().optional(),
+      endpoint: z.enum(["global","regional","us-geo","eu-geo","us-multi"]).optional(),
+      processing_mode: z.enum(["standard","batch","priority","flex"]).optional(),
+      modality: z.enum(["text","text-to-audio","audio-to-text"]).optional(),
+      cache_write_5m_tokens: z.number().int().nonnegative().optional(),
+      cache_write_1h_tokens: z.number().int().nonnegative().optional(),
       use_batch: z.boolean().optional(),
       access_assumption: z.literal("restricted").optional().describe("Single-model budget only. Assumes verified access; does not grant or verify access."),
     },
@@ -306,6 +317,8 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         outputTokens: args.output_tokens_per_request,
         requests: args.requests_per_month,
         cachedInputRatio: args.cached_input_ratio,
+        shortContext: args.short_context, endpoint: args.endpoint, processingMode: args.processing_mode, modality: args.modality,
+        cacheWrite5mTokens: args.cache_write_5m_tokens, cacheWrite1hTokens: args.cache_write_1h_tokens,
         batch: args.use_batch,
       });
       const envelope: ToolEnvelope = {
@@ -316,10 +329,10 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         verified_at: estimate.lastVerifiedAt,
         aicostbudget_url: page ?? await modelPage(estimate.modelId),
       };
-      const retired = codestralIssue(resolved.model.providerId, resolved.model.modelId);
+      const retired = currentQuoteIssue(resolved.model.providerId, resolved.model.modelId);
       if (retired) throw new UnsupportedPricingError(retired);
       return textResult(
-        `${estimate.accessAssumption ? "Conditional budget assuming restricted access (not verified). " : ""}${resolved.model.rateNotice ? resolved.model.rateNotice + " " : ""}Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
+        `${estimate.accessAssumption ? "Conditional budget assuming restricted access (not verified). " : ""}${resolved.model.rateNotice ? resolved.model.rateNotice + "\n" : ""}Estimated monthly cost: ${formatUsd(estimate.total)}\n${JSON.stringify(estimate.breakdown, null, 2)}`,
         envelope,
         estimate.source === "bundled" ? prices.fallbackReason : undefined,
       );
@@ -341,6 +354,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       output_tokens_per_request: z.number().int().nonnegative(),
       requests_per_month: z.number().int().nonnegative(),
       cached_input_ratio: z.number().min(0).max(1).optional(),
+      short_context: z.boolean().optional(),
+      endpoint: z.enum(["global","regional","us-geo","eu-geo","us-multi"]).optional(),
+      processing_mode: z.enum(["standard","batch","priority","flex"]).optional(),
+      modality: z.enum(["text","text-to-audio","audio-to-text"]).optional(),
+      cache_write_5m_tokens: z.number().int().nonnegative().optional(),
+      cache_write_1h_tokens: z.number().int().nonnegative().optional(),
       use_batch: z.boolean().optional(),
     },
     outputSchema,
@@ -363,6 +382,8 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
         outputTokens: args.output_tokens_per_request,
         requests: args.requests_per_month,
         cachedInputRatio: args.cached_input_ratio,
+        shortContext: args.short_context, endpoint: args.endpoint, processingMode: args.processing_mode, modality: args.modality,
+        cacheWrite5mTokens: args.cache_write_5m_tokens, cacheWrite1hTokens: args.cache_write_1h_tokens,
         batch: args.use_batch,
       });
       const envelope: ToolEnvelope = {
@@ -432,6 +453,12 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
       cached_input_ratio: z.number().min(0).max(1).optional(),
       since: z.string().date().optional(),
       include_scheduled: z.boolean().optional(),
+      endpoint: z.literal("global").optional(),
+      processing_mode: z.literal("standard").optional(),
+      modality: z.literal("text").optional(),
+      use_batch: z.literal(false).optional(),
+      cache_write_5m_tokens: z.literal(0).optional(),
+      cache_write_1h_tokens: z.literal(0).optional(),
     },
     outputSchema,
     annotations,
@@ -468,7 +495,7 @@ export function createPricingMcpServer(options: PricingMcpServerOptions = {}): M
     }
     const result = await priceChanges();
     // The event fetch can straddle retirement after the initial eligibility probe.
-    const retired = codestralIssue(model.providerId, model.modelId);
+    const retired = currentQuoteIssue(model.providerId, model.modelId);
     if (retired) return fail(retired);
     if (model.rateNotice && model.pricingIssue) return fail(model.pricingIssue);
     const today = (options.now?.() ?? new Date()).toISOString().slice(0, 10);

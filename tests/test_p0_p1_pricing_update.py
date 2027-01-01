@@ -200,7 +200,9 @@ class P0P1PricingUpdateTests(unittest.TestCase):
             self.assertEqual(batch_by_status["current"]["cached_input"], "0.0375")
             self.assertEqual(batch_by_status["future"]["cached_input"], "0.075")
             projection = next(row for row in self.v2_projection if row["id"] == model_id)
-            self.assertEqual(projection["selectedPriceEffectiveUntil"], "2026-12-31")
+            self.assertIsNone(projection["selectedPriceEffectiveUntil"])
+            self.assertEqual(projection["selectedPriceEffectiveFrom"], "2027-01-01")
+            self.assertEqual(len([p for p in projection["priceRecords"] if p["effectiveUntil"] == "2026-12-31"]), 4)
             future_components = [
                 component for component in projection["pricingComponents"]
                 if component["condition"]["effectiveFrom"] == "2027-01-01"

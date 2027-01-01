@@ -238,10 +238,94 @@ function flashContract(raw: RawRecord, model: ModelPrice): ModelPrice {
   };
 }
 
+// Date-only shutdown notices: stop at the first possible local midnight.
+// A review window is not evidence that the endpoint has actually closed.
+export function currentQuoteIssue(provider: unknown, id: unknown): string | undefined {
+  const prior = codestralIssue(provider, id);
+  if (prior) return prior;
+  const name = String(id).trim().toLowerCase().replace(/^(openai|moonshot-ai)\//, "");
+  const now = Date.now();
+  if (/^kimi-k2\.(6|7-code)(-highspeed)?$/.test(name) && now >= Date.UTC(2027, 0, 1))
+    return "Kimi K2 retirement review required; historical prices only";
+  if (["gpt-4.1-nano","gpt-4.1-nano-2025-04-14","gpt-4o-2024-05-13","chatgpt-4o-latest"].includes(name))
+    return "Retired snapshot; historical prices only";
+  const cutoff = /^(tts-1(-hd)?|gpt-4o-mini-tts-2025-(03-20|12-15))$/.test(name) ? Date.UTC(2027,0,5,10)
+    : /^(gpt-4\.1(-mini)?(-2025-04-14)?|gpt-4o(-2024-(08-06|11-20)|-mini(-2024-07-18)?)?)$/.test(name) ? Date.UTC(2027,0,13,10)
+    : /^gpt-5\.4-nano(-2026-03-17)?$/.test(name) ? Date.UTC(2027,2,31,10) : Infinity;
+  if (now >= cutoff) return "OpenAI shutdown window; historical prices only";
+}
+
+const mythos = /^bedrock-claude-mythos-5-[12]$/;
+const haiku = "vertex-claude-haiku-5-5";
+const opus = "vertex-claude-opus-5-5";
+const speech = /^gemini-3\.8-flash(-lite)?-tts$/;
+const transcribe = /^gemini-3\.5-transcribe(-live)?$/;
+const streaming = /^(gemini-(3\.8|4)-live(-extended-thinking)?|gpt-realtime-2\.1(-mini)?)$/;
+
+function stable(value: unknown): string {
+  return JSON.stringify(value, (_, v) => v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+}
+
+function scopedContract(raw: RawRecord, model: ModelPrice): ModelPrice {
+  const id = model.modelId;
+  const ref = baseline.get(id);
+  const localId = id.trim().toLowerCase().split("/").pop()!;
+  if (localId !== id && (mythos.test(localId) || localId === opus || localId === haiku ||
+      speech.test(localId) || transcribe.test(localId) || streaming.test(localId)))
+    model.pricingIssue = "Noncanonical scoped identity";
+  if (id.startsWith("vertex-gemini-4-")) model.rateNotice = "Vertex Global base. Regional fees, grounding and cache storage excluded.";
+  if (ref && !model.accessStatus && !model.bindingStatus && !model.rateNotice && model.pricing.unit === "1M tokens")
+    model.rateNotice = "List-price scenario only. Endpoint identity and account access are not verified.";
+  const restricted = mythos.test(id);
+  if (restricted || id === haiku || id === opus || speech.test(id) || streaming.test(id)) {
+    if (!ref || !Array.isArray(ref.price_records) || !ref.price_records.length ||
+        stable(raw.price_records) !== stable(ref.price_records) ||
+        stable(raw.pricing) !== stable(ref.pricing))
+      model.pricingIssue = "Missing or conflicting scoped billing contract";
+  }
+  if (restricted) {
+    if (raw.status !== "active" || raw.binding_status != null || raw.access_status != null)
+      model.pricingIssue = "Conflicting Bedrock Preview identity or access";
+    model.accessStatus = "restricted";
+    model.rateNotice = "Preview. Requires approved Bedrock access. Global base or US Geo" +
+      (id.endsWith("2") ? " or EU Geo" : "") + " (+10% for Geo). No Batch.";
+  }
+  if (!restricted && /^(bedrock|vertex)-claude-/.test(id))
+    model.rateNotice = "Global base only. Assumes endpoint access. Regional charges not included.";
+  if (id === haiku) model.rateNotice = "Vertex Global base. Regional +10%. Exactly 100,000 prompt tokens has conflicting tiers. No Batch.";
+  if (id === opus) model.rateNotice = "Vertex Global or US Multi-Region (+10%), short context only. EU cache rates conflict. No single region or Batch.";
+  if (transcribe.test(id) && (raw.binding_status != null || raw.access_status != null ||
+      !ref || stable(raw.pricing) !== stable(ref.pricing))) model.pricingIssue = "Conflicting transcription identity or rates";
+  if (transcribe.test(id)) model.rateNotice = "Audio input tokens and text output tokens only. API identity and access unconfirmed.";
+  if (streaming.test(id)) model.rateNotice = "Text token component only. Audio, image, video and session charges excluded.";
+  if (["deepseek-flash","deepseek-v4-pro"].includes(id)) model.rateNotice = "Peak budget only. Off-peak discounts are not applied.";
+  if (!speech.test(id)) return model;
+  const unavailable = { ...model.pricing, input: null, output: null, batchInput: null, batchOutput: null };
+  function period() {
+    const now = Date.now();
+    const issue = model.pricingIssue ?? (now >= firstMidnight && now < lastMidnight
+      ? "TTS billing date uncertain during 2027 transition" : undefined);
+    const regular = now >= lastMidnight;
+    const records = ref!.price_records as RawRecord[];
+    const rates = (mode: string) => records.find(r => r.processing_mode === mode &&
+      (regular ? r.effective_from === "2027-01-01" : r.effective_until === "2026-12-31"))!.charges as RawRecord[];
+    const read = (mode: string) => Number(rates(mode).find(c => c.modality === "text")!.amount);
+    return { issue, regular, pricing: issue ? {...unavailable} :
+      {...unavailable, input: read("standard"), batchInput: read("batch")} };
+  }
+  return {...model,
+    get pricing() { return period().pricing; },
+    get effectiveFrom() { const p = period(); return p.issue ? null : p.regular ? "2027-01-01" : model.effectiveFrom; },
+    get pricingIssue() { return period().issue; },
+    rateNotice: "Text input and audio output tokens only. Select the processing mode explicitly for Flex or Priority.",
+  };
+}
+
 function normalizeModel(value: unknown, source: DataSource, stale: boolean): ModelPrice {
   const raw = asRecord(value);
   let pricingTiers: PricingTier[] = [];
-  let pricingIssue = eligibilityIssue(raw, stale) ?? codestralIssue(raw.provider_id, raw.model_id);
+  let pricingIssue = currentQuoteIssue(raw.provider_id, raw.model_id) ?? eligibilityIssue(raw, stale);
   try {
     if (raw.pricing_tiers != null && !Array.isArray(raw.pricing_tiers)) throw new Error("Invalid pricing_tiers");
     const legacy = Array.isArray(raw.pricing_tiers) ? raw.pricing_tiers.map(normalizeTier) : [];
@@ -254,7 +338,7 @@ function normalizeModel(value: unknown, source: DataSource, stale: boolean): Mod
   } catch (error) {
     pricingIssue = errorMessage(error);
   }
-  return flashContract(raw, {
+  return scopedContract(raw, flashContract(raw, {
     modelId: requiredString(raw.model_id, "models[].model_id"),
     providerId: requiredString(raw.provider_id, "models[].provider_id"),
     displayName: requiredString(raw.display_name, "models[].display_name"),
@@ -273,7 +357,7 @@ function normalizeModel(value: unknown, source: DataSource, stale: boolean): Mod
     effectiveFrom: nullableString(raw.effective_from),
     notes: typeof raw.notes === "string" ? raw.notes : "",
     source,
-  });
+  }));
 }
 
 function normalizeDocument(value: unknown, source: DataSource, fallbackReason?: string): PriceCatalog {
@@ -396,7 +480,7 @@ function requiredRate(model: ModelPrice, component: string, value: number | null
 
 function estimateFromModel(model: ModelPrice, workload: Workload, conditional = false): CostEstimate {
   // Long-lived sessions can hold a catalog loaded before the retirement boundary.
-  const retired = codestralIssue(model.providerId, model.modelId);
+  const retired = currentQuoteIssue(model.providerId, model.modelId);
   if (retired) throw new UnsupportedPricingError(retired);
   if (model.pricingIssue || !["active", "preview", "deprecated", "latest"].includes(model.status) ||
     (model.accessStatus && model.accessStatus !== "public" && !(conditional && model.accessStatus === "restricted")) ||
@@ -413,19 +497,46 @@ function estimateFromModel(model: ModelPrice, workload: Workload, conditional = 
     throw new InvalidWorkloadError("Specify either cachedInputTokens or a cachedInputRatio between 0 and 1.");
   }
   const perRequestCached = workload.cachedInputTokens ?? 0;
-  const batch = workload.batch ?? false;
+  const batch = workload.batch ?? (workload.processingMode === "batch");
   assertTokenCount("inputTokens", workload.inputTokens);
   assertTokenCount("outputTokens", workload.outputTokens);
   assertTokenCount("cachedInputTokens", perRequestCached);
   if (perRequestCached > workload.inputTokens) {
     throw new InvalidWorkloadError("cachedInputTokens cannot exceed inputTokens.");
   }
+  const id = model.modelId;
+  const endpoint = workload.endpoint ?? "global";
+  const regional = endpoint !== "global";
+  const cloud = mythos.test(id) || id === haiku || id === opus;
+  const mode = workload.processingMode ?? (batch ? "batch" : "standard");
+  const reject = (message: string): never => { throw new UnsupportedPricingError(id + ": " + message); };
+  if (regional && !(id === haiku && endpoint === "regional" || id === opus && endpoint === "us-multi" ||
+      mythos.test(id) && (endpoint === "us-geo" || id.endsWith("2") && endpoint === "eu-geo")))
+    reject("unverified endpoint or conflicting regional rates");
+  if (id === opus && workload.shortContext !== true) reject("confirm short context explicitly");
+  if (cloud && batch) reject("no complete Batch contract");
+  if (id === haiku && workload.inputTokens === 100000) reject("100,000 token boundary disputed");
+  if (mode !== (batch ? "batch" : "standard") && !(speech.test(id) && !batch && ["priority","flex"].includes(mode)))
+    reject("conflicting or unsupported processing mode");
+  const modality = workload.modality;
+  if (streaming.test(id) && batch) reject("no streaming Batch contract");
+  if (speech.test(id) ? modality !== "text-to-audio" : transcribe.test(id) ? modality !== "audio-to-text" :
+      modality !== undefined && modality !== "text") reject("explicit matching audio token modality required");
+  if ((speech.test(id) || transcribe.test(id)) && (ratio || perRequestCached || (transcribe.test(id) && batch)))
+    reject("no matching cache or Batch contract");
+  const write5 = workload.cacheWrite5mTokens ?? 0;
+  const write60 = workload.cacheWrite1hTokens ?? 0;
+  assertTokenCount("cacheWrite5mTokens", write5);
+  assertTokenCount("cacheWrite1hTokens", write60);
+  const writes = write5 + write60;
+  if (writes && (!cloud || (ratio !== undefined && ratio !== 0) || writes + perRequestCached > workload.inputTokens))
+    reject("cache writes require explicit, disjoint prompt token counts on supported cloud contracts");
   const input = workload.inputTokens * requests;
   const output = workload.outputTokens * requests;
   assertTokenCount("total input", input);
   assertTokenCount("total output", output);
   const cached = ratio === undefined ? perRequestCached * requests : Math.round(input * ratio);
-  const uncached = input - cached;
+  const uncached = input - cached - writes * requests;
   const tier = selectTier(model, workload.inputTokens, batch);
   // Use one price vector for the entire request, including cache hits.
   const pricing = model.pricing;
@@ -435,9 +546,28 @@ function estimateFromModel(model: ModelPrice, workload: Workload, conditional = 
     throw new UnsupportedPricingError(`${model.modelId} is not priced per 1M tokens.`);
   }
 
-  const rawInputRate = tier ? tier.input : (batch ? pricing.batchInput : pricing.input);
-  const rawCachedRate = tier ? tier.cachedInput : (batch ? pricing.batchCachedInput : pricing.cachedInput);
-  const rawOutputRate = tier ? tier.output : (batch ? pricing.batchOutput : pricing.output);
+  const factor = regional ? 1.1 : 1;
+  const scale = (rate: number | null) => rate === null || !regional ? rate : Number((rate * factor).toPrecision(14));
+  let rawInputRate = scale(tier ? tier.input : (batch ? pricing.batchInput : pricing.input));
+  const rawCachedRate = scale(tier ? tier.cachedInput : (batch ? pricing.batchCachedInput : pricing.cachedInput));
+  let rawOutputRate = scale(tier ? tier.output : (batch ? pricing.batchOutput : pricing.output));
+  if (speech.test(id)) {
+    const records = baseline.get(id)!.price_records as RawRecord[];
+    const regular = model.effectiveFrom === "2027-01-01";
+    const row = records.find(r => r.processing_mode === mode &&
+      (regular ? r.effective_from === "2027-01-01" : r.effective_until === "2026-12-31"));
+    const charges = row?.charges as RawRecord[];
+    rawInputRate = Number(charges.find(c => c.modality === "text")!.amount);
+    rawOutputRate = Number(charges.find(c => c.modality === "audio")!.amount);
+    if (model.pricingIssue) reject("uncertain pricing period");
+  }
+  let writeCost = 0;
+  if (writes) {
+    const rows = baseline.get(id)!.price_records as RawRecord[];
+    const charges = rows.find(r => tier ? r.id === tier.id : r.calculation_default)!.charges as RawRecord[];
+    const rate = (key: string) => scale(Number(charges.find(c => c.component === key)!.amount))!;
+    writeCost = (write5 * rate("cache_write_5m") + write60 * rate("cache_write_1h")) * requests / 1e6;
+  }
   const inputRate = requiredRate(model, batch ? "batch input" : "input", rawInputRate, uncached);
   const cachedRate = requiredRate(model, batch ? "batch cached input" : "cached input", rawCachedRate, cached);
   const outputRate = requiredRate(model, batch ? "batch output" : "output", rawOutputRate, output);
@@ -454,9 +584,10 @@ function estimateFromModel(model: ModelPrice, workload: Workload, conditional = 
     tierId: tier?.id ?? null,
   };
   const assumptions = [
+    ...(cloud || speech.test(id) || transcribe.test(id) ? [`Endpoint: ${endpoint}. Mode: ${mode}. Modality: ${modality ?? "text"}.`] : []),
     ...(conditional ? ["Conditional budget only. Assumes the requesting organization and project have access to this model and mode. Access is not verified."] : []),
     "Token counts are per request. Split mixed request lengths before estimating.",
-    "inputTokens includes cachedInputTokens; only the remainder is billed at the uncached input rate.",
+    writes ? "Cache writes and reads are disjoint parts of the prompt." : "inputTokens includes cachedInputTokens; only the remainder is billed at the uncached input rate.",
     ...(notice ? [notice, "Taxes, negotiated discounts and provider rounding excluded."] : [
         "Catalog rates exclude taxes, negotiated discounts, credits, and provider-specific rounding.",
         tier ? `Tier ${tier.id} prices the whole request using total prompt tokens.` : "The dataset compatibility/default token rates are used.",
@@ -465,8 +596,8 @@ function estimateFromModel(model: ModelPrice, workload: Workload, conditional = 
   return {
     modelId: model.modelId,
     ...(conditional ? { accessAssumption: "restricted" as const } : {}),
-    total: inputCost + cachedCost + outputCost,
-    breakdown: { input: inputCost, cachedInput: cachedCost, output: outputCost },
+    total: inputCost + cachedCost + outputCost + writeCost,
+    breakdown: { ...(writes ? {cacheWrite: writeCost} : {}), input: inputCost, cachedInput: cachedCost, output: outputCost },
     pricesUsed,
     assumptions,
     officialSourceUrl: model.officialSourceUrl,
@@ -491,7 +622,7 @@ export async function loadPricingSession(options: LoadPricesOptions = {}) {
   const catalog = await loadPrices(options);
   const view = structuredClone(catalog);
   catalog.models.forEach((model, index) => {
-    if (!model.rateNotice) return;
+    if (!model.rateNotice || !Object.getOwnPropertyDescriptor(model, "pricing")?.get) return;
     for (const key of ["pricing", "pricingIssue", "effectiveFrom", "rateNotice"]) {
       Object.defineProperty(view.models[index]!, key, Object.getOwnPropertyDescriptor(model, key)!);
     }

@@ -14,7 +14,7 @@ If the pricing service is unreachable or price-change loading fails, the respons
 
 ## Upgrading to 0.3
 
-This server pins ai-api-pricing 0.2.2. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
+This server pins ai-api-pricing 0.2.3. Use exact model IDs or exact display names for costs. Estimates and comparisons select the rate from one request before multiplying by monthly volume. Both accept `use_batch` and `cached_input_ratio`. List filters apply to base prices. Historical events cannot price a different long-context rate. Refresh the bundled data explicitly before packing. Use `npm run refresh-bundles -- --offline` in this package to retain cached page links without fetching the sitemap.
 
 From December 31, 2026 at 12:00 UTC, Codestral 25.08 rates are available for historical reference only. The server blocks new estimates, comparisons and price impact calculations for this model. Codestral Embed is unaffected.
 
@@ -96,10 +96,10 @@ Create `.vscode/mcp.json`:
 
 - `get_model_price({ model })`
 - `list_models({ provider?, max_input_price?, max_output_price? })`
-- `estimate_monthly_cost({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch?, access_assumption? })`
-- `compare_models({ models, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, use_batch? })`
+- `estimate_monthly_cost({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, short_context?, endpoint?, processing_mode?, modality?, cache_write_5m_tokens?, cache_write_1h_tokens?, use_batch?, access_assumption? })`
+- `compare_models({ models, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, short_context?, endpoint?, processing_mode?, modality?, cache_write_5m_tokens?, cache_write_1h_tokens?, use_batch? })`
 - `price_changes({ since?, provider? })`
-- `get_price_impact({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, since?, include_scheduled? })`
+- `get_price_impact({ model, input_tokens_per_request, output_tokens_per_request, requests_per_month, cached_input_ratio?, since?, include_scheduled?, endpoint?, processing_mode?, modality?, use_batch?, cache_write_5m_tokens?, cache_write_1h_tokens? })`
 
 `get_price_impact` prices every recorded same-model price change against your workload: the monthly cost before and after each change, the difference, and whether the change is already in effect or only announced. It uses the standard per-1M-token rates in the price-change events. When an event lacks a price your workload needs, that change is listed as not priced with the reason, and a net total over the changes in effect is given only when none of them was left out and each change starts from the price the previous one set. It refuses workloads that the catalog prices from a different tier (for example a long-context tier), and models billed by time of day are not priced. Changes before the first event in the feed are not covered; the result states the feed's start date.
 
@@ -140,3 +140,16 @@ Assistant → get_price_impact: Each change in effect or announced, with the mon
 Historical lookup does not imply current eligibility. Retired, existing-users-only and unresolved models cannot be quoted. Only single-model estimates with the exact restricted ID and `access_assumption: "restricted"` allow a conditional restricted budget. This does not verify account access. Comparisons and price impact never opt in. Live snapshots older than the bundled baseline or containing an invalid generation date are lookup-only. Documents missing the required timestamp are rejected.
 
 Build workspaces explicitly before packing. Prepack checks the approved local snapshots, pinned dependency and compiled output without refreshing files or contacting the network.
+
+## Scoped estimates
+
+An estimate describes one request multiplied by the number of requests. Check the returned assumptions before comparing totals.
+
+- Bedrock Mythos 5.1 and 5.2 are Preview scenarios. Use the exact ID and `access_assumption` set to `restricted` for one model. Global is the base. `endpoint` accepts `us-geo` for both and `eu-geo` for 5.2. Geo adds 10%.
+- Vertex Haiku 5.5 uses Global or `regional` (+10%). At exactly 100,000 prompt tokens, the table and footnote disagree. The estimate fails instead of assigning a tier.
+- Vertex Opus 5.5 requires `short_context` set to true. Use Global or `us-multi` (+10%). EU cache rates conflict and single-region estimates are excluded.
+- These cloud scenarios exclude Batch. Include disjoint `cache_write_5m_tokens` and `cache_write_1h_tokens` in total prompt tokens. Omit the cache read ratio when specifying writes.
+- Gemini 3.8 Flash TTS and Flash Lite TTS require `modality` set to `text-to-audio` and audio output tokens. Choose `processing_mode` from standard, batch, flex or priority. From 2026-12-31 10:00 UTC until 2027-01-01 12:00 UTC pricing is blocked because the billing time zone is uncertain. Gemini 3.5 transcription requires `audio-to-text`. Streaming estimates cover text tokens only.
+- DeepSeek Flash and V4 Pro show peak budgets. Kimi K2 and affected OpenAI shutdown windows preserve historical lookup without implying that an endpoint is available. The package does not confirm provider access or issue fresh verification receipts.
+
+Price impact accepts only standard Global text rates. Comparisons cannot opt into restricted access.
