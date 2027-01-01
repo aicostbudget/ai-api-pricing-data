@@ -1150,6 +1150,11 @@ def embedding_evidence(model_id, records, components, canonical, refs, sources, 
     return verified, checked, list(links)
 
 
+try:
+    import source_governance as governance
+except ModuleNotFoundError:
+    from scripts import source_governance as governance
+
 def projection_row(
     identity: dict[str, Any],
     model_by_id: dict[str, dict[str, Any]],
@@ -2514,6 +2519,9 @@ def main() -> None:
         preserve_existing_selections=args.preserve_existing_selections,
     )
     audits = build_phase45_audits(artifact, report, website_dataset=args.website_dataset)
+    # Historical simulations can select other effective dates. Check every
+    # row before writing any public artifact, including custom output paths.
+    governance.validate_projection(artifact)
     atomic_write_json(args.artifact, artifact)
     atomic_write_json(args.report, report)
     atomic_write_json(SAFE_PRICE_RECONCILIATION, audits["safe_reconciliation"])

@@ -1,8 +1,6 @@
 import json
-import tempfile
 import copy
 import unittest
-from pathlib import Path
 
 from scripts.generate_pricing_v2_preview import (
     canonical_evidence_url_aliases,
@@ -118,9 +116,10 @@ class SourceReconciliationTests(unittest.TestCase):
             reconciled,
             public_by_key,
             [("openai", "gpt-test")],
+            {("openai", "gpt-test"): {self.openai_url: "2026-09-29T11:59:00Z"}},
         )
-        self.assertEqual(refreshed[self.openai_url]["accessedAt"], "2026-09-29T12:00:00Z")
-        self.assertEqual(refreshed[self.openai_url]["checkedAt"], "2026-09-29T12:00:00Z")
+        self.assertEqual(refreshed[self.openai_url]["accessedAt"], "2026-09-29T11:59:00Z")
+        self.assertEqual(refreshed[self.openai_url]["checkedAt"], "2026-09-29T11:59:00Z")
         self.assertEqual(refreshed[self.openai_url]["verifiedAt"], "2026-09-29T11:59:00Z")
         self.assertEqual(refreshed[self.anthropic_url], reconciled[self.anthropic_url])
 
@@ -142,56 +141,27 @@ class SourceReconciliationTests(unittest.TestCase):
         reconciled[blog] = dict(old_blog)
         refreshed = refresh_verified_record_sources(
             reconciled, public_by_key, [("openai", "gpt-test")],
-            {("openai", "gpt-test"): {self.openai_url}},
+            {("openai", "gpt-test"): {self.openai_url: "2026-09-29T11:59:00Z"}},
         )
         self.assertEqual(refreshed[self.openai_url]["verifiedAt"], "2026-09-29T11:59:00Z")
         self.assertEqual(refreshed[blog], old_blog)
 
-    def test_reverification_evidence_urls_reads_same_day_captures_up_to_stamp(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp) / "openai" / "gpt-test"
-            folder.mkdir(parents=True)
-            for stem, url in (("20260929T115000Z", "https://a.test/"), ("20260929T115900Z", "https://b.test/"),
-                              ("20260929T120500Z", "https://late.test/"), ("20260928T110000Z", "https://old.test/")):
-                (folder / f"{stem}.json").write_text(json.dumps({"pages": [{"url": url}]}), encoding="utf-8")
-            found = reverification_evidence_urls(
-                {("openai", "gpt-test"): {"last_verified_at": "2026-09-29T11:59:00Z"},
-                 ("openai", "none"): {"last_verified_at": "2026-09-29T11:59:00Z"}},
-                [("openai", "gpt-test"), ("openai", "none")], Path(tmp),
-            )
-        self.assertEqual(found, {("openai", "gpt-test"): {"https://a.test/", "https://b.test/"}})
+    def test_no_date_or_missing_file_can_confer_approval(self):
+        key = ("openai", "gpt-test")
+        public = {key: {"provider_id": key[0], "model_id": key[1],
+                        "official_source_url": self.openai_url, "official_source_urls": [self.openai_url],
+                        "last_verified_at": "2026-09-29T11:59:00Z", "accessed_at": "2026-09-29T12:00:00Z"}}
+        with self.assertRaisesRegex(ValueError, "approved receipt"):
+            reverification_evidence_urls(public, [key])
+        with self.assertRaisesRegex(ValueError, "approved source scope"):
+            refresh_verified_record_sources({}, public, [key])
 
-    def test_reverification_evidence_urls_maps_gemini_markdown_mirrors(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp) / "google-gemini" / "gemini-4-argon"
-            folder.mkdir(parents=True)
-            (folder / "20261215T030629Z.json").write_text(
-                json.dumps(
-                    {
-                        "pages": [
-                            {"url": "https://aistudio.google.com/docs/pricing.md"},
-                            {"url": "https://aistudio.google.com/docs/models/gemini-4-argon.md"},
-                            {"url": "https://ai.google.dev/gemini-api/docs/deprecations.md"},
-                        ]
-                    }
-                ),
-                encoding="utf-8",
-            )
-            found = reverification_evidence_urls(
-                {("google-gemini", "gemini-4-argon"): {"last_verified_at": "2026-12-15T03:06:33Z"}},
-                [("google-gemini", "gemini-4-argon")],
-                Path(tmp),
-            )
-        self.assertIn("https://ai.google.dev/gemini-api/docs/pricing", found[("google-gemini", "gemini-4-argon")])
-        self.assertIn(
-            "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
-            found[("google-gemini", "gemini-4-argon")],
-        )
-        self.assertIn(
-            "https://ai.google.dev/gemini-api/docs/deprecations",
-            found[("google-gemini", "gemini-4-argon")],
-        )
-        self.assertNotIn("https://ai.google.dev/gemini-api/docs/caching", found[("google-gemini", "gemini-4-argon")])
+    def test_mirror_mapping_is_not_permission(self):
+        for url in ("https://aistudio.google.com/docs/pricing.md",
+                    "https://ai.google.dev/gemini-api/docs/pricing.md"):
+            self.assertIn("https://ai.google.dev/gemini-api/docs/pricing", canonical_evidence_url_aliases(url))
+        self.assertNotIn("https://ai.google.dev/gemini-api/docs/pricing",
+                         canonical_evidence_url_aliases("https://unrelated.example/docs/pricing.md"))
         self.assertEqual(
             canonical_evidence_url_aliases("https://aistudio.google.com/docs/changelog.md"),
             {

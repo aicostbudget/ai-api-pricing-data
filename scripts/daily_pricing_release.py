@@ -309,15 +309,18 @@ def run_validation_pipeline(root: Path, website: Path, generated_at: str, change
         website_business_changed(website_before[path], (website / path).read_bytes() if (website / path).is_file() else None)
         for path in WEBSITE_OUTPUTS
     )
-    # Pending price evidence is not generated output: it is amended in by hand and never regenerated.
-    generated = [path for path in changed_paths(root) if not path.startswith(EVIDENCE_PREFIX)]
+    # Capture files are never generated release output.
+    generated = changed_paths(root)
+    if any(path.startswith((EVIDENCE_PREFIX, "data/governance/")) for path in generated):
+        raise ReleaseFailure("DATA_MISMATCH", "validate", "Evidence may not be generated during release")
     return ValidationRun(generated, website_changed)
 
 
 def working_tree_changes(root: Path) -> list[dict[str, Any]]:
-    # Price evidence captured while researching the release (scripts/capture_price_evidence.py)
-    # may be pending; it is amended into the artifact commit after prepare.
-    dirty = [path for path in changed_paths(root) if not path.startswith(EVIDENCE_PREFIX)]
+    # Never carry staged or unreviewed web text into a public commit.
+    dirty = changed_paths(root)
+    if any(path.startswith(EVIDENCE_PREFIX) for path in dirty) or git(root, "diff", "--cached", "--name-only"):
+        raise ReleaseFailure("DATA_MISMATCH", "validate", "Unapproved evidence or staged changes")
     if dirty != [SOURCE_PATH]:
         raise ReleaseFailure("DATA_MISMATCH", "validate", f"Only {SOURCE_PATH} may be modified before a release, found: {dirty or 'no change'}")
     if not is_normalized(root / SOURCE_PATH):
@@ -388,7 +391,9 @@ def prepare_release(
     website_sha = git(website, "rev-parse", "HEAD")
     with workspace_factory(root, website, source_sha, website_sha) as (_dataset_candidate, website_candidate):
         result = runner(root, website_candidate, generated_at, changes)
-    generated = [path for path in result.generated_files if not path.startswith(EVIDENCE_PREFIX)]
+    if any(path.startswith((EVIDENCE_PREFIX, "data/governance/")) for path in result.generated_files):
+        raise ReleaseFailure("DATA_MISMATCH", "prepare", "Unapproved evidence in generated files")
+    generated = list(result.generated_files)
     git(root, "add", "--", *generated)
     git(root, "commit", "-m", f"data: publish pricing artifacts {snapshot_id}")
     return {
@@ -444,6 +449,8 @@ def publish_release(
     website_sha = git(website, "rev-parse", "HEAD")
     if git(root, "diff", "--name-only", source_sha, release_sha, "--", SOURCE_PATH):
         raise ReleaseFailure("DATA_MISMATCH", "publish", "The artifact commit must not change canonical data")
+    if git(root, "diff", "--name-only", source_sha, release_sha, "--", EVIDENCE_PREFIX, "data/governance", ".local-price-evidence"):
+        raise ReleaseFailure("DATA_MISMATCH", "publish", "Unapproved evidence in artifact commit")
     snapshot_id = source_snapshot_id(root, source_sha)
     source_paths = set(git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", source_sha).splitlines())
     if any(path != SOURCE_PATH and not path.startswith(f"{SNAPSHOTS_PATH}/{snapshot_id}/") for path in source_paths):

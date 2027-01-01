@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,6 +20,13 @@ def fetcher(pages):
 
 
 class CapturePriceEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        # Offline fixture pages exercise the parser and diff, never a network grant.
+        grant = patch("scripts.capture_price_evidence.governance.Governance.authorize",
+                      return_value={"storage": "FIXTURE"})
+        grant.start()
+        self.addCleanup(grant.stop)
+
     def test_passages_keep_split_prices_together_and_skip_scripts(self):
         lines = page_lines(PAGE)
         self.assertNotIn('var price="$99";', lines)

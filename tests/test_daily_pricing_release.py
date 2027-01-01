@@ -240,7 +240,7 @@ class TwoCommitReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ReleaseFailure, "Only data/canonical/models.json"):
                 prepare_release(dataset, website, "2026-10-21T16:35:00Z", fake_runner, isolated_workspaces)
 
-    def test_pending_price_evidence_is_allowed_and_left_out_of_the_artifact_commit(self):
+    def test_pending_price_evidence_blocks_prepare_without_touching_user_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             dataset = make_dataset_repo(Path(tmp))
             website = make_website_repo(Path(tmp))
@@ -249,12 +249,11 @@ class TwoCommitReleaseTests(unittest.TestCase):
             evidence.parent.mkdir(parents=True)
             evidence.write_text('{"pages": []}\n', encoding="utf-8")
 
-            report = prepare_release(dataset, website, "2026-10-21T16:35:00Z", fake_runner, isolated_workspaces)
-
-            committed = run(dataset, "diff-tree", "--no-commit-id", "--name-only", "-r", report["artifact_sha"]).splitlines()
-            self.assertNotIn("reports/price-evidence/deepseek/deepseek-flash/20261021T160000Z.json", committed)
-            self.assertTrue(evidence.is_file(), "evidence stays for the reviewer to amend in")
-            self.assertEqual(run(dataset, "status", "--porcelain"), "?? reports/")
+            before = run(dataset, "rev-parse", "HEAD")
+            with self.assertRaisesRegex(ReleaseFailure, "Unapproved evidence"):
+                prepare_release(dataset, website, "2026-10-21T16:35:00Z", fake_runner, isolated_workspaces)
+            self.assertEqual(run(dataset, "rev-parse", "HEAD"), before)
+            self.assertTrue(evidence.is_file())
 
     def test_release_refuses_a_canonical_file_that_is_not_normalized(self):
         with tempfile.TemporaryDirectory() as tmp:
