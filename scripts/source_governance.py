@@ -256,6 +256,53 @@ def projection_contract(row):
         "verifiedSourceRefs", "checkedSourceRefs")})
 
 
+# Exact scheduled rollover of already verified records. Pin the legacy
+# evidence contract AND the complete resulting row, including redirect,
+# access, dates and both periods. This grants no collection or binding rights.
+GEMINI_2027_ROLLOVER = {
+    "gemini-2.5-pro": (
+        "c55f89d983c4c004ee7731b76a9fd80fdfd23ca7eef7e29d965ca20b98770857",
+        "2cf8ce4a74272425499fff60a23bf0b5bd998fee563a79275678e50a65065760",
+    ),
+    "gemini-3.5-flash": (
+        "5f7c5ef678e96b409952270fc00ca8354f1976c5d0e090d775d6264a380c1286",
+        "9d310bcb6e5750a62e44ef771afddee29df2875a9f2fe1abf9c4cea4103d2fa8",
+    ),
+    "gemini-3.6-flash": (
+        "67deaebec1e7d06cf726fdcfd86cc7fe0ac1c1fa98368f007e7f72ac716c27d1",
+        "e0f4174374f6df61e25709dd63ccda665c7271f60cb97380fe9605727b4e5dbb",
+    ),
+    "gemini-3.7-flash": (
+        "d74c749a3ae37ca9d03a863e14023d32796615ba0ac5d9032012d2d364ff8101",
+        "fe2b2e31c01679542bf3c8d1c9fddf86fa0013da5ec87469550053ec42f53ee3",
+    ),
+    "gemini-3.8-flash": (
+        "dd591cbe4229382f4b4375b0e1f8907616109357863f72ea68e53a050e01b24f",
+        "6526357cae5e906113e88ead55ef8c4a5719c90ae262e3b57fe12df9847dbe3d",
+    ),
+    "gemini-3.8-flash-lite-tts": (
+        "a3f1826b0dfb0ac3c411dd82234c29f87c278c5846a9b71a397c3eeb06ce44eb",
+        "d808c1b3654a6f5dca3f92b2effee78051c3c3731e71ec171aaf72f531ee78bc",
+    ),
+    "gemini-3.8-flash-tts": (
+        "f4caeb33537f061ab0487345640eb81dedd794cd34b5107534575eb9a0268092",
+        "9965357884c6642902c805c31f61c09488a26098af6df21ebc9ef6cddd556164",
+    ),
+    "vertex-gemini-3.6-flash": (
+        "2c84c91a77deeb88ee311f97d698c3145a923e0f46f889281d830d8ae55e57eb",
+        "f60bc0934524ace5df6786b99dda48695e23309b2240eef376cf67b03e24999c",
+    ),
+    "vertex-gemini-3.7-flash": (
+        "bebb9c7501b65f5dd4ed48af035b5941dbc7b1cc3cb7678b18e11162e04a0ea4",
+        "741160eff48959dff8ee45786a486dfe189e283413cd0642f6812eba6b588fdc",
+    ),
+    "vertex-gemini-3.8-flash": (
+        "e95d6f07dde0b33707578fc9d30b4989f7cdf9725a5834081cd83197b95a6adc",
+        "1f06287e2f0858706ef45e4cdd70ae6a959bde04ea72d40ad7d7a678d08e945e",
+    ),
+}
+
+
 def validate_projection(artifact):
     baseline = read(ROOT / GOV / "legacy-evidence.json")["projection"]
     for row in artifact["models"]:
@@ -265,6 +312,9 @@ def validate_projection(artifact):
 def guard_projection(row, baseline=None):
     if baseline is None:
         baseline = read(ROOT / GOV / "legacy-evidence.json")["projection"]
+    rollover = GEMINI_2027_ROLLOVER.get(row["id"])
+    if rollover and rollover == (baseline.get(row["id"]), digest(row)):
+        return
     if baseline.get(row["id"]) == projection_contract(row):
         return
     if not row.get("verifiedAt") and not row.get("checkedAt") and not row.get("defaultSafe"):

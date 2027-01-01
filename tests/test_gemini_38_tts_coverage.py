@@ -83,7 +83,7 @@ class Gemini38TtsCoverageTests(unittest.TestCase):
             self.assertFalse(projection["defaultSafe"])
             self.assertIsNone(projection["selectedPriceRecordId"])
             # Without cache-storage charges the audio-output record must still be the verified billing record.
-            self.assertEqual(projection["selectedBillingPriceRecordId"], f"price:google-gemini/{model_id}:standard:current")
+            self.assertEqual(projection["selectedBillingPriceRecordId"], f"price:google-gemini/{model_id}:standard:future")
             self.assertEqual(projection["verifiedAt"], self.models[("google-gemini", model_id)]["last_verified_at"])
             self.assertTrue(projection["verifiedSourceRefs"])
             self.assertIsNone(projection["inputPrice"])

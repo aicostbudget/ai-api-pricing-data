@@ -583,6 +583,12 @@ def build_public_records(
                     "effective_until": (
                         row.get("selectedPriceEffectiveUntil")
                         if row.get("selectedPriceEffectiveUntil") is not None
+                        # An open January schedule must not inherit the end
+                        # of its retained 2026 TTS evidence.
+                        or (row["canonicalInternalId"] in {
+                            "google-gemini/gemini-3.8-flash-tts",
+                            "google-gemini/gemini-3.8-flash-lite-tts",
+                        } and row.get("selectedPriceEffectiveFrom") == "2027-01-01")
                         else components[0]["condition"]["effective_until"]
                     ),
                     "notes": public_note(row, row.get("billingNote") or projection_warning(row)),

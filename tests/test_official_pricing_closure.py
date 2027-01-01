@@ -1065,11 +1065,20 @@ class ClosureScopeTests(unittest.TestCase):
   apply_sol_list_price_1202(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   apply_sol_reverify_1228(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
   apply_spark_13_contributor_1217(self,approved,current,'data/canonical/models.json',lambda d:d,'canonical')
+  codestral='mistral-ai/codestral-2508'
+  previous=next((digest(r) for r in old if key(r)==codestral),None)
+  self.assertEqual(approved.get(codestral,previous),'afd9d7734169f96bc45a35dcbcb55ff8a4054336ca2511b86c4c4f6a3edc2c9f')
+  approved[codestral]='2415bdfd1018a488cf1ee8cda8efa13a15c38f0c8486d38d8981016cb52d5bae'
   # Cloud permits only existing active projects. No new quote or binding approval.
   vertex='google-cloud/vertex-gemini-3.6-flash'
   previous=next((digest(r) for r in old if key(r)==vertex),None)
   self.assertEqual(approved.get(vertex,previous),'9b23e2dc7a2b25ca1e55f0a97a1de9d26f86e46ecc3d291e36531a6f6ed99ac0')
   approved[vertex]='3df5b8b09e110c69195f4b75d2733a6cc650541b6612a5a0f4c8ff95af8f5e00'
+  idx=next(i for i,row in enumerate(current) if key(row)==codestral)
+  for field in ('status', 'price_records', 'last_verified_at', 'notes'):
+   changed=current.copy()
+   changed[idx]={**current[idx],field:'tampered'}
+   with self.assertRaisesRegex(AssertionError,'unapproved change: '+codestral):verify_rows(old,changed,approved)
   idx=next(i for i,row in enumerate(current) if key(row)==vertex)
   for field in ('lifecycle', 'status', 'price_records', 'last_verified_at', 'access_evidence', 'binding_status'):
    changed=current.copy()
@@ -1142,11 +1151,35 @@ class ClosureScopeTests(unittest.TestCase):
   aya_id='cohere/aya-expanse-32b'
   self.assertEqual(approved[aya_id],'a3e5dbed81dd08c92dce9ba2068c045589f8800bb3847e61e8e19d5adff86465')
   approved[aya_id]='bc60ebb524823d2ea1db70feb0e89aeb757fde7f89ba2bd6bc115e226af6172b'
+  codestral='mistral-ai/codestral-2508'
+  previous=next((digest(r) for r in old if key(r)==codestral),None)
+  self.assertEqual(approved.get(codestral,previous),'f6442c43a2e4e41778d8a4f76ff16059404fba945794a862fe85d01c2cfba20f')
+  approved[codestral]='8b2edd28b44c684eadc5136a3ef502283a4758789a41a118ed28da498b47bfc2'
   # Cloud permits only existing active projects. No new quote or binding approval.
   vertex='google-cloud/vertex-gemini-3.6-flash'
   previous=next((digest(r) for r in old if key(r)==vertex),None)
   self.assertEqual(approved.get(vertex,previous),'0a3af2256a1b9455c61d91d7e1ce1fd5e87393570d9e16583e62b6e69131ff2a')
   approved[vertex]='a58a07c527fba22162a80be9a10bd2bd6146c2dc17b1f6714fd5aebf60f73700'
+  scheduled={
+   'google-cloud/vertex-gemini-3.6-flash': ('a58a07c527fba22162a80be9a10bd2bd6146c2dc17b1f6714fd5aebf60f73700', 'f60bc0934524ace5df6786b99dda48695e23309b2240eef376cf67b03e24999c'),
+   'google-cloud/vertex-gemini-3.7-flash': ('8128802e71d0919a75555d8302155ee015c559e8ee1df7369091ae1dd9a582dd', '741160eff48959dff8ee45786a486dfe189e283413cd0642f6812eba6b588fdc'),
+   'google-cloud/vertex-gemini-3.8-flash': ('834e17bf6ce8379c5dae2595c9d2a0213e2e67fb3d55c6f17507a110b74f96b2', '1f06287e2f0858706ef45e4cdd70ae6a959bde04ea72d40ad7d7a678d08e945e'),
+   'google-gemini/gemini-2.5-pro': ('925e153cb29ce35461cca144186f8e415c889a1afe1bcc42a45399d5d23cf36f', '2cf8ce4a74272425499fff60a23bf0b5bd998fee563a79275678e50a65065760'),
+   'google-gemini/gemini-3.5-flash': ('a359ab2c881990533ca73ee1e1cce1560bb0da627cd05a33bd15893a497a3bad', '9d310bcb6e5750a62e44ef771afddee29df2875a9f2fe1abf9c4cea4103d2fa8'),
+   'google-gemini/gemini-3.6-flash': ('a36754aba0f00c5e0225d4cabee6900d287fd162393716ec08af571b9578a014', 'e0f4174374f6df61e25709dd63ccda665c7271f60cb97380fe9605727b4e5dbb'),
+   'google-gemini/gemini-3.7-flash': ('7d7da5a0599e019ea6425b8f4b7cdfe90f40907f50c83e08f9b7a9e859d12cc0', 'fe2b2e31c01679542bf3c8d1c9fddf86fa0013da5ec87469550053ec42f53ee3'),
+   'google-gemini/gemini-3.8-flash': ('ccd8829f70c00d182b13e6d23cc3aa3929928bd30bc345c3d4684c8b95365e1f', '6526357cae5e906113e88ead55ef8c4a5719c90ae262e3b57fe12df9847dbe3d'),
+   'google-gemini/gemini-3.8-flash-lite-tts': ('addcfb87be442d3ae8c08bd983509cfd0055106cd24fc4648002b3c54c5dcdd0', 'd808c1b3654a6f5dca3f92b2effee78051c3c3731e71ec171aaf72f531ee78bc'),
+   'google-gemini/gemini-3.8-flash-tts': ('4c2e117909f1b789b00f73b8c734d12c6605b4b9087396da0b6e737e30e01de5', '9965357884c6642902c805c31f61c09488a26098af6df21ebc9ef6cddd556164'),
+  }
+  for identity,(prior,after) in scheduled.items():
+   self.assertEqual(approved.get(identity,digest(old_projection.get(identity,{}))),prior)
+   approved[identity]=after
+  idx=next(i for i,row in enumerate(current) if key(row)==codestral)
+  for field in ('lifecycleStatus', 'defaultSafe', 'pricingComponents', 'priceRecords', 'verifiedAt', 'selectedPriceRecordId', 'blockedFromDefaultReasons'):
+   changed=current.copy()
+   changed[idx]={**current[idx],field:'tampered'}
+   with self.assertRaisesRegex(AssertionError,'unapproved change: '+codestral):verify_rows(old,changed,approved)
   idx=next(i for i,row in enumerate(current) if key(row)==vertex)
   for field in ('defaultSafe', 'blockedFromDefaultReasons', 'selectedPriceRecordId', 'selectedBatchPriceRecordId', 'pricingComponents', 'bindingStatus', 'accessStatus', 'retirementDate'):
    changed=current.copy()

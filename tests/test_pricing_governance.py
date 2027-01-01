@@ -155,7 +155,7 @@ class PricingGovernanceTests(unittest.TestCase):
     def test_fallbacks_are_explicit_and_preserve_legacy_values(self):
         fallback_types = {"compatibility_fallback", "legacy_historical_fallback"}
         rows = [row for row in self.projection.values() if row["pricingSourceType"] in fallback_types]
-        verified_retirements = {"openai/gpt-5", "openai/gpt-5-mini", "openai/o3"}
+        verified_retirements = {"mistral-ai/codestral-2508", "openai/gpt-5", "openai/gpt-5-mini", "openai/o3"}
         self.assertEqual(
             {row["canonicalInternalId"] for row in rows},
             {"anthropic/claude-opus-4.1", "anthropic/claude-sonnet-4", "openai/gpt-4.1", "openai/gpt-4.1-mini", "openai/gpt-4.1-nano"}
