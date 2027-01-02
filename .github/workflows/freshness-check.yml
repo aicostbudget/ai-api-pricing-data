@@ -25,6 +25,7 @@ jobs:
         id: freshness
         continue-on-error: true
         run: |
+          python -m pip install -r requirements-validation.txt
           python scripts/validate.py
           python scripts/freshness_queue.py
       - uses: actions/upload-artifact@v6
