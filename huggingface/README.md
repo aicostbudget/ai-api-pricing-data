@@ -29,6 +29,12 @@ tags:
   - finops
   - ai-finops
   - tabular
+  - batch-pricing
+  - prompt-caching
+  - cost-estimation
+  - mcp
+  - json
+  - price-tracking
 configs:
   - config_name: default
     data_files:
@@ -46,7 +52,7 @@ AICostBudget publishes AI API prices from official provider sources across 17 pr
 | Prices | Input, cached input, and output per 1M tokens in USD, plus non-token units such as pages, characters, and images |
 | Beyond list prices | Cache, batch, long-context tiers, multimodal, and time-of-day pricing in `prices.json` / `prices.csv` |
 | Evidence | Each row links to an official source and shows when it was checked. The verification date can be blank. Unknown prices stay empty and are never treated as zero. |
-| License | CC BY 4.0 |
+| License | CC BY 4.0 (dataset data) · MIT (repository code, SDK & MCP) |
 
 **Go beyond the raw CSV on aicostbudget.com:**
 - **Free email alerts for price drops & retirements:** subscribe on [LLM Price Alerts](https://aicostbudget.com/en/llm-price-alerts?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content=card_intro) instead of polling this repository.
@@ -104,12 +110,41 @@ print(pricing[0])
 
 The `train` split is the current published pricing snapshot. It is not intended as model-training supervision data.
 
+To inspect conditional rates such as batch processing or cache-write TTLs directly from `prices.json` using only the Python standard library:
+
+```python
+import json
+from urllib.request import urlopen
+
+url = (
+    "https://huggingface.co/datasets/"
+    "aicostbudget-ai/ai-api-pricing/resolve/main/prices.json"
+)
+with urlopen(url) as response:
+    payload = json.load(response)
+
+model = next(
+    row for row in payload["records"]
+    if row["provider_id"] == "openai" and row["model_id"] == "gpt-6-astra"
+)
+batch_rates = [
+    (c["component"], c["condition"]["context_class"], c["amount"], c["unit"])
+    for c in model["pricing_components"]
+    if c["condition"]["processing_mode"] == "batch"
+]
+print(payload["metadata"]["last_verified_at"], model["model"], batch_rates[:3])
+```
+
+Format guide: use `train.csv` for the Dataset Viewer, quick tabular lookups, and the derived `cache_heavy_chat_price_per_1m_tokens` column; use `prices.json` or `prices.csv` (or the matching Website `/api/datasets/ai-api-pricing.json` / `.csv` endpoints) when you need full `pricing_components`, tiers, temporal schedules, or access metadata; use GitHub Pages `/api/v1` for the wider V1 compatibility catalog consumed by the npm SDK and MCP server.
+
 ## Use it from code or an AI assistant
 
+- **Static JSON API (no key):** browse copy-ready curl, Python, and JavaScript endpoint examples in the [Static JSON API quickstart](https://aicostbudget.com/en/api).
 - **JavaScript / TypeScript:** `npm install ai-api-pricing` looks up prices, lists models, and estimates or compares workload costs. Check the source URL, verification date and fallback indicator before relying on a quote. ([npm package](https://www.npmjs.com/package/ai-api-pricing))
-- **AI assistants (MCP):** `npx -y ai-api-pricing-mcp` runs a read-only MCP server with tools for model prices, filtered model lists, monthly cost estimates, comparisons, and recent price changes. It is listed in the official MCP Registry as `io.github.aicostbudget/ai-api-pricing-mcp` and on [Glama](https://glama.ai/mcp/servers/aicostbudget/ai-api-pricing-data). ([npm package](https://www.npmjs.com/package/ai-api-pricing-mcp))
+- **AI assistants (MCP):** `npx -y ai-api-pricing-mcp` runs a read-only MCP server with tools for model prices, filtered model lists, monthly cost estimates, comparisons, and recent price changes. It is listed in the official MCP Registry as `io.github.aicostbudget/ai-api-pricing-mcp` and on [Glama](https://glama.ai/mcp/servers/aicostbudget/ai-api-pricing-data). ([MCP server docs](https://aicostbudget.com/en/docs/ai-api-pricing-mcp) · [npm package](https://www.npmjs.com/package/ai-api-pricing-mcp))
+- **CI price checks (GitHub Actions):** run scheduled diff or threshold checks against the dataset using the workflow examples in [examples/github-actions/](https://github.com/aicostbudget/ai-api-pricing-data/tree/main/examples/github-actions).
 
-Both packages read the GitHub Pages `/api/v1` compatibility projection described in the technical notes below. Source code: [packages/](https://github.com/aicostbudget/ai-api-pricing-data/tree/main/packages).
+Both npm packages read the GitHub Pages `/api/v1` compatibility projection described in the technical notes below. Source code: [packages/](https://github.com/aicostbudget/ai-api-pricing-data/tree/main/packages).
 
 ## Compare pricing with your workload
 
@@ -157,6 +192,7 @@ Hugging Face generates the Dataset Viewer and auto-converted Parquet from `train
 | `currency` | Pricing currency; current records use USD. |
 | `pricing_unit` | Unit for the scalar token-price summary. This field may contain `1M tokens` even when a record also includes storage, duration, or other billing units. The Website export may leave it empty for mixed billing. Use `pricing_components` in `prices.json` for each charge’s unit and conditions. |
 | `status` | Public lifecycle/status label from the Website projection or marked fallback. |
+| `released_at` | Official model release date when verified; `null` / empty when unpublished. |
 | `availability` | Public availability label. |
 | `official_source_url` | Provider source used by the verified pricing pipeline. |
 | `verification_status` | Canonical record status such as `verified`, `review_required`, or `partially_verified`. |
@@ -168,8 +204,14 @@ Hugging Face generates the Dataset Viewer and auto-converted Parquet from `train
 | `pricing_tier_count` | Number of structured context-dependent pricing tiers. |
 | `pricing_tiers` | JSON-only structured tier records, including thresholds and source references. |
 | `pricing_tiers_json` | CSV-only lossless JSON serialization of `pricing_tiers`; `[]` when no tiers apply. |
+| `time_pricing` / `time_pricing_json` | Structured request-time pricing schedule (e.g., recurring UTC peak/off-peak windows); `null` when no temporal pricing applies. |
 | `pricing_components` | JSON-only full conditional pricing representation: component, decimal-string amount, conditions, effective range, source IDs and URLs, and verification status; `[]` when none apply. |
-| `pricing_components_json` | Final CSV column containing the same `pricing_components` array as compact deterministic JSON; `[]` when none apply. |
+| `pricing_components_json` | CSV column containing the same `pricing_components` array as compact deterministic JSON; `[]` when none apply. |
+| `conditional_usage_allowances` / `*_json` | Eligibility-scoped short-term or free-tier allowances kept separate from standard paid usage tiers (`[]` when none apply). |
+| `model_selection` / `model_selection_json` | Verified default-model and explicit model-ID support metadata; `null` when not published. |
+| `unit_price`, `billing_unit`, `billing_quantity`, `pricing_dimension` | Flat primary non-token pricing summary (e.g., `per_1000_pages` for `document_page`, `per_1m_characters`); `null` / empty for token-only or multi-component rows. |
+| `access_status`, `access_checked_at`, `access_evidence` / `*_json` | Independent official API access classification (`public`, `existing_users_only`, `invite_only`, `restricted`, `unknown`), check timestamp, and evidence array. |
+| `binding_status`, `binding_evidence` / `*_json` | Independent identity-binding review status (`approved` or `unresolved`) and supporting evidence array. |
 | `cache_heavy_chat_price_per_1m_tokens` | `train.csv` only. Effective price per 1M tokens of a cache-heavy chat mix, computed from the same row; empty when any of the three prices is unknown. See below. |
 
 ### Effective price for a cache-heavy chat workload
@@ -219,16 +261,40 @@ The canonical provider and pricing facts live in the [AICostBudget pricing data 
 
 - [Methodology](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/METHODOLOGY.md)
 - [Contributing](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/CONTRIBUTING.md)
-- [Data license](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-DATA)
-- [Code license](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-CODE)
+- [License overview](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE)
+- [Data license (CC BY 4.0)](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-DATA)
+- [Code license (MIT)](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-CODE)
+- [Citation metadata (`CITATION.cff`)](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/CITATION.cff)
 
-Dataset data is licensed under CC BY 4.0; repository code is licensed under MIT. The front matter license applies to the dataset data.
+Dataset data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([LICENSE-DATA](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-DATA)); repository code, schemas, packages, and tests are licensed under MIT ([LICENSE-CODE](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-CODE)); see [LICENSE](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE) for the exact directory boundary. The front matter license applies to the dataset data. CC BY 4.0 requires attribution and covers AICostBudget's normalized structure, documentation, and compilation; it does not grant rights over third-party provider trademarks or upstream terms.
 
 Prices are accepted from official provider pricing pages, documentation, APIs, or announcements. Third-party aggregators and search snippets are not final price evidence.
 
 ## Citation
 
-For reproducible analysis, cite the frozen v1.1.0 release and its version DOI (snapshot 2026-09-30). The live dataset and Hugging Face `main` can change after that snapshot; for latest operational use, cite the live dataset with your access date instead. This is a version DOI, not a claim that it identifies the latest dataset.
+For reproducible analysis, cite the specific Zenodo archive you used — latest monthly release **dataset-2026-12** (packaging the 2027-01-01 snapshot) — or the all-versions Concept DOI ([10.5281/zenodo.23087249](https://doi.org/10.5281/zenodo.23087249), which resolves to the latest Zenodo deposit). Machine-readable citation metadata is published in [CITATION.cff](https://github.com/aicostbudget/ai-api-pricing-data/blob/main/CITATION.cff).
+
+```text
+AICostBudget. AICostBudget AI API Pricing Dataset, dataset-2026-12, snapshot 2027-01-01.
+Version DOI: 10.5281/zenodo.25867676
+Concept DOI (all versions): 10.5281/zenodo.23087249
+GitHub Release: https://github.com/aicostbudget/ai-api-pricing-data/releases/tag/dataset-2026-12
+Canonical live dataset: https://aicostbudget.com/en/datasets/ai-api-pricing
+```
+
+```bibtex
+@misc{aicostbudget_2026_12,
+  author = {{AICostBudget}},
+  title = {AICostBudget AI API Pricing Dataset},
+  year = {2027},
+  version = {dataset-2026-12},
+  doi = {10.5281/zenodo.25867676},
+  url = {https://doi.org/10.5281/zenodo.25867676},
+  note = {Snapshot 2027-01-01; Concept DOI: 10.5281/zenodo.23087249}
+}
+```
+
+For the earlier frozen **v1.1.0** release (fixed v1.1.0 release, snapshot 2026-09-30):
 
 ```text
 AICostBudget. AICostBudget AI API Pricing Dataset, v1.1.0, snapshot 2026-09-30.
@@ -250,7 +316,7 @@ Canonical live dataset: https://aicostbudget.com/en/datasets/ai-api-pricing
 }
 ```
 
-For the changing dataset, record the access date and inspect `meta.json` for export generation and aggregate verification timestamps. Record-level verification remains in each row's `last_verified_at`; do not replace it with the access date or `generated_at`.
+Each version DOI identifies that fixed release, not the latest dataset. The live dataset and Hugging Face `main` can change after any archived snapshot; for latest operational use, cite the live dataset with your access date and inspect `meta.json` for export generation and aggregate verification timestamps. Record-level verification remains in each row's `last_verified_at`; do not replace it with the access date or `generated_at`.
 
 ## Disclaimer
 

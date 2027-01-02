@@ -756,6 +756,8 @@ class HuggingFaceExportTests(unittest.TestCase):
         tracked = "?utm_source=huggingface&utm_medium=referral&utm_campaign=pricing_dataset&utm_content="
         self.assertEqual(urls, {
             "https://aicostbudget.com/en/datasets/ai-api-pricing",
+            "https://aicostbudget.com/en/api",
+            "https://aicostbudget.com/en/docs/ai-api-pricing-mcp",
             "https://aicostbudget.com/en/research",
             "https://aicostbudget.com/en/research/ai-api-pricing-index-december-2026",
             "https://aicostbudget.com/api/datasets/ai-api-pricing.json",
@@ -772,9 +774,16 @@ class HuggingFaceExportTests(unittest.TestCase):
         self.assertNotIn("/en/model-price-monitor", card)
         self.assertIn("not a separately curated subset", card)
         self.assertEqual(card.count("## Citation"), 1)
+        self.assertIn("@misc{aicostbudget_2026_12", card)
+        self.assertIn("10.5281/zenodo.25867676", card)
+        self.assertIn("10.5281/zenodo.23087249", card)
         self.assertIn("@misc{aicostbudget_2026_v110", card)
         self.assertIn("10.5281/zenodo.23087250", card)
         self.assertIn("fixed v1.1.0 release", card.lower())
+        self.assertIn("blob/main/LICENSE)", card)
+        self.assertIn("blob/main/CITATION.cff", card)
+        self.assertIn("tree/main/examples/github-actions", card)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/", card)
         validate_dataset_card_urls(card)
 
     def test_dataset_card_attribution_is_optional_but_complete_when_present(self):
