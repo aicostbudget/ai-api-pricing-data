@@ -118,6 +118,24 @@ class HuggingFaceHistoryExportTests(unittest.TestCase):
         self.assertIn("dataset_revision", card)
         self.assertIn("not a provider price change", card)
 
+    def test_card_declares_dual_license_citation_and_canonical_links(self):
+        card = (HISTORY_HF_DIR / "README.md").read_text(encoding="utf-8")
+        for expected in (
+            "https://aicostbudget.com/en/llm-api-price-history",
+            "https://aicostbudget.com/en/datasets/ai-api-pricing",
+            "https://aicostbudget.com/en/model-price-monitor/feed.xml",
+            "https://aicostbudget.com/api/datasets/ai-api-pricing.json",
+            "https://aicostbudget.com/api/datasets/ai-api-pricing.csv",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE",
+            "https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-DATA",
+            "https://github.com/aicostbudget/ai-api-pricing-data/blob/main/LICENSE-CODE",
+            "https://github.com/aicostbudget/ai-api-pricing-data/blob/main/CITATION.cff",
+            "10.5281/zenodo.25867676",
+            "10.5281/zenodo.23087249",
+        ):
+            self.assertIn(expected, card)
+
 
 if __name__ == "__main__":
     unittest.main()
