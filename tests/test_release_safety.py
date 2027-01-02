@@ -111,8 +111,12 @@ class PublicationBoundary(unittest.TestCase):
 
     def test_history_is_separate_and_append_only(self):
         pricing = self.preview()
-        self.remote = {k: b"id,value\n1,2\n" for k in hf.HISTORY_ARTIFACTS}
-        self.write({k: v + b"2,3\n" for k, v in self.remote.items()})
+        from tests.test_publish_huggingface_history import append_test_day, published_files
+        self.remote = published_files()
+        self.write(self.remote)
+        append_test_day(self.source / "price_snapshots.csv")
+        with (self.source / "price_changes.csv").open("ab") as stream:
+            stream.write(b"new-event," + self.remote["price_changes.csv"].split(b"\n", 2)[1].split(b",", 1)[1] + b"\n")
         history = self.preview(True)
         with self.assertRaises(hf.ValidationFailure):
             self.publish(True, dry_run=False, approval=pricing)

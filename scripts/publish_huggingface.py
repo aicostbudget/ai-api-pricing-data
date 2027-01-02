@@ -30,6 +30,7 @@ try:
         read_json,
         validate_payload,
     )
+    import hf_history_locks as locks
     from export_huggingface_history import HISTORY_HF_DIR
     from export_huggingface_history import artifact_contents as history_artifact_contents
 except ModuleNotFoundError:
@@ -45,6 +46,7 @@ except ModuleNotFoundError:
         read_json,
         validate_payload,
     )
+    from scripts import hf_history_locks as locks
     from scripts.export_huggingface_history import HISTORY_HF_DIR
     from scripts.export_huggingface_history import artifact_contents as history_artifact_contents
 
@@ -461,6 +463,24 @@ def generation_time(directory: Path) -> datetime:
 
 
 def require_history_superset(source: Path, remote: Path) -> None:
+    # Compare business identities as well as complete rows. Preserve the existing
+    # multiset gate below.
+    try:
+        for directory in (remote, source):
+            for name in HISTORY_ARTIFACTS:
+                text = (directory / name).read_bytes().decode("utf-8-sig")
+                locks.index_rows(text, name == locks.SNAP)
+        for name in HISTORY_ARTIFACTS:
+            if not (source / name).read_bytes().startswith((remote / name).read_bytes()):
+                raise ValidationFailure(f"Refusing to remove or replace history: {name}")
+        old = locks.index_rows((remote / locks.SNAP).read_text(encoding="utf-8-sig"), True)
+        new = locks.index_rows((source / locks.SNAP).read_text(encoding="utf-8-sig"), True)
+        last = max((sid[:10] for sid in old), default="")
+        if any(new[sid] != rows for sid, rows in old.items()) or any(sid[:10] <= last for sid in new.keys() - old.keys()):
+            raise ValidationFailure("Cannot extend a published day or backfill history")
+    except (OSError, ValueError, KeyError, csv.Error) as error:
+        raise ValidationFailure(f"Invalid history identity: {error}") from error
+
     for name in HISTORY_ARTIFACTS:
         def rows(root: Path) -> tuple[list[str], Counter]:
             with (root / name).open(encoding="utf-8-sig", newline="") as stream:
@@ -519,6 +539,15 @@ def publish_huggingface(
             target = "history" if artifacts == HISTORY_ARTIFACTS else "pricing"
             if target == "history":
                 require_history_superset(source_dir, clone_dir)
+                try:
+                    remote = {n: (clone_dir / n).read_bytes().decode("utf-8") for n in artifacts}
+                    lock = locks.read_lock()
+                    if any((source_dir / n).read_bytes() != remote[n].encode() for n in artifacts):
+                        locks.require_receipt(remote, lock)
+                    elif not locks.matches_receipt(remote, lock):
+                        print(f"HF_HISTORY_CONFIRM_REQUIRED={head_before}", file=output)
+                except (OSError, ValueError, KeyError) as error:
+                    raise ValidationFailure(str(error)) from error
             if target == "pricing" and generation_time(source_dir) < generation_time(clone_dir):
                 raise ValidationFailure("HF generated_at regression")
             receipt = preflight_receipt(source_dir, artifacts, target, head_before, source_sha)
@@ -556,6 +585,8 @@ def publish_huggingface(
             verify_remote_unchanged(head_before, head_pre_push)
             push_fast_forward(clone_dir, branch, auth_env, token)
             print(f"HF_PUSHED: {published_commit}", file=output)
+            if target == "history":
+                print(f"HF_HISTORY_CONFIRM_REQUIRED={published_commit}", file=output)
             return PublishResult("HF_PUSHED", changed, head_before, published_commit)
 
 

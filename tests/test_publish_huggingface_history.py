@@ -21,6 +21,32 @@ from tests.test_publish_huggingface import git
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def published_files():
+    # A future candidate may contain unconfirmed days. Seed the mock remote
+    # with only the exact prefix covered by the most recent receipt.
+    import csv
+    from scripts import hf_history_locks as locks
+    from scripts.export_huggingface_history import csv_text, SNAPSHOT_HEADERS, CHANGE_HEADERS
+    lock = locks.read_lock()
+    files = {}
+    count = sum(row[0] for batch in lock["receipts"] for row in batch["days"].values())
+    for name, headers, size in [(locks.SNAP, SNAPSHOT_HEADERS, count),
+                                (locks.EVENT, CHANGE_HEADERS, lock["receipts"][-1]["event_count"])]:
+        with (HISTORY_HF_DIR / name).open(encoding="utf-8", newline="") as stream:
+            files[name] = csv_text(list(csv.DictReader(stream))[:size], headers).encode()
+    return files
+
+
+def append_test_day(path):
+    import csv
+    from datetime import date, timedelta
+    with path.open(encoding="utf-8", newline="") as stream:
+        last = list(csv.reader(stream))[-1]
+    last[0] = last[1] = (date.fromisoformat(last[0]) + timedelta(days=1)).isoformat()
+    with path.open("a", encoding="utf-8", newline="") as stream:
+        csv.writer(stream, lineterminator="\n").writerow(last)
+
+
 class PublishPriceHistoryTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -35,9 +61,9 @@ class PublishPriceHistoryTests(unittest.TestCase):
         git("config", "user.email", "owner@example.test", cwd=self.seed)
         (self.seed / ".gitattributes").write_text("* -text\n", encoding="utf-8")
         (self.seed / "README.md").write_text("HF-only price history card\n", encoding="utf-8")
-        for name in HISTORY_ARTIFACTS:
-            (self.seed / name).write_bytes(f"{name} v1\n".encode())
-            (self.source / name).write_bytes(f"{name} v1\n".encode())
+        for name, data in published_files().items():
+            (self.seed / name).write_bytes(data)
+            (self.source / name).write_bytes(data)
         git("add", ".", cwd=self.seed)
         git("commit", "-m", "initial history", cwd=self.seed)
         git("remote", "add", "origin", str(self.remote), cwd=self.seed)
@@ -75,7 +101,7 @@ class PublishPriceHistoryTests(unittest.TestCase):
         self.assertEqual(git("--git-dir", str(self.remote), "rev-parse", "refs/heads/main").strip(), before)
 
     def test_pushes_only_the_history_csvs_and_keeps_the_card(self):
-        (self.source / "price_snapshots.csv").write_bytes(b"price_snapshots.csv v1\nnew snapshot\n")
+        append_test_day(self.source / "price_snapshots.csv")
         result, output = self.publish()
         self.assertEqual(result.status, "HF_PUSHED")
         self.assertEqual(result.changed_files, ("price_snapshots.csv",))
@@ -88,6 +114,19 @@ class PublishPriceHistoryTests(unittest.TestCase):
         self.assertEqual(subject, "data: publish price history from GitHub 72bed39")
         card = git("--git-dir", str(self.remote), "show", "refs/heads/main:README.md")
         self.assertEqual(card, "HF-only price history card\n")
+
+    def test_interrupted_confirmation_blocks_next_batch_without_republishing(self):
+        append_test_day(self.source / "price_snapshots.csv")
+        pushed, _ = self.publish()
+        self.assertEqual(pushed.status, "HF_PUSHED")
+        head = git("--git-dir", str(self.remote), "rev-parse", "refs/heads/main").strip()
+        noop, output = self.publish()
+        self.assertEqual(noop.status, "HF_ALREADY_IN_SYNC")
+        self.assertIn(f"HF_HISTORY_CONFIRM_REQUIRED={head}", output)
+        append_test_day(self.source / "price_snapshots.csv")
+        with self.assertRaisesRegex(ValidationFailure, "Unconfirmed"):
+            self.publish()
+        self.assertEqual(git("--git-dir", str(self.remote), "rev-parse", "refs/heads/main").strip(), head)
 
     def test_missing_source_csv_is_rejected(self):
         (self.source / "price_changes.csv").unlink()
