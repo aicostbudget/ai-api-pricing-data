@@ -1,0 +1,32 @@
+Dual License Notice — AICostBudget AI API Pricing Dataset
+
+This repository uses two separate licenses for code and data. Do not treat the
+entire repository as MIT-only or CC-BY-4.0-only.
+
+1. Data and Documentation — Creative Commons Attribution 4.0 International (CC BY 4.0)
+   Full notice and terms: LICENSE-DATA
+   License URL: https://creativecommons.org/licenses/by/4.0/
+   Applies to:
+   - data/** (canonical pricing files, provider records, history, snapshots, events, governance receipts)
+   - api/** (generated JSON and CSV static API outputs)
+   - huggingface/** and huggingface-history/** (generated dataset distribution exports)
+   - docs/**, METHODOLOGY.md, README.md, freshness-report.md, and citation metadata
+   - examples/github-actions/baseline.example.json and examples/sample_llm_attempts.json
+
+2. Code, Schemas, Packages, and Tests — MIT License
+   Full text: LICENSE-CODE
+   Applies to:
+   - scripts/** (build, validation, release, and export tooling)
+   - packages/** (ai-api-pricing npm SDK and ai-api-pricing-mcp server source code; note that
+     bundled pricing snapshots inside generated package files carry the underlying data
+     attribution in LICENSE-DATA)
+   - schema/** (JSON Schema definitions)
+   - tests/** (automated test suite)
+   - examples/**/*.py and examples/**/*.yml (workflow and diagnostic code samples)
+
+Upstream Provider Facts and Trademarks:
+Underlying prices are factual figures linked to official provider documentation.
+Provider names, model names, and trademarks belong to their respective owners.
+AICostBudget is independent and is not affiliated with or endorsed by any listed
+provider. Always verify official provider pricing pages, contracts, and invoices
+before production billing decisions.

@@ -35,7 +35,7 @@ class ReadmePriceTableTests(unittest.TestCase):
             model("openai", "embed", 0.02, None),
         ]}
         table = readme.render(dataset)
-        self.assertIn("| 2 | [CHEAP]", table)
+        self.assertIn("| 4 / 5 | 2 | [CHEAP]", table)
         self.assertIn("$0.10 / $0.50 | [DEAR]", table)
         self.assertNotIn("RETIRED", table)
         self.assertNotIn("TTS", table)
@@ -44,7 +44,28 @@ class ReadmePriceTableTests(unittest.TestCase):
 
     def test_single_model_provider_does_not_repeat_itself(self):
         table = readme.render({"model_count": 1, "last_verified_at": "2026-10-30T00:00:00Z", "models": [model("meta", "muse", 1.25, 4.25)]})
+        self.assertIn("| 1 / 1 | 1 |", table)
         self.assertIn("| same model |", table)
+
+    def test_non_comparable_and_cloud_providers_remain_visible(self):
+        tiered = model("xai", "grok-tiered", 2, 10)
+        tiered["price_records"][0]["prompt_token_threshold"] = 128000
+        time_based = model("deepseek", "deepseek-chat", 0.3, 1.2)
+        time_based["price_records"] = []
+        time_based["time_pricing"] = {"timezone": "UTC", "windows": []}
+        cloud_active = model("aws", "bedrock-claude", 3, 15)
+        cloud_dep = model("google-cloud", "vertex-old", 1, 5, status="deprecated")
+        dataset = {
+            "model_count": 4,
+            "provider_count": 4,
+            "last_verified_at": "2027-01-01T00:00:00Z",
+            "models": [tiered, time_based, cloud_active, cloud_dep],
+        }
+        table = readme.render(dataset)
+        self.assertIn("| [xAI](https://aicostbudget.com/en/providers/xai-api-pricing) | 1 / 1 | 0 | Tiered long-context — see [xai.json]", table)
+        self.assertIn("| [DeepSeek](https://aicostbudget.com/en/providers/deepseek-api-pricing) | 1 / 1 | 0 | Peak/off-peak time pricing — see [deepseek.json]", table)
+        self.assertIn("Cloud hosts also tracked in V1: AWS (1/1 active), Google Cloud (0/1 active) — 1 active / 2 total cloud-hosted models", table)
+        self.assertNotIn("utm_", table)
 
     def test_rank_requires_explicit_comparable_rates(self):
         for level, key, value in [
