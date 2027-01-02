@@ -193,6 +193,27 @@ class Governance:
                     reasons.append("receipt_not_current")
             yield {"model": identity(model), "reasons": sorted(set(reasons)), "eligible": not reasons}
 
+    def validate_batch(self, models, proofs):
+        """One reviewed capture per URL in a batch, with separate model scopes."""
+        from copy import copy
+        require(models and set(models) == set(proofs), "missing or extra batch models")
+        staged = copy(self)
+        staged.projection_approvals = {}
+        captures = {}
+        batch = None
+        for key, model in models.items():
+            proof = proofs[key]
+            require(identity(model) == key, "wrong batch model")
+            staged.receipt(model, proof)
+            if batch is None:
+                batch = proof["batch_id"]
+            require(batch == proof["batch_id"], "mixed batch ids")
+            for page in proof["captures"]:
+                metadata = {k: v for k, v in page.items() if k != "records"}
+                require(captures.setdefault(page["url"], metadata) == metadata,
+                        "conflicting shared capture")
+        self.projection_approvals.update(staged.projection_approvals)
+
     def validate(self, models):
         baseline = read(self.root / GOV / "legacy-evidence.json")
         require(archive_hash(self.root) == baseline["archive"], "public evidence archive changed")
@@ -205,14 +226,18 @@ class Governance:
         require(not receipts.is_symlink() and
                 {p.name for p in receipts.glob("*")} == {digest(key) + ".json" for key in self.approved},
                 "unexpected public receipt")
+        from copy import copy
+        staged = copy(self)
+        staged.projection_approvals = {}
         allowed_dates = {}
         for model in models:
             key = identity(model)
             if baseline["models"].get(key) != legacy_price(model):
                 # A separately reviewed receipt can precede its target canonical edit.
                 # It does not confer any rights on the pre-edit model.
-                for url, at in self.approved_urls(model).items():
+                for url, at in staged.approved_urls(model).items():
                     allowed_dates.setdefault(url, set()).add(at)
+        batches = {}
         for key in self.approved:
             path = receipts / (digest(key) + ".json")
             require(not path.is_symlink() and path.is_file(), "linked approval")
@@ -227,12 +252,19 @@ class Governance:
                 model = keys[key]
                 records = [dict(r, verified_at=stamp, checked_at=stamp) for r in model.get("price_records", [])]
                 proposed = dict(model, last_verified_at=stamp, accessed_at=stamp, price_records=records)
-                self.receipt(proposed, proof)
+            else:
+                proposed = keys[key]
+            require(isinstance(proof["batch_id"], str), "invalid batch id")
+            targets, proofs = batches.setdefault(proof["batch_id"], ({}, {}))
+            targets[key], proofs[key] = proposed, proof
+        for targets, proofs in batches.values():
+            staged.validate_batch(targets, proofs)
         for url, source in self.sources.items():
             if baseline["sources"].get(source["sourceId"]) != observation(source):
                 dates = {source.get(k) for k in ("verifiedAt", "checkedAt", "accessedAt")}
                 require(len(dates) == 1 and dates <= allowed_dates.get(url, set()),
                         "unapproved shared source refresh: " + url)
+        self.projection_approvals.update(staged.projection_approvals)
 
 
 def observation(source):

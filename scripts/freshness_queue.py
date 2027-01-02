@@ -44,6 +44,8 @@ def check_undated(records, rows):
 
 
 def grant_mode(policy, provider, url):
+    if policy.grants.get(url, {}).get("mode") == "BLOCKED":
+        return "BLOCKED"
     for mode in ("AUTO_ALLOWED", "MANUAL_ONLY"):
         try:
             policy.authorize(provider, url, mode)
@@ -85,7 +87,8 @@ def scan(now):
                 priority[(m["provider_id"], url, mode)][key] = purposes
                 if mode != "AUTO_ALLOWED":
                     eligible = False
-            if audit["gaps"]:
+            audit["receipt_scope"] = freshness_contract.review_scope(m, row, audit)
+            if audit["gaps"] or audit["receipt_scope"]["different_dates"]:
                 eligible = False
         deadline = (m.get("lifecycle") or {}).get("retirement_date")
         due = bool(active and deadline and deadline <= (now + timedelta(hours=72)).date().isoformat())
@@ -101,7 +104,10 @@ def scan(now):
                       else "SOURCE_REVIEW" if not sources else "AUTO_CANDIDATE" if eligible else "MANUAL_REVIEW"})
     items.sort(key=lambda i: (i["action"] == "HISTORY", not i["default_safe"], not i["lifecycle_review_due"], i["last_verified_at"] or "", i["model"]))
     return {"projection_only_defaults": extra,
-            "priority_sources": [dict(provider=k[0], url=k[1], permission=k[2], purposes=v)
+            "priority_sources": [dict(provider=k[0], url=k[1], permission=k[2], purposes=v,
+                                      source_id=policy.sources[k[1]]["sourceId"],
+                                      basis=policy.grants.get(k[1], policy.providers[k[0]])["basis"],
+                                      grant_sha256=gov.digest(policy.grants[k[1]]) if k[1] in policy.grants else None)
                                  for k, v in sorted(priority.items())],
             "scanned_at": now.isoformat(), "items": items,
             "batches": [dict(provider=k[0], url=k[1], permission=k[2], models=sorted(v)) for k, v in sorted(batches.items())]}
@@ -116,6 +122,10 @@ def summary(report):
     extra = report["projection_only_defaults"]
     lines.append(f"Default quotes in canonical inventory: {sum(i['default_safe'] for i in items)}. "
                  f"Priority source groups: {len(report['priority_sources'])}.")
+    modes = Counter(s["permission"] for s in report["priority_sources"])
+    reviews = Counter(i["local_contract"]["receipt_scope"]["review"] for i in items if i["default_safe"])
+    lines.append("Source permissions: " + json.dumps(modes, sort_keys=True))
+    lines.append("Receipt preflight (no new approvals): " + json.dumps(reviews, sort_keys=True))
     lines.extend(f"- {k} | projection-only default | separate evidence required" for k in extra)
     lines.extend(f"- {r['model']} | {r['age']} | {r['action']} | retirement {r['retirement'] or 'unspecified'}"
                  for r in queue)

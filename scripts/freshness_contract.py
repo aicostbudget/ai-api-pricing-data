@@ -1,5 +1,6 @@
 """Cross-check local billing evidence without implying a new provider verification."""
 from collections import defaultdict
+from decimal import Decimal
 import hashlib
 import json
 
@@ -88,3 +89,71 @@ def audit(model, row, prices, refs, policy):
                 gaps=issues, evidence={u: sorted(v) for u, v in sorted(evidence.items())},
                 pricing_ids=sorted(current), components=len(components),
                 v2_sha256=hashlib.sha256(json.dumps(current, sort_keys=True).encode()).hexdigest())
+
+
+def check_projection_defaults(model, components):
+    """Compare legacy scalar defaults only. Keep other periods as review evidence."""
+    defaults = [c for c in components if c["calculationDefault"]]
+    rates = {k: Decimal(str(v)) for k, v in model["pricing"].items()
+             if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    actual = {c["component"]: Decimal(c["amount"]) for c in defaults}
+    gov.require(defaults and len(actual) == len(defaults) and rates == actual,
+                "ambiguous or mismatched projected default: " + gov.identity(model))
+    peak_contract = gov.identity(model) in {"deepseek/deepseek-flash", "deepseek/deepseek-v4-pro"}
+    if peak_contract:
+        periods = {}
+        for c in components:
+            schedule = c["condition"].get("temporalCondition") or {}
+            period = schedule.get("periodId")
+            gov.require(period in ("peak", "off_peak") and schedule.get("timezone") == "UTC"
+                        and schedule.get("selectionBasis") == "request_time"
+                        and c["calculationDefault"] is (period == "peak"), "wrong peak selection")
+            periods[period, c["component"]] = Decimal(c["amount"])
+        expected = {(period, name): rate / divisor for name, rate in rates.items()
+                    for period, divisor in (("peak", 1), ("off_peak", 2))}
+        gov.require(len(periods) == len(components) and periods == expected, "peak contract drift")
+    for c in components:
+        gov.require(c["currency"] == model["pricing"]["currency"] == "USD"
+                    and c["unit"] == "per_1m_tokens" and model["pricing"]["unit"] == "1M tokens"
+                    and c["condition"]["processingMode"] == "standard",
+                    "incompatible projected billing unit or mode")
+        field = "output_modality" if c["component"] == "output" else "input_modality"
+        modality = model.get(field, "text" if peak_contract else None)
+        gov.require(modality and (not peak_contract or modality == "text"), "unknown modality")
+        gov.require(c["modality"] == modality, "incompatible projected modality")
+
+
+def review_scope(model, row, audit):
+    """Preserve the distinction between projection evidence and canonical approval."""
+    records = model.get("price_records") or []
+    differences = [
+        dict(record=r["id"], status=r["pricing_status"], verified=r["verified_at"],
+             checked=r["checked_at"])
+        for r in records if r["verified_at"] != model.get("last_verified_at")
+        or r["checked_at"] != model.get("accessed_at")
+    ]
+    scope = dict(model_verified=model.get("last_verified_at"), model_checked=model.get("accessed_at"),
+                 projection_verified=row["verifiedAt"], different_dates=differences,
+                 projection_sha256=gov.projection_contract(row))
+    if not records:
+        check_projection_defaults(model, row["pricingComponents"])
+        # Only a review attachment. Never feed projected IDs into a canonical receipt.
+        scope["projection_only"] = dict(records=row["priceRecords"], charges=row["pricingComponents"])
+    scope["required_records"] = {
+        url: {r["id"]: sorted(c["id"] for c in r["charges"])
+              for r in records if url in r["source_refs"]}
+        for url in sorted({u for r in records for u in r["source_refs"]})
+    }
+    if audit["binding"] != "approved" or audit["access"] == "unknown":
+        scope["review"] = "IDENTITY_AND_ACCESS"
+    elif not records:
+        scope["review"] = "CANONICAL_CONTRACT"
+    elif "timestamp_difference" in audit["gaps"]:
+        scope["review"] = "TIMESTAMP_CONFLICT"
+    elif differences:
+        scope["review"] = "SEPARATE_PERIODS"
+    elif audit["gaps"]:
+        scope["review"] = "CONTRACT_REVIEW"
+    else:
+        scope["review"] = "SOURCE_AUTHORIZATION"
+    return scope

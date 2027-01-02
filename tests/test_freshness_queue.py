@@ -40,9 +40,24 @@ class QueueTests(unittest.TestCase):
 
         defaults = [i for i in report["items"] if i["default_safe"]]
         self.assertTrue(defaults)
+        policy = q.gov.Governance()
+        for group in report["priority_sources"]:
+            url = group["url"]
+            self.assertEqual(group["source_id"], policy.sources[url]["sourceId"])
+            if url not in policy.grants:
+                self.assertIsNone(group["grant_sha256"])
+                self.assertIn(group["permission"], ("BLOCKED", "NO_GRANT"))
         for i in defaults:
             local = i["local_contract"]
             self.assertTrue(local["pricing_ids"] and local["components"])
+            scope = local["receipt_scope"]
+            self.assertEqual(set(scope["required_records"]), set(i["sources"]))
+            if not i["records"]:
+                self.assertFalse(i["auto_collection"])
+                self.assertEqual(len(scope["projection_only"]["charges"]), local["components"])
+                self.assertIn(scope["review"], ("IDENTITY_AND_ACCESS", "CANONICAL_CONTRACT"))
+            if scope["different_dates"]:
+                self.assertFalse(i["auto_collection"])
             if local["gaps"]:
                 self.assertFalse(i["auto_collection"])
             for url, purposes in local["evidence"].items():
@@ -81,3 +96,58 @@ class QueueTests(unittest.TestCase):
         policy.sources[url]["providerId"] = "wrong"
         with self.assertRaises(ValueError):
             q.freshness_contract.audit(model, row, prices[key], refs, policy)
+
+    def test_explicit_deny_is_not_a_missing_grant(self):
+        policy = q.gov.Governance()
+        url = next(iter(policy.sources))
+        policy.grants[url] = {"mode": "BLOCKED"}
+        self.assertEqual(q.grant_mode(policy, policy.sources[url]["providerId"], url), "BLOCKED")
+
+    def test_distinct_observations_are_not_rewritten(self):
+        model = dict(accessed_at="later", last_verified_at="later", price_records=[
+            dict(id="x", pricing_status="current", verified_at="earlier", checked_at="earlier",
+                 source_refs=["url"], charges=[dict(id="charge")])])
+        audit = dict(binding="approved", access="public", gaps=["timestamp_difference"])
+        scope = q.freshness_contract.review_scope(model, {"verifiedAt": "earlier"}, audit)
+        self.assertEqual(scope["review"], "TIMESTAMP_CONFLICT")
+        self.assertEqual(scope["different_dates"][0]["verified"], "earlier")
+        self.assertEqual(scope["model_verified"], "later")
+        self.assertEqual(scope["required_records"], {"url": {"x": ["charge"]}})
+
+    def test_projection_only_scope_rejects_mismatched_fallback(self):
+        from copy import deepcopy
+        model = dict(provider_id="example", model_id="transcribe", input_modality="audio",
+                     output_modality="text", pricing=dict(currency="USD", unit="1M tokens", input=2))
+        component = dict(calculationDefault=True, amount="2", component="input", currency="USD",
+                         unit="per_1m_tokens", modality="audio", condition={"processingMode": "standard"})
+        check = q.freshness_contract.check_projection_defaults
+        check(model, [component])
+        for k, v in dict(amount="1", currency="EUR", modality="text", unit="per_minute",
+                         condition={"processingMode": "batch"}, calculationDefault=False).items():
+            changed = deepcopy(component)
+            changed[k] = v
+            with self.subTest(field=k), self.assertRaises(ValueError):
+                check(model, [changed])
+        with self.assertRaises(ValueError):
+            check(model, [component, component])
+
+    def test_peak_contract_cannot_inherit_off_peak(self):
+        from copy import deepcopy
+        model = dict(provider_id="deepseek", model_id="deepseek-flash",
+                     pricing=dict(currency="USD", unit="1M tokens", input=2))
+        def rate(period, amount):
+            return dict(component="input", currency="USD", unit="per_1m_tokens", modality="text",
+                        amount=amount, calculationDefault=period == "peak",
+                        condition=dict(processingMode="standard", temporalCondition=dict(
+                            periodId=period, timezone="UTC", selectionBasis="request_time")))
+        pair = [rate("peak", "2"), rate("off_peak", "1")]
+        check = q.freshness_contract.check_projection_defaults
+        check(model, pair)
+        for field, value in (("timezone", "local"), ("selectionBasis", "month"), ("periodId", "peak")):
+            changed = deepcopy(pair)
+            changed[1]["condition"]["temporalCondition"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check(model, changed)
+        for bad in (pair[:1], pair + pair[1:], [pair[0], rate("off_peak", "2")]):
+            with self.assertRaises(ValueError):
+                check(model, bad)

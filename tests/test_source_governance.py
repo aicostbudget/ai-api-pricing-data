@@ -155,3 +155,43 @@ class GovernanceTests(unittest.TestCase):
         self.model["last_verified_at"] = "2026-12-29T00:00:00Z"
         with self.assertRaisesRegex(ValueError, "missing approved receipt"):
             self.policy.validate(self.models)
+
+    def test_batch_is_atomic_and_requires_one_capture_per_source(self):
+        self.approve_fixture()
+        other = copy.deepcopy(self.model)
+        other["model_id"] = "fixture-two"
+        for name in ("binding_evidence", "access_evidence"):
+            for evidence in other[name]:
+                evidence["official_model_id"] = "fixture-two"
+        key = g.identity(other)
+        record = other["price_records"][0]
+        record["id"] = "fixture-price"
+        for charge in record["charges"]:
+            charge["id"] += "-two"
+        proof = copy.deepcopy(self.proof)
+        proof.update(model=key, official_id="fixture-two", contract_sha256=g.contract(other))
+        proof["captures"][0]["records"] = {record["id"]: sorted(c["id"] for c in record["charges"])}
+        models = {self.key: self.model, key: other}
+        for change in ("missing", "extra", "batch", "hash", "scope", "unapproved", "identity"):
+            with self.subTest(change=change):
+                bad = copy.deepcopy(proof)
+                if change == "batch":
+                    bad["batch_id"] = "other"
+                if change == "hash":
+                    bad["captures"][0]["capture_sha256"] = "c" * 64
+                if change == "scope":
+                    bad["captures"][0]["records"] = self.page["records"]
+                if change == "identity":
+                    bad["official_id"] = self.proof["official_id"]
+                self.policy.approved[key] = g.digest(bad) if change != "unapproved" else "0" * 64
+                proofs = {self.key: self.proof, key: bad}
+                if change == "missing":
+                    del proofs[key]
+                if change == "extra":
+                    proofs["unexpected"] = bad
+                with self.assertRaises(ValueError):
+                    self.policy.validate_batch(models, proofs)
+                self.assertEqual(self.policy.projection_approvals, {})
+        self.policy.approved[key] = g.digest(proof)
+        self.policy.validate_batch(models, {self.key: self.proof, key: proof})
+        self.assertEqual(set(self.policy.projection_approvals), set(models))
