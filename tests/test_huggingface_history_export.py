@@ -14,6 +14,7 @@ from scripts.export_huggingface_history import (
     read_events,
 )
 from scripts.lib import parse_snapshot_id
+from scripts import hf_history_locks as locks
 
 
 def rows(text):
@@ -37,7 +38,9 @@ class HuggingFaceHistoryExportTests(unittest.TestCase):
         self.assertEqual(tuple(self.contents["price_changes.csv"].splitlines()[0].split(",")), CHANGE_HEADERS)
 
     def test_one_snapshot_per_day_using_the_last_release(self):
-        ids = latest_snapshot_per_day()
+        latest = latest_snapshot_per_day()
+        lock = locks.read_lock()
+        ids = locks.select_days(SNAPSHOTS_DIR, lock)
         days = [parse_snapshot_id(snapshot_id)[0] for snapshot_id in ids]
         self.assertEqual(len(days), len(set(days)))
         # Derived from the committed snapshots so a later same-day release does not break the pin.
@@ -47,7 +50,14 @@ class HuggingFaceHistoryExportTests(unittest.TestCase):
                 day, sequence = parse_snapshot_id(path.name)
                 if sequence > last_per_day.get(day, ("", 0))[1]:
                     last_per_day[day] = (path.name, sequence)
-        self.assertEqual(sorted(ids), sorted(name for name, _ in last_per_day.values()))
+        self.assertEqual(sorted(latest), sorted(name for name, _ in last_per_day.values()))
+        frozen = {parse_snapshot_id(sid)[0]: sid for batch in lock["receipts"] for sid in batch["days"]}
+        cutoff = max(lock["closed_before"], max(last_per_day))
+        expected = [frozen.get(day, last_per_day[day][0])
+                    for day in sorted(last_per_day) if day < cutoff]
+        self.assertEqual(ids, expected)
+        self.assertIn("2027-01-01", ids)
+        self.assertNotIn("2027-01-01-2", ids)
         self.assertNotIn("2026-10-29", ids)
         expected_rows = sum(
             len(json.loads((SNAPSHOTS_DIR / snapshot_id / "prices.json").read_text(encoding="utf-8"))["models"])

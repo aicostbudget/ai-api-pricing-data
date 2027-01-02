@@ -98,7 +98,7 @@ Snapshots record what the dataset said on each day, so not every difference betw
 
 For price-change analysis, use `price_changes` or the `price_change` rows. Do not treat `dataset_revision` rows as market price movements.
 
-Snapshots exist only on days the dataset was released, so there are gaps between snapshot days. When several releases happened on one day, the last one is used. History before 2026-07-05 is not included, and older prices are never back-filled from third-party sources.
+Snapshots exist only on days the dataset was released, so there are gaps between snapshot days. For unpublished UTC days, the export selects the highest numbered snapshot after the day closes. Once published, each day keeps its original snapshot. Later same-day revisions remain in the [GitHub snapshot archive](https://github.com/aicostbudget/ai-api-pricing-data/tree/main/data/snapshots). For example, 2027-01-01 preserves the early observation. The [later revision](https://github.com/aicostbudget/ai-api-pricing-data/tree/main/data/snapshots/2027-01-01-2) reflects the Gemini rollover. Use the [current dataset](https://huggingface.co/datasets/aicostbudget-ai/ai-api-pricing) for current rates. History before 2026-07-05 is not included, and older prices are never back-filled from third-party sources.
 
 ## Files and fields
 

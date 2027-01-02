@@ -1,12 +1,18 @@
 """Build the Hugging Face price-history dataset from committed snapshots and events.
 
-price_snapshots.csv: one row per (snapshot day, provider, model), taken from the last
-snapshot of each day. Each row says whether its scalar prices changed since the
+price_snapshots.csv: one row per (snapshot day, provider, model), frozen after publication.
+Unpublished days use their last snapshot after UTC close. Each row says whether its scalar prices changed since the
 previous snapshot day and, when they did, whether a verified price-change event explains
 the change. Unexplained changes are dataset revisions (corrections, re-audits),
 not provider price changes.
 
 price_changes.csv: the verified price-change events, flattened.
+
+Use --close-before YYYY-MM-DD --write to close prior UTC dates without a later
+snapshot. After an approved history push, use --confirm-head FULL_HF_SHA --write
+on the matching candidate, then review and retain the updated lock. This reads
+the public revision and never dispatches, commits or pushes. On interruption
+confirm the existing HF head before preparing another batch.
 """
 
 from __future__ import annotations
@@ -18,6 +24,11 @@ import json
 import os
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from . import hf_history_locks as locks
+else:
+    import hf_history_locks as locks
 
 try:
     from lib import ROOT, projected_pricing, latest_snapshot_id_for_date, parse_snapshot_id, snapshot_ids
@@ -111,6 +122,7 @@ def scalar_prices(model: dict[str, Any]) -> dict[str, Any]:
 def build_snapshot_rows(
     snapshots_dir: Path = SNAPSHOTS_DIR,
     events: list[dict[str, Any]] | None = None,
+    *, selected=None,
 ) -> list[dict[str, Any]]:
     events = read_events() if events is None else events
     price_events = {
@@ -120,7 +132,9 @@ def build_snapshot_rows(
     }
     rows: list[dict[str, Any]] = []
     previous: dict[tuple[str, str], dict[str, Any]] = {}
-    for snapshot_id in latest_snapshot_per_day(snapshots_dir):
+    if selected is None:
+        selected = locks.select_days(snapshots_dir, locks.read_lock())
+    for snapshot_id in selected:
         snapshot = read_json(snapshots_dir / snapshot_id / "prices.json")
         day = parse_snapshot_id(snapshot_id)[0]
         names = provider_names(snapshot)
@@ -160,9 +174,11 @@ def build_snapshot_rows(
     return rows
 
 
-def build_change_rows(events: list[dict[str, Any]] | None = None, snapshots_dir: Path = SNAPSHOTS_DIR) -> list[dict[str, Any]]:
+def build_change_rows(events: list[dict[str, Any]] | None = None, snapshots_dir: Path = SNAPSHOTS_DIR, *, selected=None) -> list[dict[str, Any]]:
     events = read_events() if events is None else events
-    latest = latest_snapshot_per_day(snapshots_dir)[-1]
+    if selected is None:
+        selected = locks.select_days(snapshots_dir, locks.read_lock())
+    latest = selected[-1]
     names = provider_names(read_json(snapshots_dir / latest / "prices.json"))
     rows = []
     for event in events:
@@ -208,12 +224,16 @@ def csv_text(rows: list[dict[str, Any]], headers: tuple[str, ...]) -> str:
     return output.getvalue()
 
 
-def artifact_contents(snapshots_dir: Path = SNAPSHOTS_DIR, events_path: Path = EVENTS_PATH) -> dict[str, str]:
+def artifact_contents(snapshots_dir: Path = SNAPSHOTS_DIR, events_path: Path = EVENTS_PATH, *, lock=None) -> dict[str, str]:
     events = read_events(events_path)
-    return {
-        "price_snapshots.csv": csv_text(build_snapshot_rows(snapshots_dir, events), SNAPSHOT_HEADERS),
-        "price_changes.csv": csv_text(build_change_rows(events, snapshots_dir), CHANGE_HEADERS),
+    lock = locks.read_lock() if lock is None else lock
+    selected = locks.select_days(snapshots_dir, lock)
+    contents = {
+        "price_snapshots.csv": csv_text(build_snapshot_rows(snapshots_dir, events, selected=selected), SNAPSHOT_HEADERS),
+        "price_changes.csv": csv_text(build_change_rows(events, snapshots_dir, selected=selected), CHANGE_HEADERS),
     }
+    locks.verify_rows(lock, contents, csv_text, SNAPSHOT_HEADERS, CHANGE_HEADERS)
+    return contents
 
 
 def write_atomic(path: Path, content: str) -> None:
@@ -226,8 +246,28 @@ def write_atomic(path: Path, content: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="write the CSVs; otherwise check they are current")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--close-before", help="Exclusive YYYY-MM-DD UTC cutoff, at most today")
+    action.add_argument("--confirm-head", help="Lock a verified public HF history commit locally")
     args = parser.parse_args()
-    expected = artifact_contents()
+    original = locks.read_lock()
+    lock = original
+    if args.close_before:
+        locks.check_cutoff(args.close_before)
+        if args.close_before < original["closed_before"]:
+            parser.error("Cannot move the cutoff backwards")
+        lock = dict(original, closed_before=args.close_before)
+    expected = artifact_contents(lock=lock)
+    if args.confirm_head:
+        if any((HISTORY_HF_DIR / n).read_bytes() != t.encode() for n, t in expected.items()):
+            parser.error("Restore the exact published candidate before confirming")
+        lock = locks.confirm(lock, args.confirm_head, expected, SNAPSHOTS_DIR, csv_text, SNAPSHOT_HEADERS)
+        if artifact_contents(lock=lock) != expected:
+            parser.error("Confirmation changed history")
+    if lock != original:
+        if not args.write:
+            parser.error("Use --write to record the local selection or receipt")
+        write_atomic(locks.LOCK, json.dumps(lock, indent=2) + "\n")
     stale = [
         name
         for name, content in expected.items()
